@@ -1,0 +1,13 @@
+{
+  "name": "sns-profile-card-maker",
+  "version": "1.0.0",
+  "description": "Pro-grade SNS Profile Card Generator",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
