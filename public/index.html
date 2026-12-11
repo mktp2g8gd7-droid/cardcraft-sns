@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CardCraft | SNSプロフィールカード生成</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background-color: #0f1115;
+      color: #f3f4f6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+    header {
+      height: 52px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #181b22;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .logo { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .badge { background: #6366f1; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 6px; }
+    .top-save-btn {
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preview-area {
+      padding: 16px;
+      background: #13161d;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .canvas-box {
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #1e293b;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .hint { font-size: 11px; color: #9ca3af; margin-top: 8px; }
+    .main-panel {
+      flex: 1;
+      padding: 16px;
+      padding-bottom: 84px;
+      max-width: 600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 12px; color: #9ca3af; margin-bottom: 6px; font-weight: 600; }
+    input[type="text"], textarea {
+      width: 100%;
+      background: #181b22;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f9fafb;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea { height: 72px; resize: none; }
+    .theme-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .theme-btn {
+      background: #181b22;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .theme-btn.active { border-color: #818cf8; background: rgba(99, 102, 241, 0.16); }
+    .action-card {
+      background: #181b22;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .big-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .btn-primary { background: #6366f1; color: #fff; }
+    .btn-secondary { background: #272c38; color: #f3f4f6; }
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 62px;
+      background: #181b22;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      z-index: 30;
+    }
+    .tab-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { color: #818cf8; background: rgba(99, 102, 241, 0.08); }
+    .notice {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #059669;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      z-index: 50;
+    }
+    .notice.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <span>CardCraft</span>
+      <span class="badge">READY</span>
+    </div>
+    <button class="top-save-btn" type="button" id="topSaveBtn">画像を保存</button>
+  </header>
+
+  <div class="notice" id="noticeBox">完了しました</div>
+
+  <section class="preview-area">
+    <div class="canvas-box">
+      <canvas id="cardCanvas" width="1200" height="675"></canvas>
+    </div>
+    <div class="hint">プレビューサイズ: 1200×675px</div>
+  </section>
+
+  <main class="main-panel">
+    <div class="tab-content active" id="panel-edit">
+      <div class="field">
+        <label for="nameInput">名前 / ハンドルネーム</label>
+        <input type="text" id="nameInput" value="KENTO / 個人開発者" />
+      </div>
+      <div class="field">
+        <label for="roleInput">肩書き・キャッチコピー</label>
+        <input type="text" id="roleInput" value="WebアプリとAIツールを作る人" />
+      </div>
+      <div class="field">
+        <label for="bioInput">自己紹介（改行対応・最大3行）</label>
+        <textarea id="bioInput">10秒で使える便利ツールを開発中。
+SNSでシェアしやすいUIを追求しています。</textarea>
+      </div>
+      <div class="field">
+        <label for="tagsInput">タグ（カンマ区切り・最大4つ）</label>
+        <input type="text" id="tagsInput" value="Node.js, UIデザイン, 個人開発" />
+      </div>
+      <div class="field">
+        <label for="handleInput">SNS ID / URL</label>
+        <input type="text" id="handleInput" value="@kento_dev_jp" />
+      </div>
+    </div>
+
+    <div class="tab-content" id="panel-theme">
+      <label>デザインテーマを選択</label>
+      <div class="theme-list">
+        <button class="theme-btn active" type="button" data-theme="indigo">
+          <strong>Indigo Night</strong><br /><span style="font-size:11px;color:#9ca3af;">深みのあるブルー系</span>
+        </button>
+        <button class="theme-btn" type="button" data-theme="cyan">
+          <strong>Cyber Cyan</strong><br /><span style="font-size:11px;color:#9ca3af;">黒×シアンのテック系</span>
+        </button>
+        <button class="theme-btn" type="button" data-theme="warm">
+          <strong>Warm Paper</strong><br /><span style="font-size:11px;color:#9ca3af;">明るめの紙風カード</span>
+        </button>
+        <button class="theme-btn" type="button" data-theme="sunset">
+          <strong>Sunset Rose</strong><br /><span style="font-size:11px;color:#9ca3af;">ローズ〜オレンジ系</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="tab-content" id="panel-export">
+      <div class="action-card">
+        <p style="margin:0 0 12px;font-size:13px;color:#d1d5db;">
+          入力内容とテーマが反映されたPNG画像を書き出します。
+        </p>
+        <button class="big-btn btn-primary" type="button" id="exportPngBtn">PNG画像をダウンロード</button>
+        <button class="big-btn btn-secondary" type="button" id="copyTextBtn">投稿用テキストをコピー</button>
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottom-bar">
+    <button class="tab-btn active" type="button" data-tab="edit">内容入力</button>
+    <button class="tab-btn" type="button" data-tab="theme">デザイン</button>
+    <button class="tab-btn" type="button" data-tab="export">保存・共有</button>
+  </nav>
+
+  <script>
+    (function () {
+      var canvas = document.getElementById("cardCanvas");
+      var ctx = canvas.getContext("2d");
+      var activeTheme = "indigo";
+
+      function showNotice(message) {
+        var box = document.getElementById("noticeBox");
+        box.textContent = message;
+        box.classList.add("show");
+        setTimeout(function () {
+          box.classList.remove("show");
+        }, 2000);
+      }
+
+      function drawRoundedBox(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function drawCard() {
+        var w = canvas.width;
+        var h = canvas.height;
+        var name = document.getElementById("nameInput").value || "Your Name";
+        var role = document.getElementById("roleInput").value || "";
+        var bio = document.getElementById("bioInput").value || "";
+        var tagsRaw = document.getElementById("tagsInput").value || "";
+        var handle = document.getElementById("handleInput").value || "";
+        var tags = tagsRaw.split(",").map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 4);
+
+        var bgStart = "#1e1b4b";
+        var bgEnd = "#312e81";
+        var fgMain = "#ffffff";
+        var fgSub = "#cbd5e1";
+        var accent = "#a5b4fc";
+        var chipBg = "rgba(255,255,255,0.16)";
+
+        if (activeTheme === "cyan") {
+          bgStart = "#090d16";
+          bgEnd = "#0e7490";
+          fgMain = "#ecfeff";
+          fgSub = "#a5f3fc";
+          accent = "#22d3ee";
+          chipBg = "rgba(34,211,238,0.18)";
+        } else if (activeTheme === "warm") {
+          bgStart = "#f5f0e6";
+          bgEnd = "#e7dec8";
+          fgMain = "#1c1917";
+          fgSub = "#57534e";
+          accent = "#b45309";
+          chipBg = "rgba(28,25,23,0.1)";
+        } else if (activeTheme === "sunset") {
+          bgStart = "#9f1239";
+          bgEnd = "#ea580c";
+          fgMain = "#fff1f2";
+          fgSub = "#ffedd5";
+          accent = "#fde047";
+          chipBg = "rgba(255,255,255,0.2)";
+        }
+
+        var grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, bgStart);
+        grad.addColorStop(1, bgEnd);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 4;
+        drawRoundedBox(44, 44, w - 88, h - 88, 24);
+        ctx.stroke();
+
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.arc(165, 175, 66, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = activeTheme === "warm" ? "#ffffff" : "#0f172a";
+        ctx.font = "bold 54px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(name.slice(0, 1).toUpperCase(), 165, 177);
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = fgMain;
+        ctx.font = "bold 46px sans-serif";
+        ctx.fillText(name, 260, 122, 820);
+
+        ctx.fillStyle = accent;
+        ctx.font = "bold 26px sans-serif";
+        ctx.fillText(role, 260, 184, 820);
+
+        ctx.fillStyle = fgSub;
+        ctx.font = "25px sans-serif";
+        var lines = bio.split(/\r?\n/).slice(0, 3);
+        for (var i = 0; i < lines.length; i++) {
+          ctx.fillText(lines[i], 100, 295 + i * 42, 1000);
+        }
+
+        var tx = 100;
+        var ty = 465;
+        ctx.font = "bold 22px sans-serif";
+        for (var j = 0; j < tags.length; j++) {
+          var label = "# " + tags[j];
+          var tw = ctx.measureText(label).width + 32;
+          if (tx + tw < w - 90) {
+            ctx.fillStyle = chipBg;
+            drawRoundedBox(tx, ty, tw, 44, 22);
+            ctx.fill();
+            ctx.fillStyle = fgMain;
+            ctx.fillText(label, tx + 16, ty + 11);
+            tx += tw + 12;
+          }
+        }
+
+        ctx.fillStyle = fgSub;
+        ctx.font = "bold 22px sans-serif";
+        ctx.fillText(handle, 100, 558, 700);
+      }
+
+      function savePng() {
+        drawCard();
+        var url = canvas.toDataURL("image/png");
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "cardcraft.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showNotice("PNG画像を保存しました");
+      }
+
+      function copyShareText() {
+        var name = document.getElementById("nameInput").value;
+        var role = document.getElementById("roleInput").value;
+        var text = "【プロフィールカード作成】\n" + name + "｜" + role + "\n#CardCraft";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showNotice("テキストをコピーしました");
+          }, function () {
+            showNotice("コピーできませんでした");
+          });
+        } else {
+          showNotice("このブラウザではコピー非対応です");
+        }
+      }
+
+      var inputs = ["nameInput", "roleInput", "bioInput", "tagsInput", "handleInput"];
+      for (var i = 0; i < inputs.length; i++) {
+        document.getElementById(inputs[i]).addEventListener("input", drawCard);
+      }
+
+      var themeButtons = document.querySelectorAll(".theme-btn");
+      for (var t = 0; t < themeButtons.length; t++) {
+        themeButtons[t].addEventListener("click", function () {
+          for (var k = 0; k < themeButtons.length; k++) {
+            themeButtons[k].classList.remove("active");
+          }
+          this.classList.add("active");
+          activeTheme = this.getAttribute("data-theme");
+          drawCard();
+        });
+      }
+
+      var tabButtons = document.querySelectorAll(".tab-btn");
+      var tabPanels = document.querySelectorAll(".tab-content");
+      for (var b = 0; b < tabButtons.length; b++) {
+        tabButtons[b].addEventListener("click", function () {
+          var targetId = "panel-" + this.getAttribute("data-tab");
+          for (var m = 0; m < tabButtons.length; m++) tabButtons[m].classList.remove("active");
+          for (var n = 0; n < tabPanels.length; n++) tabPanels[n].classList.remove("active");
+          this.classList.add("active");
+          document.getElementById(targetId).classList.add("active");
+        });
+      }
+
+      document.getElementById("topSaveBtn").addEventListener("click", savePng);
+      document.getElementById("exportPngBtn").addEventListener("click", savePng);
+      document.getElementById("copyTextBtn").addEventListener("click", copyShareText);
+
+      drawCard();
+    })();
+  </script>
+</body>
+</html>
