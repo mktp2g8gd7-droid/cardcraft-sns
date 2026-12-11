@@ -21,7 +21,6 @@ const htmlContent = `<!DOCTYPE html>
       --text: #f3f4f6;
       --text-muted: #9ca3af;
       --accent: #6366f1;
-      --accent-hover: #4f46e5;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -34,7 +33,6 @@ const htmlContent = `<!DOCTYPE html>
       height: 100dvh;
       overflow: hidden;
     }
-    /* App Header */
     header {
       height: 52px;
       padding: 0 16px;
@@ -49,7 +47,6 @@ const htmlContent = `<!DOCTYPE html>
     .logo {
       font-weight: 800;
       font-size: 16px;
-      letter-spacing: -0.02em;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -71,15 +68,7 @@ const htmlContent = `<!DOCTYPE html>
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
-      transition: transform 0.15s, background 0.15s;
     }
-    .export-btn-top:active { transform: scale(0.95); }
-
-    /* Preview Stage */
     .preview-stage {
       flex: 0 0 auto;
       padding: 16px;
@@ -97,7 +86,6 @@ const htmlContent = `<!DOCTYPE html>
       border-radius: 14px;
       overflow: hidden;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255,255,255,0.1);
-      position: relative;
     }
     canvas {
       width: 100%;
@@ -109,8 +97,6 @@ const htmlContent = `<!DOCTYPE html>
       color: var(--text-muted);
       margin-top: 8px;
     }
-
-    /* Controls Area */
     .controls-container {
       flex: 1;
       overflow-y: auto;
@@ -120,10 +106,8 @@ const htmlContent = `<!DOCTYPE html>
       width: 100%;
       margin: 0 auto;
     }
-    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+    .tab-panel { display: none; }
     .tab-panel.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
     .form-group { margin-bottom: 14px; }
     label {
       display: block;
@@ -142,14 +126,9 @@ const htmlContent = `<!DOCTYPE html>
       font-size: 14px;
       font-family: inherit;
       outline: none;
-      transition: border-color 0.2s;
     }
-    input[type="text"]:focus, textarea:focus {
-      border-color: var(--accent);
-    }
+    input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
     textarea { resize: none; height: 68px; line-height: 1.4; }
-
-    /* Theme Grid */
     .theme-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -164,7 +143,6 @@ const htmlContent = `<!DOCTYPE html>
       display: flex;
       align-items: center;
       gap: 10px;
-      transition: all 0.15s;
     }
     .theme-card.selected {
       border-color: var(--accent);
@@ -177,9 +155,7 @@ const htmlContent = `<!DOCTYPE html>
       flex-shrink: 0;
     }
     .theme-info { font-size: 13px; font-weight: 700; }
-    .theme-sub { font-size: 11px; color: var(--text-muted); font-weight: 400; }
-
-    /* Avatar Upload */
+    .theme-sub { font-size: 11px; color: var(--text-muted); }
     .file-btn {
       display: inline-flex;
       align-items: center;
@@ -194,8 +170,6 @@ const htmlContent = `<!DOCTYPE html>
       font-weight: 600;
       cursor: pointer;
     }
-
-    /* Action Card */
     .action-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -214,7 +188,6 @@ const htmlContent = `<!DOCTYPE html>
       font-weight: 800;
       cursor: pointer;
       margin-bottom: 10px;
-      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
     }
     .secondary-btn {
       width: 100%;
@@ -227,8 +200,6 @@ const htmlContent = `<!DOCTYPE html>
       font-weight: 600;
       cursor: pointer;
     }
-
-    /* Bottom Navigation */
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
@@ -241,7 +212,6 @@ const htmlContent = `<!DOCTYPE html>
       display: flex;
       justify-content: space-around;
       align-items: center;
-      padding-bottom: env(safe-area-inset-bottom);
       z-index: 50;
     }
     .nav-item {
@@ -261,8 +231,6 @@ const htmlContent = `<!DOCTYPE html>
     }
     .nav-item.active { color: #818cf8; }
     .nav-icon { font-size: 18px; }
-
-    /* Toast */
     .toast {
       position: fixed;
       top: 64px;
@@ -278,21 +246,17 @@ const htmlContent = `<!DOCTYPE html>
       pointer-events: none;
       transition: all 0.25s;
       z-index: 100;
-      box-shadow: 0 8px 16px rgba(0,0,0,0.4);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-
   <header>
     <div class="logo">
       <span>CardCraft</span>
       <span class="logo-badge">PRO STUDIO</span>
     </div>
-    <button class="export-btn-top" onclick="downloadImage()">
-      <span>↓</span> 画像を保存
-    </button>
+    <button class="export-btn-top" onclick="downloadImage()">↓ 画像を保存</button>
   </header>
 
   <div id="toast" class="toast">保存しました！</div>
@@ -305,7 +269,6 @@ const htmlContent = `<!DOCTYPE html>
   </section>
 
   <main class="controls-container">
-    <!-- TAB 1: テキスト入力 -->
     <div id="tab-edit" class="tab-panel active">
       <div class="form-group">
         <label>アイコン画像（任意・丸く自動切り抜き）</label>
@@ -337,12 +300,11 @@ const htmlContent = `<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- TAB 2: デザイン・テーマ -->
     <div id="tab-style" class="tab-panel">
-      <label style="margin-bottom: 10px;">テンプレートスタイルを選択（レイアウト自動最適化）</label>
+      <label style="margin-bottom: 10px;">テンプレートスタイルを選択</label>
       <div class="theme-grid">
         <div class="theme-card selected" onclick="selectTheme('glass', this)">
-          <div class="theme-swatch" style="background: linear-gradient(135deg, #1e1b4b, #312e81, #4c1d95);"></div>
+          <div class="theme-swatch" style="background: linear-gradient(135deg, #1e1b4b, #4c1d95);"></div>
           <div>
             <div class="theme-info">Modern Glass</div>
             <div class="theme-sub">洗練されたすりガラス</div>
@@ -356,7 +318,7 @@ const htmlContent = `<!DOCTYPE html>
           </div>
         </div>
         <div class="theme-card" onclick="selectTheme('paper', this)">
-          <div class="theme-swatch" style="background: linear-gradient(135deg, #f8f5f0, #e7e0d5); border:1px solid #ccc;"></div>
+          <div class="theme-swatch" style="background: linear-gradient(135deg, #f8f5f0, #e7e0d5);"></div>
           <div>
             <div class="theme-info">Editorial Paper</div>
             <div class="theme-sub">雑誌・クリエイター風</div>
@@ -372,12 +334,11 @@ const htmlContent = `<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- TAB 3: 保存・シェア -->
     <div id="tab-share" class="tab-panel">
       <div class="action-box">
         <h3 style="margin: 0 0 8px; font-size: 16px;">高解像度カードが完成しました</h3>
         <p style="margin: 0 0 16px; font-size: 12px; color: var(--text-muted);">
-          iPad / スマホの場合は、ボタンを押して「ダウンロード」または表示された画像を長押しして写真に保存できます。
+          ボタンを押して画像をダウンロードするか、表示された画像を長押しして写真に保存できます。
         </p>
         <button class="primary-download" onclick="downloadImage()">高画質PNG画像をダウンロード</button>
         <button class="secondary-btn" onclick="copyShareText()">X (Twitter) 投稿用テキストをコピー</button>
@@ -405,7 +366,7 @@ const htmlContent = `<!DOCTYPE html>
     const ctx = canvas.getContext('2d');
     let currentTheme = 'glass';
     let avatarImg = null;
-    const isPro = false; // Phase 4でStripe解除コードと連動
+    const isPro = false;
 
     function switchTab(tabId, el) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -459,7 +420,6 @@ const htmlContent = `<!DOCTYPE html>
 
       ctx.clearRect(0, 0, w, h);
 
-      // 1. Background & Theme Styling
       let textColor = '#ffffff';
       let subTextColor = 'rgba(255,255,255,0.78)';
       let accentColor = '#818cf8';
@@ -474,13 +434,11 @@ const htmlContent = `<!DOCTYPE html>
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
 
-        // Decorative Orbs
         ctx.fillStyle = 'rgba(99, 102, 241, 0.35)';
         ctx.beginPath(); ctx.arc(200, 140, 220, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = 'rgba(236, 72, 153, 0.28)';
         ctx.beginPath(); ctx.arc(1020, 540, 250, 0, Math.PI * 2); ctx.fill();
 
-        // Glass Card Container
         ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
         roundRect(ctx, 56, 56, w - 112, h - 112, 32);
         ctx.fill();
@@ -491,13 +449,11 @@ const htmlContent = `<!DOCTYPE html>
         ctx.fillStyle = '#07090e';
         ctx.fillRect(0, 0, w, h);
 
-        // Subtle Grid
         ctx.strokeStyle = 'rgba(6, 182, 212, 0.12)';
         ctx.lineWidth = 1;
         for (let x = 0; x < w; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
         for (let y = 0; y < h; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
 
-        // Neon Frame
         ctx.strokeStyle = '#06b6d4';
         ctx.lineWidth = 4;
         roundRect(ctx, 48, 48, w - 96, h - 96, 20);
@@ -509,7 +465,6 @@ const htmlContent = `<!DOCTYPE html>
         ctx.fillStyle = '#f6f3ec';
         ctx.fillRect(0, 0, w, h);
 
-        // Inner Editorial Border
         ctx.strokeStyle = '#1c1917';
         ctx.lineWidth = 3;
         roundRect(ctx, 48, 48, w - 96, h - 96, 8);
@@ -536,7 +491,6 @@ const htmlContent = `<!DOCTYPE html>
         pillBg = 'rgba(255, 255, 255, 0.2)';
       }
 
-      // 2. Avatar Drawing
       const avatarX = 110;
       const avatarY = 110;
       const avatarSize = 148;
@@ -562,14 +516,12 @@ const htmlContent = `<!DOCTYPE html>
       }
       ctx.restore();
 
-      // Avatar Ring
       ctx.strokeStyle = accentColor;
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2 + 4, 0, Math.PI * 2);
       ctx.stroke();
 
-      // 3. Name & Role
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillStyle = textColor;
@@ -580,15 +532,13 @@ const htmlContent = `<!DOCTYPE html>
       ctx.font = '700 26px ' + fontFamily;
       ctx.fillText(role, 295, 192, 790);
 
-      // 4. Bio Lines
       ctx.fillStyle = subTextColor;
       ctx.font = '500 25px ' + fontFamily;
-      const bioLines = bio.split('\\n').slice(0, 3);
+      const bioLines = bio.split(/\r?\n/).slice(0, 3);
       bioLines.forEach((line, idx) => {
         ctx.fillText(line, 110, 310 + idx * 42, 980);
       });
 
-      // 5. Tags
       let tagX = 110;
       const tagY = 485;
       ctx.font = '700 22px Inter, "Noto Sans JP", sans-serif';
@@ -608,7 +558,6 @@ const htmlContent = `<!DOCTYPE html>
         }
       });
 
-      // 6. Footer Handle & Subtle Watermark
       ctx.fillStyle = subTextColor;
       ctx.font = '600 22px Inter, sans-serif';
       ctx.fillText(handle, 110, 568);
@@ -633,7 +582,7 @@ const htmlContent = `<!DOCTYPE html>
     function copyShareText() {
       const name = document.getElementById('inputName').value;
       const role = document.getElementById('inputRole').value;
-      const text = \`【自己紹介カードを作りました】\\n\${name}｜\${role}\\n\\n#自己紹介カード #CardCraft\`;
+      const text = "【自己紹介カードを作りました】\n" + name + "｜" + role + "\n\n#自己紹介カード #CardCraft";
       navigator.clipboard.writeText(text).then(() => {
         showToast('X投稿用テキストをコピーしました！');
       });
@@ -646,7 +595,6 @@ const htmlContent = `<!DOCTYPE html>
       setTimeout(() => t.classList.remove('show'), 2200);
     }
 
-    // 初回描画（フォント読み込み完了後にも再描画）
     renderCard();
     document.fonts.ready.then(renderCard);
   </script>
@@ -659,5 +607,5 @@ app.get("/", (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(\`CardCraft server running on port \${PORT}\`);
+  console.log(`CardCraft server running on port ${PORT}`);
 });
