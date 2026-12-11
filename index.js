@@ -86,6 +86,7 @@ const htmlContent = `<!DOCTYPE html>
       border-radius: 14px;
       overflow: hidden;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255,255,255,0.1);
+      background: #141824;
     }
     canvas {
       width: 100%;
@@ -256,7 +257,7 @@ const htmlContent = `<!DOCTYPE html>
       <span>CardCraft</span>
       <span class="logo-badge">PRO STUDIO</span>
     </div>
-    <button class="export-btn-top" onclick="downloadImage()">↓ 画像を保存</button>
+    <button class="export-btn-top" type="button" onclick="downloadImage()">↓ 画像を保存</button>
   </header>
 
   <div id="toast" class="toast">保存しました！</div>
@@ -340,54 +341,56 @@ const htmlContent = `<!DOCTYPE html>
         <p style="margin: 0 0 16px; font-size: 12px; color: var(--text-muted);">
           ボタンを押して画像をダウンロードするか、表示された画像を長押しして写真に保存できます。
         </p>
-        <button class="primary-download" onclick="downloadImage()">高画質PNG画像をダウンロード</button>
-        <button class="secondary-btn" onclick="copyShareText()">X (Twitter) 投稿用テキストをコピー</button>
+        <button class="primary-download" type="button" onclick="downloadImage()">高画質PNG画像をダウンロード</button>
+        <button class="secondary-btn" type="button" onclick="copyShareText()">X (Twitter) 投稿用テキストをコピー</button>
       </div>
     </div>
   </main>
 
   <nav class="bottom-nav">
-    <button class="nav-item active" onclick="switchTab('edit', this)">
+    <button class="nav-item active" type="button" onclick="switchTab('edit', this)">
       <span class="nav-icon">✏️</span>
       <span>内容入力</span>
     </button>
-    <button class="nav-item" onclick="switchTab('style', this)">
+    <button class="nav-item" type="button" onclick="switchTab('style', this)">
       <span class="nav-icon">🎨</span>
       <span>デザイン</span>
     </button>
-    <button class="nav-item" onclick="switchTab('share', this)">
+    <button class="nav-item" type="button" onclick="switchTab('share', this)">
       <span class="nav-icon">🚀</span>
       <span>保存・共有</span>
     </button>
   </nav>
 
   <script>
-    const canvas = document.getElementById('cardCanvas');
-    const ctx = canvas.getContext('2d');
-    let currentTheme = 'glass';
-    let avatarImg = null;
-    const isPro = false;
+    var currentTheme = 'glass';
+    var avatarImg = null;
+    var isPro = false;
 
     function switchTab(tabId, el) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      var panels = document.querySelectorAll('.tab-panel');
+      for (var i = 0; i < panels.length; i++) panels[i].classList.remove('active');
       document.getElementById('tab-' + tabId).classList.add('active');
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+      var navs = document.querySelectorAll('.nav-item');
+      for (var j = 0; j < navs.length; j++) navs[j].classList.remove('active');
       el.classList.add('active');
     }
 
     function selectTheme(theme, el) {
       currentTheme = theme;
-      document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('selected'));
+      var cards = document.querySelectorAll('.theme-card');
+      for (var i = 0; i < cards.length; i++) cards[i].classList.remove('selected');
       el.classList.add('selected');
       renderCard();
     }
 
     function handleAvatar(e) {
-      const file = e.target.files[0];
+      var file = e.target.files && e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
+      var reader = new FileReader();
       reader.onload = function(event) {
-        const img = new Image();
+        var img = new Image();
         img.onload = function() {
           avatarImg = img;
           renderCard();
@@ -409,170 +412,187 @@ const htmlContent = `<!DOCTYPE html>
     }
 
     function renderCard() {
-      const w = canvas.width;
-      const h = canvas.height;
-      const name = document.getElementById('inputName').value || 'Your Name';
-      const role = document.getElementById('inputRole').value || '';
-      const bio = document.getElementById('inputBio').value || '';
-      const tagsRaw = document.getElementById('inputTags').value || '';
-      const handle = document.getElementById('inputHandle').value || '';
-      const tags = tagsRaw.split(/[,、]/).map(t => t.trim()).filter(Boolean).slice(0, 4);
+      var canvas = document.getElementById('cardCanvas');
+      if (!canvas || !canvas.getContext) return;
+      var ctx = canvas.getContext('2d');
+      var w = canvas.width;
+      var h = canvas.height;
 
-      ctx.clearRect(0, 0, w, h);
+      try {
+        var nameEl = document.getElementById('inputName');
+        var roleEl = document.getElementById('inputRole');
+        var bioEl = document.getElementById('inputBio');
+        var tagsEl = document.getElementById('inputTags');
+        var handleEl = document.getElementById('inputHandle');
 
-      let textColor = '#ffffff';
-      let subTextColor = 'rgba(255,255,255,0.78)';
-      let accentColor = '#818cf8';
-      let pillBg = 'rgba(255,255,255,0.14)';
-      let fontFamily = "'Inter', 'Noto Sans JP', sans-serif";
+        var name = (nameEl && nameEl.value) ? nameEl.value : 'KENTO / 個人開発者';
+        var role = (roleEl && roleEl.value) ? roleEl.value : '';
+        var bio = (bioEl && bioEl.value) ? bioEl.value : '';
+        var tagsRaw = (tagsEl && tagsEl.value) ? tagsEl.value : '';
+        var handle = (handleEl && handleEl.value) ? handleEl.value : '';
+        var tags = tagsRaw.split(/[,、]/).map(function(t) { return t.trim(); }).filter(Boolean).slice(0, 4);
 
-      if (currentTheme === 'glass') {
-        const grad = ctx.createLinearGradient(0, 0, w, h);
-        grad.addColorStop(0, '#0f172a');
-        grad.addColorStop(0.5, '#1e1b4b');
-        grad.addColorStop(1, '#3b0764');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
+        ctx.clearRect(0, 0, w, h);
 
-        ctx.fillStyle = 'rgba(99, 102, 241, 0.35)';
-        ctx.beginPath(); ctx.arc(200, 140, 220, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(236, 72, 153, 0.28)';
-        ctx.beginPath(); ctx.arc(1020, 540, 250, 0, Math.PI * 2); ctx.fill();
+        var textColor = '#ffffff';
+        var subTextColor = 'rgba(255,255,255,0.82)';
+        var accentColor = '#818cf8';
+        var pillBg = 'rgba(255,255,255,0.16)';
+        var fontFamily = 'sans-serif';
 
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
-        roundRect(ctx, 56, 56, w - 112, h - 112, 32);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      } else if (currentTheme === 'cyber') {
-        ctx.fillStyle = '#07090e';
-        ctx.fillRect(0, 0, w, h);
+        if (currentTheme === 'glass') {
+          var grad = ctx.createLinearGradient(0, 0, w, h);
+          grad.addColorStop(0, '#0f172a');
+          grad.addColorStop(0.5, '#1e1b4b');
+          grad.addColorStop(1, '#3b0764');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
 
-        ctx.strokeStyle = 'rgba(6, 182, 212, 0.12)';
-        ctx.lineWidth = 1;
-        for (let x = 0; x < w; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-        for (let y = 0; y < h; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+          ctx.fillStyle = 'rgba(99, 102, 241, 0.35)';
+          ctx.beginPath(); ctx.arc(200, 140, 220, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(236, 72, 153, 0.28)';
+          ctx.beginPath(); ctx.arc(1020, 540, 250, 0, Math.PI * 2); ctx.fill();
 
-        ctx.strokeStyle = '#06b6d4';
-        ctx.lineWidth = 4;
-        roundRect(ctx, 48, 48, w - 96, h - 96, 20);
-        ctx.stroke();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+          roundRect(ctx, 56, 56, w - 112, h - 112, 32);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else if (currentTheme === 'cyber') {
+          ctx.fillStyle = '#07090e';
+          ctx.fillRect(0, 0, w, h);
 
-        accentColor = '#22d3ee';
-        pillBg = 'rgba(6, 182, 212, 0.16)';
-      } else if (currentTheme === 'paper') {
-        ctx.fillStyle = '#f6f3ec';
-        ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = 'rgba(6, 182, 212, 0.14)';
+          ctx.lineWidth = 1;
+          for (var x = 0; x < w; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+          for (var y = 0; y < h; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
 
-        ctx.strokeStyle = '#1c1917';
-        ctx.lineWidth = 3;
-        roundRect(ctx, 48, 48, w - 96, h - 96, 8);
-        ctx.stroke();
+          ctx.strokeStyle = '#06b6d4';
+          ctx.lineWidth = 4;
+          roundRect(ctx, 48, 48, w - 96, h - 96, 20);
+          ctx.stroke();
 
-        textColor = '#1c1917';
-        subTextColor = '#57534e';
-        accentColor = '#b45309';
-        pillBg = '#e7e2d8';
-        fontFamily = "'Shippori Mincho', 'Noto Sans JP', serif";
-      } else if (currentTheme === 'sunset') {
-        const grad = ctx.createLinearGradient(0, 0, w, h);
-        grad.addColorStop(0, '#be123c');
-        grad.addColorStop(0.5, '#e11d48');
-        grad.addColorStop(1, '#f97316');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
+          accentColor = '#22d3ee';
+          pillBg = 'rgba(6, 182, 212, 0.18)';
+        } else if (currentTheme === 'paper') {
+          ctx.fillStyle = '#f6f3ec';
+          ctx.fillRect(0, 0, w, h);
 
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
-        roundRect(ctx, 56, 56, w - 112, h - 112, 32);
-        ctx.fill();
+          ctx.strokeStyle = '#1c1917';
+          ctx.lineWidth = 3;
+          roundRect(ctx, 48, 48, w - 96, h - 96, 8);
+          ctx.stroke();
 
-        accentColor = '#fde047';
-        pillBg = 'rgba(255, 255, 255, 0.2)';
-      }
+          textColor = '#1c1917';
+          subTextColor = '#57534e';
+          accentColor = '#b45309';
+          pillBg = '#e7e2d8';
+          fontFamily = 'serif';
+        } else if (currentTheme === 'sunset') {
+          var sGrad = ctx.createLinearGradient(0, 0, w, h);
+          sGrad.addColorStop(0, '#be123c');
+          sGrad.addColorStop(0.5, '#e11d48');
+          sGrad.addColorStop(1, '#f97316');
+          ctx.fillStyle = sGrad;
+          ctx.fillRect(0, 0, w, h);
 
-      const avatarX = 110;
-      const avatarY = 110;
-      const avatarSize = 148;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.clip();
-
-      if (avatarImg) {
-        const minSide = Math.min(avatarImg.width, avatarImg.height);
-        const sx = (avatarImg.width - minSide) / 2;
-        const sy = (avatarImg.height - minSide) / 2;
-        ctx.drawImage(avatarImg, sx, sy, minSide, minSide, avatarX, avatarY, avatarSize, avatarSize);
-      } else {
-        ctx.fillStyle = accentColor;
-        ctx.fillRect(avatarX, avatarY, avatarSize, avatarSize);
-        ctx.fillStyle = currentTheme === 'paper' ? '#fff' : '#0f172a';
-        ctx.font = '800 64px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(name.slice(0, 1).toUpperCase(), avatarX + avatarSize / 2, avatarY + avatarSize / 2 + 4);
-      }
-      ctx.restore();
-
-      ctx.strokeStyle = accentColor;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2 + 4, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillStyle = textColor;
-      ctx.font = '900 48px ' + fontFamily;
-      ctx.fillText(name, 295, 122, 790);
-
-      ctx.fillStyle = accentColor;
-      ctx.font = '700 26px ' + fontFamily;
-      ctx.fillText(role, 295, 192, 790);
-
-      ctx.fillStyle = subTextColor;
-      ctx.font = '500 25px ' + fontFamily;
-      const bioLines = bio.split(/\r?\n/).slice(0, 3);
-      bioLines.forEach((line, idx) => {
-        ctx.fillText(line, 110, 310 + idx * 42, 980);
-      });
-
-      let tagX = 110;
-      const tagY = 485;
-      ctx.font = '700 22px Inter, "Noto Sans JP", sans-serif';
-      tags.forEach(tag => {
-        const label = '# ' + tag;
-        const metrics = ctx.measureText(label);
-        const boxW = metrics.width + 36;
-        const boxH = 46;
-        if (tagX + boxW < w - 100) {
-          ctx.fillStyle = pillBg;
-          roundRect(ctx, tagX, tagY, boxW, boxH, 23);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+          roundRect(ctx, 56, 56, w - 112, h - 112, 32);
           ctx.fill();
 
-          ctx.fillStyle = textColor;
-          ctx.fillText(label, tagX + 18, tagY + 11);
-          tagX += boxW + 14;
+          accentColor = '#fde047';
+          pillBg = 'rgba(255, 255, 255, 0.22)';
         }
-      });
 
-      ctx.fillStyle = subTextColor;
-      ctx.font = '600 22px Inter, sans-serif';
-      ctx.fillText(handle, 110, 568);
+        var avatarX = 110;
+        var avatarY = 110;
+        var avatarSize = 148;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
 
-      if (!isPro) {
-        ctx.textAlign = 'right';
-        ctx.fillStyle = currentTheme === 'paper' ? 'rgba(0,0,0,0.35)' : 'rgba(255,255,255,0.35)';
-        ctx.font = '600 18px Inter, sans-serif';
-        ctx.fillText('Created with CardCraft', w - 95, 570);
+        if (avatarImg) {
+          var minSide = Math.min(avatarImg.width, avatarImg.height);
+          var sx = (avatarImg.width - minSide) / 2;
+          var sy = (avatarImg.height - minSide) / 2;
+          ctx.drawImage(avatarImg, sx, sy, minSide, minSide, avatarX, avatarY, avatarSize, avatarSize);
+        } else {
+          ctx.fillStyle = accentColor;
+          ctx.fillRect(avatarX, avatarY, avatarSize, avatarSize);
+          ctx.fillStyle = currentTheme === 'paper' ? '#ffffff' : '#0f172a';
+          ctx.font = 'bold 64px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(name.slice(0, 1).toUpperCase(), avatarX + avatarSize / 2, avatarY + avatarSize / 2 + 4);
+        }
+        ctx.restore();
+
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2 + 4, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = textColor;
+        ctx.font = 'bold 48px ' + fontFamily;
+        ctx.fillText(name, 295, 122, 790);
+
+        ctx.fillStyle = accentColor;
+        ctx.font = 'bold 26px ' + fontFamily;
+        ctx.fillText(role, 295, 192, 790);
+
+        ctx.fillStyle = subTextColor;
+        ctx.font = '25px ' + fontFamily;
+        var bioLines = bio.split(/\r?\n/).slice(0, 3);
+        for (var i = 0; i < bioLines.length; i++) {
+          ctx.fillText(bioLines[i], 110, 310 + i * 42, 980);
+        }
+
+        var tagX = 110;
+        var tagY = 485;
+        ctx.font = 'bold 22px sans-serif';
+        for (var t = 0; t < tags.length; t++) {
+          var label = '# ' + tags[t];
+          var metrics = ctx.measureText(label);
+          var boxW = metrics.width + 36;
+          var boxH = 46;
+          if (tagX + boxW < w - 100) {
+            ctx.fillStyle = pillBg;
+            roundRect(ctx, tagX, tagY, boxW, boxH, 23);
+            ctx.fill();
+
+            ctx.fillStyle = textColor;
+            ctx.fillText(label, tagX + 18, tagY + 11);
+            tagX += boxW + 14;
+          }
+        }
+
+        ctx.fillStyle = subTextColor;
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillText(handle, 110, 568);
+
+        if (!isPro) {
+          ctx.textAlign = 'right';
+          ctx.fillStyle = currentTheme === 'paper' ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.4)';
+          ctx.font = 'bold 18px sans-serif';
+          ctx.fillText('Created with CardCraft', w - 95, 570);
+        }
+      } catch (err) {
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '20px sans-serif';
+        ctx.fillText('Render Error: ' + err.message, 40, 80);
       }
     }
 
     function downloadImage() {
       renderCard();
-      const link = document.createElement('a');
+      var canvas = document.getElementById('cardCanvas');
+      var link = document.createElement('a');
       link.download = 'profile-card.png';
       link.href = canvas.toDataURL('image/png');
       link.click();
@@ -580,23 +600,26 @@ const htmlContent = `<!DOCTYPE html>
     }
 
     function copyShareText() {
-      const name = document.getElementById('inputName').value;
-      const role = document.getElementById('inputRole').value;
-      const text = "【自己紹介カードを作りました】\n" + name + "｜" + role + "\n\n#自己紹介カード #CardCraft";
-      navigator.clipboard.writeText(text).then(() => {
-        showToast('X投稿用テキストをコピーしました！');
-      });
+      var name = document.getElementById('inputName').value;
+      var role = document.getElementById('inputRole').value;
+      var text = '【自己紹介カードを作りました】\\n' + name + '｜' + role + '\\n\\n#自己紹介カード #CardCraft';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          showToast('X投稿用テキストをコピーしました！');
+        });
+      }
     }
 
     function showToast(msg) {
-      const t = document.getElementById('toast');
+      var t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2200);
+      setTimeout(function() { t.classList.remove('show'); }, 2200);
     }
 
-    renderCard();
-    document.fonts.ready.then(renderCard);
+    window.addEventListener('DOMContentLoaded', renderCard);
+    setTimeout(renderCard, 100);
+    setTimeout(renderCard, 500);
   </script>
 </body>
 </html>`;
