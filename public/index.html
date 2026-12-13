@@ -1,605 +1,442 @@
 
-
 <!DOCTYPE html>
-
 <html lang="ja">
-
 <head>
-
-  <meta charset="utf-8">
-
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-
-  <title>CardCraft Studio 3.0</title>
-
-  <style>
-
-    * {
-
-      box-sizing: border-box;
-
-    }
-
-    body {
-
-      margin: 0;
-
-      background: #111310;
-
-      color: #eeeee8;
-
-      font: 15px system-ui, sans-serif;
-
-    }
-
-    header {
-
-      display: flex;
-
-      align-items: center;
-
-      justify-content: space-between;
-
-      padding: 18px 24px;
-
-      border-bottom: 1px solid #343630;
-
-    }
-
-    h1 {
-
-      font-size: 20px;
-
-      margin: 0;
-
-      letter-spacing: -1px;
-
-    }
-
-    small {
-
-      color: #a4a89b;
-
-    }
-
-    main {
-
-      max-width: 1400px;
-
-      margin: auto;
-
-      display: grid;
-
-      grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
-
-      gap: 24px;
-
-      padding: 24px;
-
-    }
-
-    .stage {
-
-      position: sticky;
-
-      top: 16px;
-
-      align-self: start;
-
-      background: #1b1e19;
-
-      padding: 24px;
-
-      border-radius: 16px;
-
-    }
-
-    canvas {
-
-      display: block;
-
-      width: 100%;
-
-      height: auto;
-
-      max-height: 65vh;
-
-      object-fit: contain;
-
-      margin: 20px auto;
-
-      touch-action: none;
-
-      cursor: move;
-
-    }
-
-    .tools {
-
-      display: flex;
-
-      gap: 8px;
-
-      flex-wrap: wrap;
-
-    }
-
-    button,
-
-    select,
-
-    input,
-
-    textarea {
-
-      font: inherit;
-
-      border: 1px solid #42463d;
-
-      border-radius: 8px;
-
-      padding: 11px;
-
-      background: #22251f;
-
-      color: inherit;
-
-    }
-
-    button {
-
-      cursor: pointer;
-
-      min-height: 44px;
-
-    }
-
-    button.primary {
-
-      background: #d9f477;
-
-      color: #171a12;
-
-      font-weight: 700;
-
-      border: 0;
-
-    }
-
-    button:disabled {
-
-      opacity: .5;
-
-    }
-
-    label {
-
-      display: block;
-
-      margin: 12px 0 5px;
-
-      color: #bfc3b7;
-
-      font-size: 13px;
-
-    }
-
-    input:not([type=checkbox]):not([type=color]),
-
-    textarea,
-
-    select {
-
-      width: 100%;
-
-    }
-
-    textarea {
-
-      min-height: 85px;
-
-      resize: vertical;
-
-    }
-
-    details {
-
-      border: 1px solid #343630;
-
-      border-radius: 12px;
-
-      padding: 16px;
-
-      margin-bottom: 12px;
-
-    }
-
-    summary {
-
-      cursor: pointer;
-
-      font-weight: 700;
-
-    }
-
-    #status {
-
-      min-height: 24px;
-
-      color: #d9f477;
-
-      overflow-wrap: anywhere;
-
-    }
-
-    #output {
-
-      max-width: 100%;
-
-      display: none;
-
-    }
-
-    #output.show {
-
-      display: block;
-
-    }
-
-    a {
-
-      color: #d9f477;
-
-    }
-
-    .grid {
-
-      display: grid;
-
-      grid-template-columns: 1fr 1fr;
-
-      gap: 10px;
-
-    }
-
-    .gallery {
-
-      display: grid;
-
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-
-      gap: 6px;
-
-    }
-
-    .gallery button {
-
-      font-size: 11px;
-
-      padding: 8px;
-
-      overflow-wrap: anywhere;
-
-    }
-
-    @media (max-width: 760px) {
-
-      main {
-
-        display: block;
-
-        padding: 12px;
-
-      }
-
-      .stage {
-
-        position: relative;
-
-        top: 0;
-
-        padding: 12px;
-
-        margin-bottom: 16px;
-
-      }
-
-      header {
-
-        padding: 12px;
-
-      }
-
-      canvas {
-
-        max-height: 48vh;
-
-      }
-
-      input,
-
-      textarea,
-
-      select {
-
-        font-size: 16px;
-
-      }
-
-    }
-
-  </style>
-
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141612">
+<title>CardCraft Studio — Identity Designer</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@500;700;800&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #141612;
+  --panel: #1c2019;
+  --field: #252a22;
+  --line: #383e34;
+  --text: #f1f3eb;
+  --muted: #a0a797;
+  --accent: #d8f878;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, "Noto Sans JP", sans-serif;
+  min-height: 100vh;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.primary {
+  background: var(--accent);
+  color: #161b0d;
+  border-color: var(--accent);
+  font-weight: 800;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding: 15px 20px;
+  padding-top: max(15px, env(safe-area-inset-top));
+  background: rgba(20,22,18,.96);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -1.3px;
+}
+
+.brand small {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 2px;
+  margin-top: 3px;
+}
+
+main {
+  max-width: 1500px;
+  margin: auto;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: minmax(0,1.45fr) minmax(320px,1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.preview {
+  position: sticky;
+  top: 105px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+  min-width: 0;
+}
+
+.eyebrow {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  margin-bottom: 16px;
+}
+
+.canvas-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  padding: 12px 0;
+}
+
+canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 65vh;
+  box-shadow: 0 12px 40px #0005;
+  touch-action: none;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.toolbar button { flex: 1 1 auto; }
+
+.status {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--accent);
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+
+.status.error { color: #ffb5a6; }
+
+.editor { min-width: 0; }
+
+details {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+summary {
+  padding: 18px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+details[open] summary {
+  border-bottom: 1px solid var(--line);
+}
+
+.section { padding: 16px; }
+
+label {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0 0 7px;
+}
+
+.field { margin-bottom: 15px; }
+
+input:not([type=checkbox]):not([type=range]):not([type=color]),
+textarea, select {
+  width: 100%;
+  min-width: 0;
+  background: var(--field);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 12px;
+  font-size: 16px;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 100px;
+  line-height: 1.6;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+input[type=color] {
+  width: 100%;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+}
+
+input[type=checkbox] {
+  accent-color: var(--accent);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.gallery button {
+  min-height: 64px;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.gallery button.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.full {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.note {
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+#exportImage {
+  display: none;
+  width: 100%;
+  margin-top: 16px;
+}
+
+#exportImage.visible { display: block; }
+
+footer {
+  text-align: center;
+  padding: 25px 16px;
+  padding-bottom: max(25px, env(safe-area-inset-bottom));
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+@media(max-width: 850px) {
+  main {
+    display: block;
+    padding: 12px;
+  }
+
+  .preview {
+    position: relative;
+    top: 0;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+
+  header { padding-left: 14px; padding-right: 14px; }
+  .brand { font-size: 19px; }
+  canvas { max-height: 52vh; }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+}
+</style>
 </head>
 
 <body>
-
-  <header>
-
-    <h1>
-
-      CardCraft
-
-      <small>STUDIO / 03</small>
-
-    </h1>
-
-    <button class="primary" id="save">
-
-      PNG保存
-
-    </button>
-
-  </header>
-
-  <main>
-
-    <section class="stage">
-
-      <small>
-
-        LIVE PREVIEW / 写真・文字をドラッグして移動
-
-      </small>
-
-      <canvas
-
-        id="canvas"
-
-        aria-label="プロフィールカードのプレビュー">
-
-      </canvas>
-
-      <div class="tools">
-
-        <button id="undo">
-
-          元に戻す
-
-        </button>
-
-        <button id="redo">
-
-          やり直す
-
-        </button>
-
-        <button id="share">
-
-          画像を共有
-
-        </button>
-
-        <button id="jpeg">
-
-          JPEG保存
-
-        </button>
-
-      </div>
-
-      <p id="status" role="status"></p>
-
-      <img
-
-        id="output"
-
-        alt="保存用画像">
-
-      <a id="download" hidden>
-
-        画像をダウンロード
-
-      </a>
-
-    </section>
-
-    <section>
-
-      <details open>
-
-        <summary>
-
-          01 / AI ディレクター
-
-        </summary>
-
-        <label for="memo">
-
-          プロフィールメモ
-
-        </label>
-
-        <textarea
-
-          id="memo"
-
-          maxlength="3000"
-
-          placeholder="趣味、活動、好きな世界観など">
-
-        </textarea>
-
-        <label for="styleNote">
-
-          デザインの要望
-
-        </label>
-
-        <input
-
-          id="styleNote"
-
-          maxlength="500">
-
-        <label for="tone">
-
-          文体
-
-        </label>
-
-        <select id="tone">
-
-          <option value="unique">個性派</option>
-
-          <option value="friendly">親しみ</option>
-
-          <option value="business">ビジネス</option>
-
-          <option value="editorial">雑誌風</option>
-
-          <option value="noir">静謐</option>
-
-        </select>
-
-        <p>
-
-          <button class="primary" id="ai">
-
-            AIで生成
-
-          </button>
-
-        </p>
-
-      </details>
-
-      <details open>
-
-        <summary>
-
-          02 / プロフィール
-
-        </summary>
-
-        <div id="fields"></div>
-
-        <label for="photo">
-
-          プロフィール写真
-
-        </label>
-
-        <input
-
-          id="photo"
-
-          type="file"
-
-          accept="image/*">
-
-        <button id="clearPhoto">
-
-          写真解除
-
-        </button>
-
-        <label for="background">
-
-          背景写真
-
-        </label>
-
-        <input
-
-          id="background"
-
-          type="file"
-
-          accept="image/*">
-
-        <button id="clearBackground">
-
-          背景解除
-
-        </button>
-
-      </details>
-
-      <details open>
-
-        <summary>
-
-          03 / デザイン
-
-        </summary>
-
-        <div id="design"></div>
-
-      </details>
-
-      <details>
-
-        <summary>
-
-          04 / 保存・再編集
-
-        </summary>
-
-        <div class="tools">
-
-          <button id="json">
-
-            設定を書き出す
-
-          </button>
-
-          <button id="copy">
-
-            投稿文コピー
-
-          </button>
-
-          <button id="reset">
-
-            初期化
-
-          </button>
-
+<header>
+  <div class="brand">
+    CardCraft
+    <small>IDENTITY STUDIO / 04</small>
+  </div>
+  <button id="saveTop" class="primary">PNG保存</button>
+</header>
+
+<main>
+  <section class="preview">
+    <div class="eyebrow">LIVE ARTBOARD / STUDIO 04</div>
+
+    <div class="canvas-wrap">
+      <canvas id="canvas" width="1600" height="900"
+      aria-label="プロフィールカードのプレビュー"></canvas>
+    </div>
+
+    <div class="toolbar">
+      <button id="undo">元に戻す</button>
+      <button id="redo">やり直す</button>
+      <button id="share">画像共有</button>
+      <button id="jpeg">JPEG保存</button>
+    </div>
+
+    <div id="status" class="status" role="status"
+    aria-live="polite">編集を開始できます。</div>
+
+    <img id="exportImage" alt="保存用プロフィールカード">
+  </section>
+
+  <section class="editor">
+    <details open>
+      <summary>01 / AI CREATIVE DIRECTOR</summary>
+      <div class="section">
+        <div class="field">
+          <label for="memo">プロフィールメモ</label>
+          <textarea id="memo" maxlength="1500"
+          placeholder="趣味、職業、好きなもの、自分の個性など"></textarea>
         </div>
 
-        <label for="import">
+        <div class="field">
+          <label for="styleNote">デザインの要望</label>
+          <input id="styleNote" maxlength="500"
+          placeholder="例：黒と金、ゲーム風、洗練された雰囲気">
+        </div>
 
-          設定JSONを読み込む
+        <div class="field">
+          <label for="tone">文体</label>
+          <select id="tone">
+            <option value="unique">個性派</option>
+            <option value="friendly">親しみやすい</option>
+            <option value="business">ビジネス</option>
+            <option value="editorial">雑誌・アート</option>
+            <option value="noir">静謐・ノワール</option>
+            <option value="gaming">ゲーマー</option>
+          </select>
+        </div>
 
-        </label>
+        <button class="primary full" id="generate">
+          AIでカードをデザイン
+        </button>
 
-        <input
+        <button class="full" id="diagnose">
+          AI接続を診断
+        </button>
 
-          id="import"
+        <p class="note">
+          AIは文面・配色・構成を生成します。
+          写真や背景画像は別途設定できます。
+        </p>
+      </div>
+    </details>
 
-          type="file"
+    <details open>
+      <summary>02 / PROFILE CONTENT</summary>
+      <div class="section" id="fields"></div>
+    </details>
 
-          accept="application/json,.json">
+    <details>
+      <summary>03 / ART DIRECTION</summary>
+      <div class="section">
+        <div id="gallery" class="gallery"></div>
+        <div id="design"></div>
+      </div>
+    </details>
 
-      </details>
+    <details>
+      <summary>04 / PHOTO & BACKGROUND</summary>
+      <div class="section">
+        <div class="field">
+          <label for="photo">プロフィール写真</label>
+          <input id="photo" type="file" accept="image/*">
+          <button class="full" id="clearPhoto">写真を解除</button>
+        </div>
 
-    </section>
+        <div class="field">
+          <label for="background">背景画像</label>
+          <input id="background" type="file" accept="image/*">
+          <button class="full" id="clearBackground">背景を解除</button>
+        </div>
 
-  </main>
+        <div id="imageControls"></div>
+      </div>
+    </details>
 
-  <script src="app.js" defer></script>
+    <details>
+      <summary>05 / EXPORT & PROJECT</summary>
+      <div class="section">
+        <button class="primary full" id="png">PNG画像保存</button>
+        <button class="full" id="copyText">SNS投稿文をコピー</button>
+        <button class="full" id="exportJson">プロジェクト保存</button>
 
+        <div class="field" style="margin-top:15px">
+          <label for="importJson">プロジェクト読み込み</label>
+          <input id="importJson" type="file"
+          accept=".json,application/json">
+        </div>
+
+        <button class="full" id="reset">初期状態に戻す</button>
+        <p class="note">
+          編集内容は端末内に自動保存されます。
+          大切なデザインはプロジェクトとして保存してください。
+        </p>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer>DESIGN YOUR OWN IDENTITY — CARDCRAFT STUDIO</footer>
+
+<script src="/app.js?v=4.0.0" defer></script>
 </body>
-
 </html>
