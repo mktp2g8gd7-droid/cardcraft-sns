@@ -3,1004 +3,1373 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CardCraft Studio | AI搭載SNSプロフィールカード</title>
+  <title>CardCraft Ultimate | AI＆カスタムデザイン名刺スタジオ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0b0d12;
-      --surface: #141821;
-      --surface-2: #1c222e;
+      --bg: #080a0f;
+      --surface: #121620;
+      --surface-2: #191f2e;
       --border: rgba(255, 255, 255, 0.09);
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --accent: #6366f1;
-      --accent-glow: rgba(99, 102, 241, 0.35);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
       display: flex;
       flex-direction: column;
       min-height: 100dvh;
     }
-
     header {
-      height: 54px;
-      padding: 0 16px;
+      height: 52px;
+      padding: 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(20, 24, 33, 0.88);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(18, 22, 32, 0.92);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 30;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: -0.02em;
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
+    .brand-mark {
+      width: 22px; height: 22px; border-radius: 6px;
+      background: linear-gradient(135deg, #6366f1, #ec4899, #f59e0b);
+      display: inline-flex; align-items: center; justify-content: center; font-size: 12px; color: #fff;
     }
-    .brand-icon {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
+    .brand-pill {
+      font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+      background: rgba(99, 102, 241, 0.2); color: #c7d2fe; border: 1px solid rgba(129, 140, 248, 0.35);
+    }
+    .save-btn {
       background: linear-gradient(135deg, #6366f1, #ec4899);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      color: #fff;
-      box-shadow: 0 2px 8px var(--accent-glow);
+      color: #fff; border: none; padding: 7px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; cursor: pointer;
     }
-    .brand-tag {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(168, 85, 247, 0.2);
-      color: #d8b4fe;
-      border: 1px solid rgba(168, 85, 247, 0.4);
-    }
-    .header-save-btn {
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      color: #fff;
-      border: none;
-      padding: 8px 15px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 14px var(--accent-glow);
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-    .header-save-btn:active { transform: scale(0.94); opacity: 0.9; }
-
     .stage {
-      padding: 16px 16px 12px;
-      background: radial-gradient(circle at 50% 0%, #1b2132 0%, #0b0d12 85%);
+      padding: 14px 14px 10px;
+      background: linear-gradient(180deg, #161c2c 0%, #080a0f 100%);
       border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      display: flex; flex-direction: column; align-items: center;
     }
     .canvas-frame {
       width: 100%;
-      max-width: 500px;
+      max-width: 480px;
       aspect-ratio: 16 / 9;
       border-radius: 14px;
       overflow: hidden;
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12);
-      background: #141821;
+      background: #121620;
+      transition: transform 0.14s ease-out, max-width 0.2s ease;
+      transform-style: preserve-3d;
     }
-    canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
+    .canvas-frame.ratio-wide { max-width: 520px; aspect-ratio: 3 / 1; }
+    .canvas-frame.ratio-vertical { max-width: 240px; aspect-ratio: 9 / 16; }
+    canvas { width: 100%; height: 100%; display: block; }
+
+    .quick-row {
+      display: flex; gap: 6px; margin-top: 10px;
+      max-width: 520px; width: 100%; overflow-x: auto; scrollbar-width: none;
     }
-    .quick-pills {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-      overflow-x: auto;
-      max-width: 500px;
-      width: 100%;
-      padding-bottom: 2px;
-      scrollbar-width: none;
+    .quick-row::-webkit-scrollbar { display: none; }
+    .q-chip {
+      flex: 0 0 auto; padding: 4px 10px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text-muted); font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .quick-pills::-webkit-scrollbar { display: none; }
-    .pill-chip {
-      flex: 0 0 auto;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-    .pill-chip.active {
-      background: rgba(99, 102, 241, 0.2);
-      border-color: #818cf8;
-      color: #fff;
-    }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
+    .q-chip.active { background: rgba(99, 102, 241, 0.22); border-color: #818cf8; color: #fff; }
 
     .workspace {
-      flex: 1;
-      padding: 16px;
-      padding-bottom: 88px;
-      max-width: 560px;
-      width: 100%;
-      margin: 0 auto;
+      flex: 1; padding: 14px; padding-bottom: 84px;
+      max-width: 580px; width: 100%; margin: 0 auto;
     }
-    .panel { display: none; animation: slideUp 0.18s ease; }
+    .panel { display: none; }
     .panel.active { display: block; }
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
 
-    .ai-box {
-      background: linear-gradient(145deg, rgba(99, 102, 241, 0.14), rgba(236, 72, 153, 0.08));
-      border: 1px solid rgba(129, 140, 248, 0.35);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
+    .box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
     }
-    .ai-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
+    .ai-card {
+      background: linear-gradient(145deg, rgba(99, 102, 241, 0.15), rgba(236, 72, 153, 0.08));
+      border-color: rgba(168, 85, 247, 0.42);
     }
-    .ai-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: #c7d2fe;
-      letter-spacing: 0.03em;
+    .box-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 10px;
     }
-    .tone-select {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 5px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      outline: none;
-    }
-    .ai-generate-btn {
-      width: 100%;
-      margin-top: 10px;
-      padding: 12px;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #6366f1, #ec4899);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(236, 72, 153, 0.25);
-      transition: transform 0.12s, opacity 0.15s;
-    }
-    .ai-generate-btn:active { transform: scale(0.98); }
-    .ai-generate-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .ai-status {
-      margin-top: 8px;
-      font-size: 11px;
-      color: #cbd5e1;
-      min-height: 16px;
-      line-height: 1.4;
-    }
-    .ai-status.error { color: #fca5a5; }
-
-    .card-section {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .section-title {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #818cf8;
-      margin-bottom: 12px;
-    }
-    .field { margin-bottom: 12px; }
+    .box-title { font-size: 11px; font-weight: 800; letter-spacing: 0.05em; color: #a5b4fc; }
+    .field { margin-bottom: 10px; }
     .field:last-child { margin-bottom: 0; }
-    label {
-      display: block;
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-      font-weight: 600;
+    label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
+    input[type="text"], input[type="number"], textarea, select {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 11px; border-radius: 10px;
+      font-size: 13px; font-family: inherit; outline: none;
     }
-    input[type="text"], textarea {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-    input[type="text"]:focus, textarea:focus { border-color: #818cf8; }
-    textarea { height: 74px; resize: none; line-height: 1.45; }
+    input:focus, textarea:focus, select:focus { border-color: #818cf8; }
+    textarea { height: 68px; resize: none; line-height: 1.45; }
 
-    .avatar-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
+    .ai-btn {
+      width: 100%; margin-top: 8px; padding: 12px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      color: #fff; font-size: 13px; font-weight: 800; cursor: pointer;
     }
-    .upload-label {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px;
-      background: var(--surface-2);
-      border: 1px dashed rgba(255, 255, 255, 0.22);
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text);
-      cursor: pointer;
+    .ai-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .ai-msg { margin-top: 8px; font-size: 11px; color: #cbd5e1; line-height: 1.4; min-height: 15px; }
+    .ai-msg.err { color: #fca5a5; }
+
+    .row-flex { display: flex; gap: 8px; align-items: center; }
+    .file-trigger {
+      flex: 1; padding: 10px; background: var(--surface-2);
+      border: 1px dashed rgba(255, 255, 255, 0.24); border-radius: 10px;
+      text-align: center; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .clear-avatar-btn {
-      padding: 11px 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--text-muted);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+    .sub-btn {
+      padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
     }
 
-    .theme-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .opt-btn {
+      background: var(--surface-2); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 9px 8px; color: var(--text);
+      font-size: 12px; font-weight: 700; cursor: pointer; text-align: left;
     }
-    .theme-card {
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      color: var(--text);
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: transform 0.12s, border-color 0.15s;
-    }
-    .theme-card:active { transform: scale(0.97); }
-    .theme-card.active {
-      border-color: #818cf8;
-      background: rgba(99, 102, 241, 0.14);
-    }
-    .swatch {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      flex-shrink: 0;
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18);
-    }
-    .theme-name { font-size: 13px; font-weight: 800; }
-    .theme-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .opt-btn.active { border-color: #818cf8; background: rgba(99, 102, 241, 0.2); color: #fff; }
+    .opt-sub { display: block; font-size: 10px; color: var(--text-muted); font-weight: 400; margin-top: 2px; }
 
-    .export-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      text-align: center;
+    .stat-row {
+      display: grid; grid-template-columns: 1fr 76px; gap: 8px; margin-bottom: 8px; align-items: center;
     }
-    .btn-full {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      margin-bottom: 10px;
-      transition: transform 0.12s;
-    }
-    .btn-full:active { transform: scale(0.97); }
-    .btn-gradient {
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      color: #fff;
-      box-shadow: 0 8px 20px var(--accent-glow);
-    }
-    .btn-dark {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .rendered-preview {
-      margin-top: 14px;
-      display: none;
-    }
-    .rendered-preview img {
-      width: 100%;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-    .rendered-tip {
-      font-size: 11px;
-      color: #a5b4fc;
-      margin-top: 6px;
-      font-weight: 600;
-    }
+    .stat-row:last-child { margin-bottom: 0; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .toggle-row label { margin: 0; color: var(--text); font-size: 12px; font-weight: 700; }
 
-    nav.tab-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 64px;
-      background: rgba(20, 24, 33, 0.94);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid var(--border);
-      display: flex;
-      padding-bottom: env(safe-area-inset-bottom);
-      z-index: 40;
+    .color-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .c-dot {
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25); cursor: pointer; padding: 0;
+    }
+    .c-dot.active { border-color: #fff; transform: scale(1.12); }
+    input[type="color"] { width: 32px; height: 28px; border: none; background: transparent; padding: 0; cursor: pointer; }
+
+    .full-btn {
+      width: 100%; padding: 13px; border: none; border-radius: 11px;
+      font-size: 13px; font-weight: 800; cursor: pointer; margin-bottom: 9px;
+    }
+    .btn-grad { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
+    .btn-sec { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .out-box { margin-top: 12px; display: none; text-align: center; }
+    .out-box img { width: 100%; border-radius: 10px; border: 1px solid var(--border); }
+    .out-note { font-size: 11px; color: #a5b4fc; margin-top: 6px; }
+
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 62px;
+      background: rgba(18, 22, 32, 0.96); border-top: 1px solid var(--border);
+      display: flex; z-index: 40;
     }
     .nav-btn {
-      flex: 1;
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
+      flex: 1; background: none; border: none; color: var(--text-muted);
+      font-size: 11px; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     }
     .nav-btn.active { color: #818cf8; }
-    .nav-emoji { font-size: 17px; }
-
     .toast {
-      position: fixed;
-      top: 64px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-10px);
-      background: #10b981;
-      color: #fff;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.2s ease;
-      z-index: 60;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      position: fixed; top: 60px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #fff; padding: 7px 15px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; display: none; z-index: 60;
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.show { display: block; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <span class="brand-icon">✦</span>
+      <span class="brand-mark">✦</span>
       <span>CardCraft</span>
-      <span class="brand-tag">AI STUDIO</span>
+      <span class="brand-pill">ULTIMATE</span>
     </div>
-    <button class="header-save-btn" type="button" id="topSaveBtn">PNG保存</button>
+    <button class="save-btn" type="button" id="topSaveBtn">PNG保存</button>
   </header>
 
   <div class="toast" id="toastBox">完了しました</div>
 
   <section class="stage">
-    <div class="canvas-frame">
+    <div class="canvas-frame" id="canvasFrame">
       <canvas id="cardCanvas" width="1200" height="675"></canvas>
     </div>
-    <div class="quick-pills" id="quickPills">
-      <button class="pill-chip active" type="button" data-theme="glass"><span class="dot" style="background:#818cf8"></span>Indigo Glass</button>
-      <button class="pill-chip" type="button" data-theme="cyber"><span class="dot" style="background:#22d3ee"></span>Cyber Grid</button>
-      <button class="pill-chip" type="button" data-theme="paper"><span class="dot" style="background:#d6cbb8"></span>Editorial Paper</button>
-      <button class="pill-chip" type="button" data-theme="sunset"><span class="dot" style="background:#fb7185"></span>Vibrant Sunset</button>
-      <button class="pill-chip" type="button" data-theme="gold"><span class="dot" style="background:#eab308"></span>Midnight Gold</button>
+    <div class="quick-row" id="quickRow">
+      <button class="q-chip active" type="button" data-theme="glass">Indigo Glass</button>
+      <button class="q-chip" type="button" data-theme="aurora">Aurora</button>
+      <button class="q-chip" type="button" data-theme="tokyo_night">Tokyo Neon</button>
+      <button class="q-chip" type="button" data-theme="matcha_zen">Matcha Zen</button>
+      <button class="q-chip" type="button" data-theme="velvet_noir">Velvet Noir</button>
+      <button class="q-chip" type="button" data-theme="paper">Paper</button>
+      <button class="q-chip" type="button" data-theme="gold">Gold</button>
     </div>
   </section>
 
   <main class="workspace">
+    <!-- TAB 1: AI & CONTENT -->
     <div class="panel active" id="panel-edit">
-      <div class="ai-box">
-        <div class="ai-header">
-          <span class="ai-title">✨ AI自動生成（雑なメモから一発作成）</span>
-          <select id="toneSelect" class="tone-select">
-            <option value="friendly">SNS親しみ系</option>
-            <option value="business">ビジネス・信頼系</option>
-            <option value="unique">個性派・こだわり系</option>
+      <div class="box ai-card">
+        <div class="box-head">
+          <span class="box-title">AI FULL CREATIVE DIRECTOR</span>
+          <select id="toneSelect" style="width:auto;padding:5px 8px;font-size:11px;">
+            <option value="unique">個性派・エッジ</option>
+            <option value="friendly">温度感・親しみ</option>
+            <option value="business">プロ・信頼感</option>
+            <option value="editorial">雑誌・エディトリアル</option>
+            <option value="noir">静謐・ノワール</option>
           </select>
         </div>
-        <textarea id="aiMemoInput" placeholder="例：バー経営者、29歳、人と人をつなぐ場所づくり、お酒と音楽とAIツールが好き、@bar_owner">バーを経営しつつ、日常を便利にするWebツールも作っています。人と人が自然につながる場と、10秒で使える仕組みが好きです。</textarea>
-        <button class="ai-generate-btn" type="button" id="aiGenerateBtn">AIでカード内容を自動生成</button>
-        <div class="ai-status" id="aiStatus">メモを入れてボタンを押すと、肩書き・紹介文・タグ・テーマを自動反映します。</div>
+        <div class="field">
+          <label for="aiMemoInput">プロフィールメモ・経歴・やりたいこと</label>
+          <textarea id="aiMemoInput" placeholder="例：バー経営兼Webツール開発。人と人がつながる場と、10秒で使える仕組みが好き。">夜のカウンターで人と人をつなぐ空間と、ブラウザで完結するツールを設計。ありきたりなテンプレではなく、空気感や余白にこだわった一枚を作りたい。</textarea>
+        </div>
+        <div class="field">
+          <label for="aiStyleNoteInput">デザイン・世界観の細かい要望（任意）</label>
+          <input type="text" id="aiStyleNoteInput" placeholder="例：和紙質感×金アクセント、縦型名刺、アイコンはグラスや顔イメージ" />
+        </div>
+        <button class="ai-btn" type="button" id="aiGenerateBtn">AIで文面・配色・レイアウト・指標を一括生成</button>
+        <div class="ai-msg" id="aiMsg">メモを入れて押すと、カード全体の構成とデザインパラメータを自動生成します。</div>
       </div>
 
-      <div class="card-section">
-        <div class="section-title">アイコン＆ステータス</div>
+      <div class="box">
+        <div class="box-title" style="margin-bottom:10px;">アイコン＆テキスト詳細</div>
         <div class="field">
-          <div class="avatar-row">
-            <label class="upload-label">
-              📷 アイコン写真を選択
-              <input type="file" id="avatarFile" accept="image/*" style="display:none" />
+          <div class="row-flex">
+            <label class="file-trigger">
+              写真を選択
+              <input type="file" id="avatarFile" accept="image/*" style="display:none;" />
             </label>
-            <button class="clear-avatar-btn" type="button" id="clearAvatarBtn">リセット</button>
+            <input type="text" id="symbolInput" value="✦" style="width:68px;text-align:center;font-weight:800;" />
+            <button class="sub-btn" type="button" id="clearAvatarBtn">写真解除</button>
           </div>
         </div>
         <div class="field">
-          <label for="badgeInput">右上ステータスバッジ</label>
-          <input type="text" id="badgeInput" value="CREATOR / OPEN TO CONNECT" />
+          <label for="badgeInput">バッジ</label>
+          <input type="text" id="badgeInput" value="CREATIVE STUDIO / CUSTOM EDITION" />
+        </div>
+        <div class="field">
+          <label for="nameInput">名前 / タイトル</label>
+          <input type="text" id="nameInput" value="KENTO / STUDIO" />
+        </div>
+        <div class="field">
+          <label for="roleInput">肩書き・キャッチ</label>
+          <input type="text" id="roleInput" value="空気感と機能性を両立するデジタル設計" />
+        </div>
+        <div class="field">
+          <label for="quoteInput">印象フレーズ・モットー</label>
+          <input type="text" id="quoteInput" value="余白と手触りが、記憶に残る一枚をつくる。" />
+        </div>
+        <div class="field">
+          <label for="bioInput">自己紹介（最大3行）</label>
+          <textarea id="bioInput">現場のリアルな手触りと、迷わず使える軽快さを大切にしています。
+言葉とデザインのバランスで、唯一無二のカードに仕上げます。</textarea>
+        </div>
+        <div class="field">
+          <label for="tagsInput">タグ（カンマ区切り・最大4つ）</label>
+          <input type="text" id="tagsInput" value="UI設計, 世界観づくり, AI活用, 個人開発" />
+        </div>
+        <div class="field">
+          <label for="handleInput">SNS ID / アカウント</label>
+          <input type="text" id="handleInput" value="@kento_studio" />
+        </div>
+        <div class="field">
+          <label for="subInfoInput">拠点・URL・補足</label>
+          <input type="text" id="subInfoInput" value="Ise, Mie / CardCraft Studio" />
         </div>
       </div>
 
-      <div class="card-section">
-        <div class="section-title">プロフィール基本情報</div>
-        <div class="field">
-          <label for="nameInput">名前 / ハンドルネーム</label>
-          <input type="text" id="nameInput" value="KENTO / 個人開発者" />
+      <div class="box">
+        <div class="toggle-row">
+          <label for="showStatsToggle">3連ステータス／個性メーターを表示</label>
+          <input type="checkbox" id="showStatsToggle" checked />
         </div>
-        <div class="field">
-          <label for="roleInput">肩書き・キャッチコピー</label>
-          <input type="text" id="roleInput" value="WebアプリとAIツールを作る人" />
+        <div class="stat-row">
+          <input type="text" id="stat1Label" value="DESIGN" />
+          <input type="number" id="stat1Val" min="0" max="100" value="94" />
         </div>
-        <div class="field">
-          <label for="bioInput">自己紹介（改行対応・最大3行）</label>
-          <textarea id="bioInput">「10秒で使える便利ツール」をテーマに個人開発中。
-デザイン×プログラミングで日常を少し楽しくします。</textarea>
+        <div class="stat-row">
+          <input type="text" id="stat2Label" value="ORIGINALITY" />
+          <input type="number" id="stat2Val" min="0" max="100" value="96" />
         </div>
-      </div>
-
-      <div class="card-section">
-        <div class="section-title">タグ＆アカウント</div>
-        <div class="field">
-          <label for="tagsInput">スキル・興味タグ（カンマ区切り・最大4つ）</label>
-          <input type="text" id="tagsInput" value="Node.js, UIデザイン, AI活用, 個人開発" />
-        </div>
-        <div class="field">
-          <label for="handleInput">SNS ID / URL</label>
-          <input type="text" id="handleInput" value="@kento_dev_jp" />
-        </div>
-      </div>
-    </div>
-
-    <div class="panel" id="panel-theme">
-      <div class="card-section">
-        <div class="section-title">プロ仕様デザインテーマ</div>
-        <div class="theme-grid">
-          <button class="theme-card active" type="button" data-theme="glass">
-            <div class="swatch" style="background:linear-gradient(135deg,#0f172a,#312e81,#6366f1);"></div>
-            <div>
-              <div class="theme-name">Indigo Glass</div>
-              <div class="theme-desc">すりガラス×光彩</div>
-            </div>
-          </button>
-          <button class="theme-card" type="button" data-theme="cyber">
-            <div class="swatch" style="background:linear-gradient(135deg,#05080f,#0e7490);"></div>
-            <div>
-              <div class="theme-name">Cyber Grid</div>
-              <div class="theme-desc">黒×ネオングリッド</div>
-            </div>
-          </button>
-          <button class="theme-card" type="button" data-theme="paper">
-            <div class="swatch" style="background:linear-gradient(135deg,#f6f2e9,#e6decb);"></div>
-            <div>
-              <div class="theme-name">Editorial Paper</div>
-              <div class="theme-desc">雑誌風の洗練紙質感</div>
-            </div>
-          </button>
-          <button class="theme-card" type="button" data-theme="sunset">
-            <div class="swatch" style="background:linear-gradient(135deg,#be123c,#f97316);"></div>
-            <div>
-              <div class="theme-name">Vibrant Sunset</div>
-              <div class="theme-desc">鮮烈なグラデーション</div>
-            </div>
-          </button>
-          <button class="theme-card" type="button" data-theme="gold">
-            <div class="swatch" style="background:linear-gradient(135deg,#09090b,#78350f);"></div>
-            <div>
-              <div class="theme-name">Midnight Gold</div>
-              <div class="theme-desc">黒×シャンパンゴールド</div>
-            </div>
-          </button>
+        <div class="stat-row">
+          <input type="text" id="stat3Label" value="SPEED" />
+          <input type="number" id="stat3Val" min="0" max="100" value="90" />
         </div>
       </div>
     </div>
 
+    <!-- TAB 2: RATIO & LAYOUT -->
+    <div class="panel" id="panel-design">
+      <div class="box">
+        <div class="box-title" style="margin-bottom:10px;">出力サイズ比率</div>
+        <div class="grid-3">
+          <button class="opt-btn active" type="button" data-ratio="16_9">16:9 横長<span class="opt-sub">X投稿・OGP</span></button>
+          <button class="opt-btn" type="button" data-ratio="3_1">3:1 バナー<span class="opt-sub">Xヘッダー用</span></button>
+          <button class="opt-btn" type="button" data-ratio="9_16">9:16 縦型<span class="opt-sub">名刺・ストーリー</span></button>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-title" style="margin-bottom:10px;">カードレイアウト</div>
+        <div class="grid-2">
+          <button class="opt-btn active" type="button" data-layout="hero_left">左アイコン型<span class="opt-sub">王道カード構成</span></button>
+          <button class="opt-btn" type="button" data-layout="editorial_split">2カラム雑誌型<span class="opt-sub">左右分割エディトリアル</span></button>
+          <button class="opt-btn" type="button" data-layout="centered_spotlight">中央集中型<span class="opt-sub">シンメトリー構成</span></button>
+          <button class="opt-btn" type="button" data-layout="magazine_poster">大見出しポスター型<span class="opt-sub">タイトル強調構成</span></button>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-title" style="margin-bottom:10px;">フォント系統</div>
+        <div class="grid-3">
+          <button class="opt-btn active" type="button" data-font="sans">モダンゴシック<span class="opt-sub">Inter / Noto Sans</span></button>
+          <button class="opt-btn" type="button" data-font="serif">高級明朝体<span class="opt-sub">Shippori Mincho</span></button>
+          <button class="opt-btn" type="button" data-font="display">極太ディスプレイ<span class="opt-sub">Dela Gothic One</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: THEME, DECO, TEXTURE & COLOR -->
+    <div class="panel" id="panel-detail">
+      <div class="box">
+        <div class="box-title" style="margin-bottom:10px;">カラーテーマ（10種）</div>
+        <div class="grid-2">
+          <button class="opt-btn active" type="button" data-theme="glass">Indigo Glass<span class="opt-sub">深藍×光彩ガラス</span></button>
+          <button class="opt-btn" type="button" data-theme="aurora">Northern Aurora<span class="opt-sub">エメラルド×群青</span></button>
+          <button class="opt-btn" type="button" data-theme="tokyo_night">Tokyo Neon<span class="opt-sub">紫×ネオンローズ</span></button>
+          <button class="opt-btn" type="button" data-theme="matcha_zen">Matcha Zen<span class="opt-sub">深緑×和モダン</span></button>
+          <button class="opt-btn" type="button" data-theme="velvet_noir">Velvet Noir<span class="opt-sub">漆黒×ベルベット</span></button>
+          <button class="opt-btn" type="button" data-theme="paper">Editorial Paper<span class="opt-sub">生成り紙×墨</span></button>
+          <button class="opt-btn" type="button" data-theme="swiss_bauhaus">Swiss Bauhaus<span class="opt-sub">純白×建築幾何学</span></button>
+          <button class="opt-btn" type="button" data-theme="cyber">Cyber Grid<span class="opt-sub">黒×シアン発光</span></button>
+          <button class="opt-btn" type="button" data-theme="sunset">Vibrant Sunset<span class="opt-sub">クリムゾン×橙</span></button>
+          <button class="opt-btn" type="button" data-theme="gold">Midnight Gold<span class="opt-sub">黒×ゴールド</span></button>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-title" style="margin-bottom:10px;">背景装飾（7種）</div>
+        <div class="grid-2">
+          <button class="opt-btn active" type="button" data-deco="orbs">光彩オーブ</button>
+          <button class="opt-btn" type="button" data-deco="grid">精密グリッド</button>
+          <button class="opt-btn" type="button" data-deco="double_frame">二重フレーム</button>
+          <button class="opt-btn" type="button" data-deco="geometric">幾何学ライン</button>
+          <button class="opt-btn" type="button" data-deco="dots">ドット模様</button>
+          <button class="opt-btn" type="button" data-deco="scanlines">スキャンライン</button>
+          <button class="opt-btn" type="button" data-deco="contour_waves">等高線ウェーブ</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-title" style="margin-bottom:10px;">表面テクスチャ質感（4種）</div>
+        <div class="grid-2">
+          <button class="opt-btn" type="button" data-texture="none">フラット</button>
+          <button class="opt-btn active" type="button" data-texture="film_grain">フィルム粒子</button>
+          <button class="opt-btn" type="button" data-texture="paper_fiber">和紙・画用紙繊維</button>
+          <button class="opt-btn" type="button" data-texture="metal_brushed">ブラッシュメタル</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-title" style="margin-bottom:8px;">メインカラー＆サブカラー</div>
+        <div class="field">
+          <label>メインアクセント</label>
+          <div class="color-row">
+            <button class="c-dot active" type="button" data-accent="#818cf8" style="background:#818cf8;"></button>
+            <button class="c-dot" type="button" data-accent="#34d399" style="background:#34d399;"></button>
+            <button class="c-dot" type="button" data-accent="#f472b6" style="background:#f472b6;"></button>
+            <button class="c-dot" type="button" data-accent="#facc15" style="background:#facc15;"></button>
+            <button class="c-dot" type="button" data-accent="#22d3ee" style="background:#22d3ee;"></button>
+            <input type="color" id="accentColorPicker" value="#818cf8" />
+          </div>
+        </div>
+        <div class="field">
+          <label>サブアクセント</label>
+          <div class="color-row">
+            <button class="c-dot active" type="button" data-secondary="#f472b6" style="background:#f472b6;"></button>
+            <button class="c-dot" type="button" data-secondary="#38bdf8" style="background:#38bdf8;"></button>
+            <button class="c-dot" type="button" data-secondary="#fbbf24" style="background:#fbbf24;"></button>
+            <button class="c-dot" type="button" data-secondary="#a78bfa" style="background:#a78bfa;"></button>
+            <input type="color" id="secondaryColorPicker" value="#f472b6" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: EXPORT -->
     <div class="panel" id="panel-export">
-      <div class="export-card">
-        <h3 style="margin:0 0 6px;font-size:16px;">高解像度カード出力 (1200×675px)</h3>
-        <p style="margin:0 0 16px;font-size:12px;color:var(--text-muted);line-height:1.5;">
-          X（旧Twitter）の固定ポストや画像投稿に最適な比率です。下のボタンから保存できます。
+      <div class="box" style="text-align:center;">
+        <h3 style="margin:0 0 6px;font-size:15px;">高解像度書き出し＆シェア</h3>
+        <p style="margin:0 0 14px;font-size:12px;color:var(--text-muted);line-height:1.5;">
+          現在の比率・レイアウト・質感をそのまま反映したPNG画像を書き出します。
         </p>
-        <button class="btn-full btn-gradient" type="button" id="exportPngBtn">高画質PNGをダウンロード＆表示</button>
-        <button class="btn-full btn-dark" type="button" id="copyTextBtn">X投稿用テキストをコピー</button>
-
-        <div class="rendered-preview" id="renderedPreview">
-          <img id="outputImg" alt="生成されたプロフィールカード" />
-          <div class="rendered-tip">iPad / スマホは上の画像を長押しして「写真に保存」もできます</div>
+        <button class="full-btn btn-grad" type="button" id="exportPngBtn">PNG画像をダウンロード＆表示</button>
+        <button class="full-btn btn-sec" type="button" id="copyTextBtn">SNS投稿用テキストをコピー</button>
+        <button class="full-btn btn-sec" type="button" id="copyJsonBtn">デザイン設定JSONをコピー</button>
+        <div class="out-box" id="outBox">
+          <img id="outImg" alt="書き出しカード" />
+          <div class="out-note">iPad / iPhone は画像を長押しして「写真に保存」もできます</div>
         </div>
       </div>
     </div>
   </main>
 
-  <nav class="tab-bar">
-    <button class="nav-btn active" type="button" data-tab="edit">
-      <span class="nav-emoji">✏️</span>
-      <span>内容入力</span>
-    </button>
-    <button class="nav-btn" type="button" data-tab="theme">
-      <span class="nav-emoji">🎨</span>
-      <span>デザイン</span>
-    </button>
-    <button class="nav-btn" type="button" data-tab="export">
-      <span class="nav-emoji">🚀</span>
-      <span>保存・共有</span>
-    </button>
+  <nav class="bottom-nav">
+    <button class="nav-btn active" type="button" data-tab="edit"><span>AI＆入力</span></button>
+    <button class="nav-btn" type="button" data-tab="design"><span>比率・構成</span></button>
+    <button class="nav-btn" type="button" data-tab="detail"><span>色・質感</span></button>
+    <button class="nav-btn" type="button" data-tab="export"><span>保存・共有</span></button>
   </nav>
 
   <script>
     (function () {
-      var canvas = document.getElementById("cardCanvas");
-      var ctx = canvas.getContext("2d");
-      var activeTheme = "glass";
-      var avatarImage = null;
+      const canvas = document.getElementById("cardCanvas");
+      const ctx = canvas.getContext("2d");
+      const frame = document.getElementById("canvasFrame");
 
-      function showToast(msg) {
-        var box = document.getElementById("toastBox");
-        box.textContent = msg;
-        box.classList.add("show");
-        setTimeout(function () {
-          box.classList.remove("show");
-        }, 2200);
-      }
+      let state = {
+        ratio: "16_9",
+        layout: "hero_left",
+        theme: "glass",
+        deco: "orbs",
+        texture: "film_grain",
+        font: "sans",
+        accent: "#818cf8",
+        secondary: "#f472b6"
+      };
+      let avatarImg = null;
+      let textureCache = {};
 
-      function setAiStatus(msg, isError) {
-        var el = document.getElementById("aiStatus");
+      function toast(msg) {
+        const el = document.getElementById("toastBox");
         el.textContent = msg;
-        if (isError) {
-          el.classList.add("error");
-        } else {
-          el.classList.remove("error");
-        }
+        el.classList.add("show");
+        setTimeout(() => el.classList.remove("show"), 2000);
       }
 
-      function roundRect(x, y, w, h, r) {
+      function setAiMsg(msg, isErr) {
+        const el = document.getElementById("aiMsg");
+        el.textContent = msg;
+        el.className = isErr ? "ai-msg err" : "ai-msg";
+      }
+
+      function hexRgba(hex, a) {
+        const c = (hex || "#818cf8").replace("#", "");
+        const n = c.length === 6 ? c : "818cf8";
+        const r = parseInt(n.slice(0, 2), 16);
+        const g = parseInt(n.slice(2, 4), 16);
+        const b = parseInt(n.slice(4, 6), 16);
+        return `rgba(${r}, ${g}, ${b}, ${a})`;
+      }
+
+      function roundBox(x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
         ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.arcTo(x + w, y, x + w, y + h, r);
-        ctx.arcTo(x + w, y + h, x, y + h, r);
-        ctx.arcTo(x, y + h, x, y, r);
-        ctx.arcTo(x, y, x + w, y, r);
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
         ctx.closePath();
       }
 
-      function drawCard() {
-        var w = canvas.width;
-        var h = canvas.height;
-        var name = document.getElementById("nameInput").value || "Your Name";
-        var role = document.getElementById("roleInput").value || "";
-        var bio = document.getElementById("bioInput").value || "";
-        var tagsRaw = document.getElementById("tagsInput").value || "";
-        var handle = document.getElementById("handleInput").value || "";
-        var badge = document.getElementById("badgeInput").value || "";
-        var tags = tagsRaw.split(/[,、]/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 4);
+      function getFontStack() {
+        if (state.font === "serif") return "'Shippori Mincho', 'Noto Sans JP', serif";
+        if (state.font === "display") return "'Dela Gothic One', 'Noto Sans JP', sans-serif";
+        return "'Inter', 'Noto Sans JP', sans-serif";
+      }
 
-        ctx.clearRect(0, 0, w, h);
+      function applyRatio() {
+        frame.classList.remove("ratio-wide", "ratio-vertical");
+        if (state.ratio === "3_1") {
+          canvas.width = 1500;
+          canvas.height = 500;
+          frame.classList.add("ratio-wide");
+        } else if (state.ratio === "9_16") {
+          canvas.width = 1080;
+          canvas.height = 1920;
+          frame.classList.add("ratio-vertical");
+        } else {
+          canvas.width = 1200;
+          canvas.height = 675;
+        }
+        textureCache = {};
+      }
 
-        var fgMain = "#ffffff";
-        var fgSub = "rgba(255,255,255,0.82)";
-        var accent = "#818cf8";
-        var chipBg = "rgba(255,255,255,0.14)";
-        var chipBorder = "rgba(255,255,255,0.22)";
-        var fontSans = "'Inter', 'Noto Sans JP', sans-serif";
-        var fontMain = fontSans;
+      function getTexturePattern(type, isLight) {
+        if (type === "none") return null;
+        const key = `${type}_${isLight ? "L" : "D"}`;
+        if (textureCache[key]) return textureCache[key];
 
-        if (activeTheme === "glass") {
-          var g1 = ctx.createLinearGradient(0, 0, w, h);
-          g1.addColorStop(0, "#090d16");
-          g1.addColorStop(0.5, "#1e1b4b");
-          g1.addColorStop(1, "#311042");
+        const tc = document.createElement("canvas");
+        tc.width = 160;
+        tc.height = 160;
+        const tctx = tc.getContext("2d");
+
+        if (type === "film_grain") {
+          for (let i = 0; i < 650; i++) {
+            const gx = (i * 37) % 160;
+            const gy = (i * 73) % 160;
+            tctx.fillStyle = isLight ? "rgba(15,23,42,0.035)" : "rgba(255,255,255,0.035)";
+            tctx.fillRect(gx, gy, 2, 2);
+          }
+        } else if (type === "paper_fiber") {
+          tctx.strokeStyle = isLight ? "rgba(120,95,60,0.06)" : "rgba(255,255,255,0.04)";
+          tctx.lineWidth = 1;
+          for (let i = 0; i < 45; i++) {
+            const sx = (i * 29) % 160;
+            const sy = (i * 53) % 160;
+            tctx.beginPath();
+            tctx.moveTo(sx, sy);
+            tctx.quadraticCurveTo(sx + 12, sy - 6, sx + 24, sy + 5);
+            tctx.stroke();
+          }
+        } else if (type === "metal_brushed") {
+          for (let y = 0; y < 160; y += 2) {
+            tctx.fillStyle = y % 4 === 0
+              ? (isLight ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.045)")
+              : "rgba(0,0,0,0.03)";
+            tctx.fillRect(0, y, 160, 1);
+          }
+        }
+
+        const pat = ctx.createPattern(tc, "repeat");
+        textureCache[key] = pat;
+        return pat;
+      }
+
+      function drawDeco(w, h, isLight) {
+        const tint = isLight ? "rgba(15,23,42,0.12)" : hexRgba(state.accent, 0.2);
+        if (state.deco === "orbs") {
+          const g1 = ctx.createRadialGradient(w * 0.2, h * 0.22, 10, w * 0.2, h * 0.22, Math.max(w, h) * 0.35);
+          g1.addColorStop(0, hexRgba(state.accent, 0.32));
+          g1.addColorStop(1, "rgba(0,0,0,0)");
           ctx.fillStyle = g1;
           ctx.fillRect(0, 0, w, h);
 
-          var orb1 = ctx.createRadialGradient(210, 130, 10, 210, 130, 260);
-          orb1.addColorStop(0, "rgba(99, 102, 241, 0.55)");
-          orb1.addColorStop(1, "rgba(99, 102, 241, 0)");
-          ctx.fillStyle = orb1;
+          const g2 = ctx.createRadialGradient(w * 0.82, h * 0.78, 10, w * 0.82, h * 0.78, Math.max(w, h) * 0.36);
+          g2.addColorStop(0, hexRgba(state.secondary, 0.26));
+          g2.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = g2;
           ctx.fillRect(0, 0, w, h);
-
-          var orb2 = ctx.createRadialGradient(1020, 560, 10, 1020, 560, 290);
-          orb2.addColorStop(0, "rgba(236, 72, 153, 0.45)");
-          orb2.addColorStop(1, "rgba(236, 72, 153, 0)");
-          ctx.fillStyle = orb2;
-          ctx.fillRect(0, 0, w, h);
-
-          ctx.fillStyle = "rgba(255, 255, 255, 0.07)";
-          roundRect(48, 48, w - 96, h - 96, 30);
-          ctx.fill();
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          accent = "#a5b4fc";
-        } else if (activeTheme === "cyber") {
-          ctx.fillStyle = "#06090f";
-          ctx.fillRect(0, 0, w, h);
-
-          ctx.strokeStyle = "rgba(34, 211, 238, 0.1)";
+        } else if (state.deco === "grid") {
+          ctx.strokeStyle = tint;
           ctx.lineWidth = 1;
-          for (var gx = 0; gx < w; gx += 48) {
-            ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+          for (let x = 40; x < w - 30; x += 56) {
+            ctx.beginPath(); ctx.moveTo(x, 36); ctx.lineTo(x, h - 36); ctx.stroke();
           }
-          for (var gy = 0; gy < h; gy += 48) {
-            ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+          for (let y = 40; y < h - 30; y += 56) {
+            ctx.beginPath(); ctx.moveTo(36, y); ctx.lineTo(w - 36, y); ctx.stroke();
           }
-
-          var cg = ctx.createRadialGradient(w - 140, 120, 10, w - 140, 120, 320);
-          cg.addColorStop(0, "rgba(6, 182, 212, 0.28)");
-          cg.addColorStop(1, "rgba(6, 182, 212, 0)");
-          ctx.fillStyle = cg;
-          ctx.fillRect(0, 0, w, h);
-
-          ctx.fillStyle = "rgba(10, 15, 26, 0.78)";
-          roundRect(48, 48, w - 96, h - 96, 18);
-          ctx.fill();
-          ctx.strokeStyle = "#22d3ee";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          accent = "#22d3ee";
-          chipBg = "rgba(34, 211, 238, 0.14)";
-          chipBorder = "rgba(34, 211, 238, 0.45)";
-        } else if (activeTheme === "paper") {
-          ctx.fillStyle = "#f5f1e8";
-          ctx.fillRect(0, 0, w, h);
-
-          ctx.strokeStyle = "#1c1917";
-          ctx.lineWidth = 3;
-          roundRect(44, 44, w - 88, h - 88, 6);
-          ctx.stroke();
-
-          ctx.strokeStyle = "rgba(28, 25, 23, 0.28)";
-          ctx.lineWidth = 1;
-          roundRect(56, 56, w - 112, h - 112, 2);
-          ctx.stroke();
-
-          fgMain = "#1c1917";
-          fgSub = "#44403c";
-          accent = "#b45309";
-          chipBg = "#e7e0d2";
-          chipBorder = "rgba(28, 25, 23, 0.2)";
-          fontMain = "'Shippori Mincho', 'Noto Sans JP', serif";
-        } else if (activeTheme === "sunset") {
-          var sg = ctx.createLinearGradient(0, 0, w, h);
-          sg.addColorStop(0, "#9f1239");
-          sg.addColorStop(0.5, "#e11d48");
-          sg.addColorStop(1, "#f97316");
-          ctx.fillStyle = sg;
-          ctx.fillRect(0, 0, w, h);
-
-          ctx.fillStyle = "rgba(15, 23, 42, 0.26)";
-          roundRect(48, 48, w - 96, h - 96, 30);
-          ctx.fill();
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.26)";
+        } else if (state.deco === "double_frame") {
+          ctx.strokeStyle = hexRgba(state.accent, 0.5);
           ctx.lineWidth = 2;
+          roundBox(64, 64, w - 128, h - 128, 16);
           ctx.stroke();
-
-          accent = "#fde047";
-          chipBg = "rgba(255, 255, 255, 0.18)";
-          chipBorder = "rgba(255, 255, 255, 0.32)";
-        } else if (activeTheme === "gold") {
-          var gg = ctx.createLinearGradient(0, 0, w, h);
-          gg.addColorStop(0, "#09090b");
-          gg.addColorStop(1, "#1c1917");
-          ctx.fillStyle = gg;
-          ctx.fillRect(0, 0, w, h);
-
-          var goldGlow = ctx.createRadialGradient(980, 140, 10, 980, 140, 340);
-          goldGlow.addColorStop(0, "rgba(234, 179, 8, 0.22)");
-          goldGlow.addColorStop(1, "rgba(234, 179, 8, 0)");
-          ctx.fillStyle = goldGlow;
-          ctx.fillRect(0, 0, w, h);
-
-          ctx.strokeStyle = "#eab308";
-          ctx.lineWidth = 2.5;
-          roundRect(48, 48, w - 96, h - 96, 20);
+        } else if (state.deco === "geometric") {
+          ctx.strokeStyle = hexRgba(state.secondary, 0.35);
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(w - 280, 44);
+          ctx.lineTo(w - 44, 280);
           ctx.stroke();
-
-          accent = "#facc15";
-          chipBg = "rgba(234, 179, 8, 0.14)";
-          chipBorder = "rgba(234, 179, 8, 0.42)";
-        }
-
-        if (badge) {
-          ctx.font = "700 16px " + fontSans;
-          var badgeText = "● " + badge;
-          var bw = ctx.measureText(badgeText).width + 28;
-          var bx = w - 92 - bw;
-          var by = 88;
-          ctx.fillStyle = chipBg;
-          roundRect(bx, by, bw, 34, 17);
+          ctx.fillStyle = hexRgba(state.accent, 0.14);
+          ctx.beginPath();
+          ctx.arc(w - 115, 115, 86, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = chipBorder;
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-
-          ctx.fillStyle = accent;
-          ctx.textAlign = "left";
-          ctx.textBaseline = "middle";
-          ctx.fillText(badgeText, bx + 14, by + 18);
+        } else if (state.deco === "dots") {
+          ctx.fillStyle = tint;
+          for (let x = 76; x < w - 60; x += 38) {
+            for (let y = 76; y < h - 60; y += 38) {
+              ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        } else if (state.deco === "scanlines") {
+          ctx.fillStyle = isLight ? "rgba(15,23,42,0.045)" : "rgba(255,255,255,0.035)";
+          for (let y = 0; y < h; y += 8) {
+            ctx.fillRect(0, y, w, 2);
+          }
+        } else if (state.deco === "contour_waves") {
+          ctx.strokeStyle = hexRgba(state.accent, 0.24);
+          ctx.lineWidth = 2;
+          for (let k = 0; k < 5; k++) {
+            const offset = k * 36;
+            ctx.beginPath();
+            ctx.moveTo(w * 0.45, h + 20 - offset);
+            ctx.bezierCurveTo(w * 0.72, h * 0.65 - offset, w * 0.85, h * 0.35 - offset, w + 40, h * 0.15 - offset);
+            ctx.stroke();
+          }
         }
+      }
 
-        var ax = 104;
-        var ay = 112;
-        var asize = 148;
-
+      function drawAvatar(cx, cy, r, fgMain, symbol, fontMain) {
         ctx.save();
         ctx.beginPath();
-        ctx.arc(ax + asize / 2, ay + asize / 2, asize / 2, 0, Math.PI * 2);
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.closePath();
         ctx.clip();
 
-        if (avatarImage) {
-          var minSide = Math.min(avatarImage.width, avatarImage.height);
-          var sx = (avatarImage.width - minSide) / 2;
-          var sy = (avatarImage.height - minSide) / 2;
-          ctx.drawImage(avatarImage, sx, sy, minSide, minSide, ax, ay, asize, asize);
+        if (avatarImg) {
+          const side = Math.min(avatarImg.width, avatarImg.height);
+          const sx = (avatarImg.width - side) / 2;
+          const sy = (avatarImg.height - side) / 2;
+          ctx.drawImage(avatarImg, sx, sy, side, side, cx - r, cy - r, r * 2, r * 2);
         } else {
-          ctx.fillStyle = accent;
-          ctx.fillRect(ax, ay, asize, asize);
-          ctx.fillStyle = activeTheme === "paper" ? "#ffffff" : "#0b0d12";
-          ctx.font = "800 62px " + fontSans;
+          ctx.fillStyle = hexRgba(state.accent, 0.24);
+          ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+          ctx.fillStyle = fgMain;
+          ctx.font = `900 ${Math.round(r * 0.86)}px ${fontMain}`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(name.slice(0, 1).toUpperCase(), ax + asize / 2, ay + asize / 2 + 3);
+          ctx.fillText(symbol, cx, cy + 3);
         }
         ctx.restore();
 
-        ctx.strokeStyle = accent;
+        ctx.strokeStyle = state.accent;
         ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.arc(ax + asize / 2, ay + asize / 2, asize / 2 + 5, 0, Math.PI * 2);
+        ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
         ctx.stroke();
+      }
 
-        ctx.textAlign = "left";
-        ctx.textBaseline = "top";
-        ctx.fillStyle = fgMain;
-        ctx.font = "900 46px " + fontMain;
-        ctx.fillText(name, 286, 134, 800);
+      function drawStats(x, y, width, stats, fgMain, fgSub, chipBg, fontSans) {
+        const barH = 10;
+        const gap = 28;
+        stats.forEach((st, idx) => {
+          const sy = y + idx * gap;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          ctx.fillStyle = fgSub;
+          ctx.font = `700 15px ${fontSans}`;
+          ctx.fillText(st.label, x, sy, width * 0.65);
 
-        ctx.fillStyle = accent;
-        ctx.font = "700 25px " + fontMain;
-        ctx.fillText(role, 286, 198, 800);
+          ctx.textAlign = "right";
+          ctx.fillStyle = state.accent;
+          ctx.fillText(`${st.value}%`, x + width, sy);
 
-        ctx.strokeStyle = chipBorder;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(104, 294);
-        ctx.lineTo(w - 104, 294);
-        ctx.stroke();
+          const by = sy + 18;
+          ctx.fillStyle = chipBg;
+          roundBox(x, by, width, barH, 5);
+          ctx.fill();
 
-        ctx.fillStyle = fgSub;
-        ctx.font = "500 25px " + fontMain;
-        var lines = bio.split(/\r?\n/).slice(0, 3);
-        for (var i = 0; i < lines.length; i++) {
-          ctx.fillText(lines[i], 104, 322 + i * 42, 990);
+          const fillW = Math.max(12, Math.round((width * st.value) / 100));
+          const grad = ctx.createLinearGradient(x, by, x + fillW, by);
+          grad.addColorStop(0, state.accent);
+          grad.addColorStop(1, state.secondary);
+          ctx.fillStyle = grad;
+          roundBox(x, by, fillW, barH, 5);
+          ctx.fill();
+        });
+      }
+
+      function renderCard() {
+        const w = canvas.width;
+        const h = canvas.height;
+        const badge = document.getElementById("badgeInput").value.trim();
+        const name = document.getElementById("nameInput").value.trim() || "KENTO";
+        const role = document.getElementById("roleInput").value.trim();
+        const quote = document.getElementById("quoteInput").value.trim();
+        const bio = document.getElementById("bioInput").value || "";
+        const tagsRaw = document.getElementById("tagsInput").value || "";
+        const handle = document.getElementById("handleInput").value.trim();
+        const subInfo = document.getElementById("subInfoInput").value.trim();
+        const symbol = document.getElementById("symbolInput").value.trim() || name.slice(0, 1).toUpperCase() || "✦";
+        const showStats = document.getElementById("showStatsToggle").checked;
+        const stats = [
+          { label: document.getElementById("stat1Label").value.trim() || "CRAFT", value: clampNum(document.getElementById("stat1Val").value, 0, 100, 90) },
+          { label: document.getElementById("stat2Label").value.trim() || "VISION", value: clampNum(document.getElementById("stat2Val").value, 0, 100, 88) },
+          { label: document.getElementById("stat3Label").value.trim() || "PACE", value: clampNum(document.getElementById("stat3Val").value, 0, 100, 85) }
+        ];
+        const tags = tagsRaw.split(/[,、]/).map((s) => s.trim()).filter(Boolean).slice(0, 4);
+        const lines = bio.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 3);
+
+        ctx.clearRect(0, 0, w, h);
+
+        let c0 = "#090d16", c1 = "#1e1b4b", c2 = "#311042";
+        let fgMain = "#ffffff", fgSub = "rgba(255,255,255,0.82)";
+        let isLight = false;
+
+        if (state.theme === "aurora") { c0 = "#051923"; c1 = "#064e3b"; c2 = "#1e1b4b"; }
+        else if (state.theme === "tokyo_night") { c0 = "#12061f"; c1 = "#4c1d95"; c2 = "#831843"; }
+        else if (state.theme === "matcha_zen") { c0 = "#0c1d16"; c1 = "#143326"; c2 = "#1f4030"; }
+        else if (state.theme === "velvet_noir") { c0 = "#09090b"; c1 = "#18181b"; c2 = "#27121c"; }
+        else if (state.theme === "paper") { c0 = "#f6f2e9"; c1 = "#efe8d8"; c2 = "#e3d8c1"; fgMain = "#1c1917"; fgSub = "#44403c"; isLight = true; }
+        else if (state.theme === "swiss_bauhaus") { c0 = "#f8fafc"; c1 = "#f1f5f9"; c2 = "#e2e8f0"; fgMain = "#0f172a"; fgSub = "#334155"; isLight = true; }
+        else if (state.theme === "cyber") { c0 = "#05080f"; c1 = "#081426"; c2 = "#061e29"; }
+        else if (state.theme === "sunset") { c0 = "#881337"; c1 = "#e11d48"; c2 = "#ea580c"; }
+        else if (state.theme === "gold") { c0 = "#09090b"; c1 = "#18181b"; c2 = "#292524"; }
+
+        const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+        bgGrad.addColorStop(0, c0);
+        bgGrad.addColorStop(0.55, c1);
+        bgGrad.addColorStop(1, c2);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        drawDeco(w, h, isLight);
+
+        const tex = getTexturePattern(state.texture, isLight);
+        if (tex) {
+          ctx.fillStyle = tex;
+          ctx.fillRect(0, 0, w, h);
         }
 
-        var tx = 104;
-        var ty = 478;
-        ctx.font = "700 21px " + fontSans;
-        for (var j = 0; j < tags.length; j++) {
-          var tagLabel = "# " + tags[j];
-          var tw = ctx.measureText(tagLabel).width + 32;
-          if (tx + tw < w - 100) {
+        const pad = state.ratio === "3_1" ? 28 : 44;
+        ctx.fillStyle = isLight ? "rgba(255,255,255,0.45)" : "rgba(255,255,255,0.055)";
+        roundBox(pad, pad, w - pad * 2, h - pad * 2, 24);
+        ctx.fill();
+        ctx.strokeStyle = isLight ? "rgba(15,23,42,0.2)" : hexRgba(state.accent, 0.42);
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        const chipBg = isLight ? "rgba(15,23,42,0.08)" : hexRgba(state.accent, 0.16);
+        const chipBorder = isLight ? "rgba(15,23,42,0.18)" : hexRgba(state.accent, 0.42);
+        const fontMain = getFontStack();
+        const fontSans = "'Inter', 'Noto Sans JP', sans-serif";
+
+        if (state.ratio === "3_1") {
+          drawAvatar(160, h / 2, 74, fgMain, symbol, fontMain);
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          if (badge) {
+            ctx.fillStyle = state.accent;
+            ctx.font = `700 16px ${fontSans}`;
+            ctx.fillText(badge, 275, 76, 620);
+          }
+          ctx.fillStyle = fgMain;
+          ctx.font = `900 44px ${fontMain}`;
+          ctx.fillText(name, 275, 108, 640);
+
+          ctx.fillStyle = state.secondary;
+          ctx.font = `700 23px ${fontMain}`;
+          ctx.fillText(role, 275, 166, 640);
+
+          ctx.fillStyle = fgSub;
+          ctx.font = `500 20px ${fontMain}`;
+          ctx.fillText(lines.join(" / "), 275, 212, 660);
+
+          ctx.font = `700 18px ${fontSans}`;
+          ctx.fillStyle = fgSub;
+          ctx.fillText(handle, 275, h - 92, 500);
+
+          if (showStats) {
+            drawStats(w - 430, 118, 320, stats, fgMain, fgSub, chipBg, fontSans);
+          }
+          return;
+        }
+
+        if (state.ratio === "9_16") {
+          if (badge) {
+            ctx.fillStyle = state.accent;
+            ctx.font = `700 22px ${fontSans}`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            ctx.fillText(badge, w / 2, 120, 860);
+          }
+          drawAvatar(w / 2, 285, 104, fgMain, symbol, fontMain);
+
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillStyle = fgMain;
+          ctx.font = `900 58px ${fontMain}`;
+          ctx.fillText(name, w / 2, 435, 900);
+
+          ctx.fillStyle = state.accent;
+          ctx.font = `700 32px ${fontMain}`;
+          ctx.fillText(role, w / 2, 515, 900);
+
+          if (quote) {
+            ctx.fillStyle = state.secondary;
+            ctx.font = `700 26px ${fontMain}`;
+            ctx.fillText(`“${quote}”`, w / 2, 578, 880);
+          }
+
+          ctx.fillStyle = fgSub;
+          ctx.font = `500 30px ${fontMain}`;
+          lines.forEach((ln, idx) => {
+            ctx.fillText(ln, w / 2, 660 + idx * 48, 880);
+          });
+
+          if (showStats) {
+            drawStats(140, 850, w - 280, stats, fgMain, fgSub, chipBg, fontSans);
+          }
+
+          let vy = showStats ? 1140 : 880;
+          let vx = 120;
+          ctx.font = `700 24px ${fontSans}`;
+          tags.forEach((tg) => {
+            const lbl = `# ${tg}`;
+            const tw = ctx.measureText(lbl).width + 34;
+            if (vx + tw > w - 120) { vx = 120; vy += 58; }
             ctx.fillStyle = chipBg;
-            roundRect(tx, ty, tw, 44, 22);
+            roundBox(vx, vy, tw, 44, 22);
             ctx.fill();
             ctx.strokeStyle = chipBorder;
             ctx.lineWidth = 1.5;
             ctx.stroke();
-
             ctx.fillStyle = fgMain;
-            ctx.fillText(tagLabel, tx + 16, ty + 11);
-            tx += tw + 12;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "top";
+            ctx.fillText(lbl, vx + 17, vy + 10);
+            vx += tw + 14;
+          });
+
+          ctx.textAlign = "center";
+          ctx.fillStyle = fgSub;
+          ctx.font = `700 26px ${fontSans}`;
+          ctx.fillText(handle, w / 2, h - 185, 860);
+          if (subInfo) {
+            ctx.fillStyle = state.accent;
+            ctx.font = `600 22px ${fontSans}`;
+            ctx.fillText(subInfo, w / 2, h - 140, 860);
           }
+          return;
         }
 
-        ctx.fillStyle = fgSub;
-        ctx.font = "700 22px " + fontSans;
-        ctx.fillText(handle, 104, 564, 650);
+        // 16:9 Layouts
+        if (state.layout === "editorial_split") {
+          if (badge) {
+            ctx.fillStyle = state.accent;
+            ctx.font = `700 15px ${fontSans}`;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "top";
+            ctx.fillText(badge, 86, 82, 430);
+          }
+          drawAvatar(142, 202, 54, fgMain, symbol, fontMain);
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          ctx.fillStyle = fgMain;
+          ctx.font = `900 38px ${fontMain}`;
+          ctx.fillText(name, 218, 162, 310);
+
+          ctx.fillStyle = state.accent;
+          ctx.font = `700 21px ${fontMain}`;
+          ctx.fillText(role, 218, 214, 310);
+
+          if (quote) {
+            ctx.fillStyle = state.secondary;
+            ctx.font = `700 18px ${fontMain}`;
+            ctx.fillText(`“${quote}”`, 86, 286, 445);
+          }
+
+          if (showStats) {
+            drawStats(86, 336, 435, stats, fgMain, fgSub, chipBg, fontSans);
+          }
+
+          ctx.fillStyle = fgSub;
+          ctx.font = `700 20px ${fontSans}`;
+          ctx.fillText(handle, 86, h - 118, 430);
+          if (subInfo) {
+            ctx.fillStyle = state.accent;
+            ctx.font = `600 16px ${fontSans}`;
+            ctx.fillText(subInfo, 86, h - 88, 430);
+          }
+
+          ctx.strokeStyle = chipBorder;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(560, 86);
+          ctx.lineTo(560, h - 86);
+          ctx.stroke();
+
+          ctx.fillStyle = fgSub;
+          ctx.font = `500 23px ${fontMain}`;
+          lines.forEach((ln, idx) => {
+            ctx.fillText(ln, 600, 108 + idx * 42, 510);
+          });
+
+          let rtx = 600, rty = 315;
+          ctx.font = `700 19px ${fontSans}`;
+          tags.forEach((tg) => {
+            const lbl = `# ${tg}`;
+            const tw = ctx.measureText(lbl).width + 28;
+            if (rtx + tw > w - 84) { rtx = 600; rty += 54; }
+            ctx.fillStyle = chipBg;
+            roundBox(rtx, rty, tw, 40, 20);
+            ctx.fill();
+            ctx.strokeStyle = chipBorder;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.fillStyle = fgMain;
+            ctx.fillText(lbl, rtx + 14, rty + 9);
+            rtx += tw + 10;
+          });
+        } else if (state.layout === "centered_spotlight") {
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          if (badge) {
+            ctx.fillStyle = state.accent;
+            ctx.font = `700 15px ${fontSans}`;
+            ctx.fillText(badge, w / 2, 72, 820);
+          }
+          drawAvatar(w / 2, 156, 52, fgMain, symbol, fontMain);
+          ctx.fillStyle = fgMain;
+          ctx.font = `900 42px ${fontMain}`;
+          ctx.fillText(name, w / 2, 224, 960);
+
+          ctx.fillStyle = state.accent;
+          ctx.font = `700 23px ${fontMain}`;
+          ctx.fillText(role, w / 2, 278, 960);
+
+          ctx.fillStyle = fgSub;
+          ctx.font = `500 22px ${fontMain}`;
+          lines.forEach((ln, idx) => {
+            ctx.fillText(ln, w / 2, 330 + idx * 35, 940);
+          });
+
+          const labels = tags.map((t) => `# ${t}`);
+          ctx.font = `700 18px ${fontSans}`;
+          const widths = labels.map((l) => ctx.measureText(l).width + 26);
+          const sumW = widths.reduce((a, b) => a + b, 0) + Math.max(0, widths.length - 1) * 10;
+          let cx0 = (w - sumW) / 2;
+          const cy0 = 452;
+          labels.forEach((l, idx) => {
+            ctx.fillStyle = chipBg;
+            roundBox(cx0, cy0, widths[idx], 36, 18);
+            ctx.fill();
+            ctx.strokeStyle = chipBorder;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.fillStyle = fgMain;
+            ctx.textAlign = "left";
+            ctx.fillText(l, cx0 + 13, cy0 + 8);
+            cx0 += widths[idx] + 10;
+          });
+
+          ctx.textAlign = "center";
+          ctx.fillStyle = fgSub;
+          ctx.font = `700 20px ${fontSans}`;
+          ctx.fillText(`${handle}  ${subInfo ? "・ " + subInfo : ""}`, w / 2, h - 115, 920);
+        } else if (state.layout === "magazine_poster") {
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          if (badge) {
+            ctx.fillStyle = state.secondary;
+            ctx.font = `800 15px ${fontSans}`;
+            ctx.fillText(`// ${badge}`, 92, 82, 700);
+          }
+          ctx.fillStyle = fgMain;
+          ctx.font = `900 54px ${fontMain}`;
+          ctx.fillText(name, 92, 114, 760);
+
+          ctx.fillStyle = state.accent;
+          ctx.font = `700 25px ${fontMain}`;
+          ctx.fillText(role, 92, 182, 760);
+
+          if (quote) {
+            ctx.fillStyle = fgSub;
+            ctx.font = `700 20px ${fontMain}`;
+            ctx.fillText(quote, 92, 224, 760);
+          }
+
+          ctx.fillStyle = fgSub;
+          ctx.font = `500 23px ${fontMain}`;
+          lines.forEach((ln, idx) => {
+            ctx.fillText(ln, 92, 286 + idx * 38, 740);
+          });
+
+          drawAvatar(w - 175, 175, 68, fgMain, symbol, fontMain);
+          if (showStats) {
+            drawStats(w - 315, 290, 225, stats, fgMain, fgSub, chipBg, fontSans);
+          }
+
+          let px = 92, py = 445;
+          ctx.font = `700 18px ${fontSans}`;
+          tags.forEach((tg) => {
+            const lbl = `# ${tg}`;
+            const tw = ctx.measureText(lbl).width + 26;
+            if (px + tw > w - 340) { px = 92; py += 46; }
+            ctx.fillStyle = chipBg;
+            roundBox(px, py, tw, 36, 18);
+            ctx.fill();
+            ctx.strokeStyle = chipBorder;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.fillStyle = fgMain;
+            ctx.fillText(lbl, px + 13, py + 8);
+            px += tw + 10;
+          });
+
+          ctx.fillStyle = fgSub;
+          ctx.font = `700 20px ${fontSans}`;
+          ctx.fillText(handle, 92, h - 102, 500);
+        } else {
+          // hero_left
+          if (badge) {
+            ctx.font = `700 15px ${fontSans}`;
+            const bText = `● ${badge}`;
+            const bw = ctx.measureText(bText).width + 28;
+            const bx = w - pad - 44 - bw;
+            const by = 80;
+            ctx.fillStyle = chipBg;
+            roundBox(bx, by, bw, 32, 16);
+            ctx.fill();
+            ctx.strokeStyle = chipBorder;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.fillStyle = state.accent;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText(bText, bx + 14, by + 17);
+          }
+
+          drawAvatar(172, 178, 68, fgMain, symbol, fontMain);
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          ctx.fillStyle = fgMain;
+          ctx.font = `900 44px ${fontMain}`;
+          ctx.fillText(name, 278, 128, 780);
+
+          ctx.fillStyle = state.accent;
+          ctx.font = `700 24px ${fontMain}`;
+          ctx.fillText(role, 278, 188, 780);
+
+          if (quote) {
+            ctx.fillStyle = state.secondary;
+            ctx.font = `700 19px ${fontMain}`;
+            ctx.fillText(quote, 278, 224, 780);
+          }
+
+          ctx.strokeStyle = chipBorder;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(100, 286);
+          ctx.lineTo(w - 100, 286);
+          ctx.stroke();
+
+          const bioMaxW = showStats ? 650 : 980;
+          ctx.fillStyle = fgSub;
+          ctx.font = `500 24px ${fontMain}`;
+          lines.forEach((ln, idx) => {
+            ctx.fillText(ln, 100, 312 + idx * 40, bioMaxW);
+          });
+
+          if (showStats) {
+            drawStats(785, 316, 305, stats, fgMain, fgSub, chipBg, fontSans);
+          }
+
+          let tx = 100, ty = 468;
+          ctx.font = `700 20px ${fontSans}`;
+          tags.forEach((tg) => {
+            const lbl = `# ${tg}`;
+            const tw = ctx.measureText(lbl).width + 30;
+            if (tx + tw < w - 100) {
+              ctx.fillStyle = chipBg;
+              roundBox(tx, ty, tw, 40, 20);
+              ctx.fill();
+              ctx.strokeStyle = chipBorder;
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+              ctx.fillStyle = fgMain;
+              ctx.fillText(lbl, tx + 15, ty + 9);
+              tx += tw + 12;
+            }
+          });
+
+          ctx.fillStyle = fgSub;
+          ctx.font = `700 21px ${fontSans}`;
+          ctx.fillText(`${handle}  ${subInfo ? "／ " + subInfo : ""}`, 100, h - 112, 820);
+        }
 
         ctx.textAlign = "right";
-        ctx.fillStyle = activeTheme === "paper" ? "rgba(28,25,23,0.42)" : "rgba(255,255,255,0.42)";
-        ctx.font = "700 18px " + fontSans;
-        ctx.fillText("CardCraft Studio", w - 104, 566);
+        ctx.textBaseline = "top";
+        ctx.fillStyle = isLight ? "rgba(15,23,42,0.42)" : "rgba(255,255,255,0.42)";
+        ctx.font = `700 16px ${fontSans}`;
+        ctx.fillText("CardCraft Studio", w - 88, h - 108);
       }
 
-      function setTheme(themeName) {
-        activeTheme = themeName;
-        var allBtns = document.querySelectorAll("[data-theme]");
-        for (var i = 0; i < allBtns.length; i++) {
-          if (allBtns[i].getAttribute("data-theme") === themeName) {
-            allBtns[i].classList.add("active");
-          } else {
-            allBtns[i].classList.remove("active");
-          }
-        }
-        drawCard();
+      function syncActiveButtons() {
+        document.querySelectorAll("[data-theme]").forEach((el) => {
+          el.classList.toggle("active", el.getAttribute("data-theme") === state.theme);
+        });
+        document.querySelectorAll("[data-layout]").forEach((el) => {
+          el.classList.toggle("active", el.getAttribute("data-layout") === state.layout);
+        });
+        document.querySelectorAll("[data-ratio]").forEach((el) => {
+          el.classList.toggle("active", el.getAttribute("data-ratio") === state.ratio);
+        });
+        document.querySelectorAll("[data-deco]").forEach((el) => {
+          el.classList.toggle("active", el.getAttribute("data-deco") === state.deco);
+        });
+        document.querySelectorAll("[data-texture]").forEach((el) => {
+          el.classList.toggle("active", el.getAttribute("data-texture") === state.texture);
+        });
+        document.querySelectorAll("[data-font]").forEach((el) => {
+          el.classList.toggle("active", el.getAttribute("data-font") === state.font);
+        });
+        document.querySelectorAll("[data-accent]").forEach((el) => {
+          el.classList.toggle("active", el.getAttribute("data-accent").toLowerCase() === state.accent);
+        });
+        document.querySelectorAll("[data-secondary]").forEach((el) => {
+          el.classList.toggle("active", el.getAttribute("data-secondary").toLowerCase() === state.secondary);
+        });
+        document.getElementById("accentColorPicker").value = state.accent;
+        document.getElementById("secondaryColorPicker").value = state.secondary;
       }
 
-      async function generateWithAi() {
-        var btn = document.getElementById("aiGenerateBtn");
-        var memo = document.getElementById("aiMemoInput").value.trim();
-        var tone = document.getElementById("toneSelect").value;
+      async function runAiGenerate() {
+        const btn = document.getElementById("aiGenerateBtn");
+        const memo = document.getElementById("aiMemoInput").value.trim();
+        const styleNote = document.getElementById("aiStyleNoteInput").value.trim();
+        const tone = document.getElementById("toneSelect").value;
 
         if (!memo) {
-          setAiStatus("メモを入力してからボタンを押してください。", true);
+          setAiMsg("メモを入力してください。", true);
           return;
         }
 
         btn.disabled = true;
-        btn.textContent = "AIがカードを生成中...";
-        setAiStatus("Gemini APIでプロフィール構成とテーマを生成しています...", false);
+        btn.textContent = "AIがデザイン＆文面を生成中...";
+        setAiMsg("世界観・構成・配色・指標を組み立てています...", false);
 
         try {
-          var res = await fetch("/api/generate-card", {
+          const res = await fetch("/api/generate-card", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ memo: memo, tone: tone })
+            body: JSON.stringify({ memo, styleNote, tone })
           });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "生成に失敗しました");
 
-          var data = await res.json();
-          if (!res.ok) {
-            throw new Error(data.error || "生成に失敗しました");
+          if (data.badge !== undefined) document.getElementById("badgeInput").value = data.badge;
+          if (data.name) document.getElementById("nameInput").value = data.name;
+          if (data.role !== undefined) document.getElementById("roleInput").value = data.role;
+          if (data.quote !== undefined) document.getElementById("quoteInput").value = data.quote;
+          if (data.bio !== undefined) document.getElementById("bioInput").value = data.bio;
+          if (Array.isArray(data.tags)) document.getElementById("tagsInput").value = data.tags.join(", ");
+          if (data.handle !== undefined) document.getElementById("handleInput").value = data.handle;
+          if (data.subInfo !== undefined) document.getElementById("subInfoInput").value = data.subInfo;
+          if (data.avatarSymbol) document.getElementById("symbolInput").value = data.avatarSymbol;
+
+          if (Array.isArray(data.stats) && data.stats.length >= 3) {
+            document.getElementById("stat1Label").value = data.stats[0].label;
+            document.getElementById("stat1Val").value = data.stats[0].value;
+            document.getElementById("stat2Label").value = data.stats[1].label;
+            document.getElementById("stat2Val").value = data.stats[1].value;
+            document.getElementById("stat3Label").value = data.stats[2].label;
+            document.getElementById("stat3Val").value = data.stats[2].value;
           }
 
-          if (data.badge) document.getElementById("badgeInput").value = data.badge;
-          if (data.name) document.getElementById("nameInput").value = data.name;
-          if (data.role) document.getElementById("roleInput").value = data.role;
-          if (data.bio) document.getElementById("bioInput").value = data.bio;
-          if (Array.isArray(data.tags)) document.getElementById("tagsInput").value = data.tags.join(", ");
-          if (data.handle) document.getElementById("handleInput").value = data.handle;
-          if (data.theme) setTheme(data.theme);
+          if (data.layout) state.layout = data.layout;
+          if (data.theme) state.theme = data.theme;
+          if (data.decoStyle) state.deco = data.decoStyle;
+          if (data.textureStyle) state.texture = data.textureStyle;
+          if (data.fontStyle) state.font = data.fontStyle;
+          if (data.accentHex) state.accent = data.accentHex.toLowerCase();
+          if (data.secondaryHex) state.secondary = data.secondaryHex.toLowerCase();
 
-          drawCard();
-          setAiStatus("反映完了！細かい文言は下の入力欄からいつでも微調整できます。", false);
-          showToast("AIでカードを自動生成しました！");
+          syncActiveButtons();
+          renderCard();
+          setAiMsg("生成完了！各タブから比率・色・質感・文言をさらに細かく追い込めます。", false);
+          toast("AIフルデザイン生成完了！");
         } catch (err) {
-          setAiStatus("エラー: " + err.message, true);
+          setAiMsg(`エラー: ${err.message}`, true);
         } finally {
           btn.disabled = false;
-          btn.textContent = "AIでカード内容を自動生成";
+          btn.textContent = "AIで文面・配色・レイアウト・指標を一括生成";
         }
       }
 
       function exportPng() {
-        drawCard();
-        var dataUrl = canvas.toDataURL("image/png");
+        renderCard();
+        const url = canvas.toDataURL("image/png");
+        document.getElementById("outImg").src = url;
+        document.getElementById("outBox").style.display = "block";
 
-        var previewWrap = document.getElementById("renderedPreview");
-        var outImg = document.getElementById("outputImg");
-        outImg.src = dataUrl;
-        previewWrap.style.display = "block";
-
-        var a = document.createElement("a");
-        a.href = dataUrl;
-        a.download = "cardcraft-profile.png";
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `cardcraft-${state.ratio}.png`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-
-        showToast("高画質PNGを書き出しました！");
+        toast("PNG画像を書き出しました！");
       }
 
       function copyShareText() {
-        var name = document.getElementById("nameInput").value;
-        var role = document.getElementById("roleInput").value;
-        var text = "【自己紹介カードを作りました】\n" + name + "｜" + role + "\n\n#自己紹介カード #CardCraft";
+        const name = document.getElementById("nameInput").value.trim();
+        const role = document.getElementById("roleInput").value.trim();
+        const text = `【プロフィールカード作成】\n${name}${role ? "｜" + role : ""}\n\n#CardCraft`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () {
-            showToast("投稿用テキストをコピーしました！");
-          }, function () {
-            showToast("コピーに失敗しました");
-          });
+          navigator.clipboard.writeText(text).then(() => toast("投稿用テキストをコピーしました！"));
         }
       }
 
-      var ids = ["nameInput", "roleInput", "bioInput", "tagsInput", "handleInput", "badgeInput"];
-      for (var i = 0; i < ids.length; i++) {
-        document.getElementById(ids[i]).addEventListener("input", drawCard);
+      function copyDesignJson() {
+        const payload = {
+          state,
+          fields: {
+            badge: document.getElementById("badgeInput").value,
+            name: document.getElementById("nameInput").value,
+            role: document.getElementById("roleInput").value,
+            quote: document.getElementById("quoteInput").value,
+            bio: document.getElementById("bioInput").value,
+            tags: document.getElementById("tagsInput").value,
+            handle: document.getElementById("handleInput").value,
+            subInfo: document.getElementById("subInfoInput").value
+          }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(JSON.stringify(payload, null, 2)).then(() => toast("設定JSONをコピーしました！"));
+        }
       }
 
-      document.getElementById("aiGenerateBtn").addEventListener("click", generateWithAi);
+      // 3D Tilt on pointer move
+      frame.addEventListener("pointermove", (e) => {
+        const rect = frame.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        frame.style.transform = `perspective(900px) rotateY(${nx * 8}deg) rotateX(${-ny * 8}deg)`;
+      });
+      frame.addEventListener("pointerleave", () => {
+        frame.style.transform = "perspective(900px) rotateY(0deg) rotateX(0deg)";
+      });
 
-      document.getElementById("avatarFile").addEventListener("change", function (e) {
-        var file = e.target.files && e.target.files[0];
+      const inputIds = [
+        "badgeInput", "nameInput", "roleInput", "quoteInput", "bioInput",
+        "tagsInput", "handleInput", "subInfoInput", "symbolInput",
+        "stat1Label", "stat1Val", "stat2Label", "stat2Val", "stat3Label", "stat3Val"
+      ];
+      inputIds.forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderCard);
+      });
+      document.getElementById("showStatsToggle").addEventListener("change", renderCard);
+
+      document.getElementById("avatarFile").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
         if (!file) return;
-        var reader = new FileReader();
-        reader.onload = function (ev) {
-          var img = new Image();
-          img.onload = function () {
-            avatarImage = img;
-            drawCard();
-            showToast("アイコンを設定しました！");
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            avatarImg = img;
+            renderCard();
+            toast("アイコン写真を反映しました！");
           };
           img.src = ev.target.result;
         };
         reader.readAsDataURL(file);
       });
 
-      document.getElementById("clearAvatarBtn").addEventListener("click", function () {
-        avatarImage = null;
+      document.getElementById("clearAvatarBtn").addEventListener("click", () => {
+        avatarImg = null;
         document.getElementById("avatarFile").value = "";
-        drawCard();
-        showToast("アイコンをリセットしました");
+        renderCard();
+        toast("写真を解除しました");
       });
 
-      var themeEls = document.querySelectorAll("[data-theme]");
-      for (var t = 0; t < themeEls.length; t++) {
-        themeEls[t].addEventListener("click", function () {
-          setTheme(this.getAttribute("data-theme"));
+      document.querySelectorAll("[data-ratio]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.ratio = btn.getAttribute("data-ratio");
+          applyRatio();
+          syncActiveButtons();
+          renderCard();
         });
-      }
+      });
 
-      var navBtns = document.querySelectorAll(".nav-btn");
-      var panels = document.querySelectorAll(".panel");
-      for (var b = 0; b < navBtns.length; b++) {
-        navBtns[b].addEventListener("click", function () {
-          var target = "panel-" + this.getAttribute("data-tab");
-          for (var m = 0; m < navBtns.length; m++) navBtns[m].classList.remove("active");
-          for (var n = 0; n < panels.length; n++) panels[n].classList.remove("active");
-          this.classList.add("active");
+      document.querySelectorAll("[data-layout]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.layout = btn.getAttribute("data-layout");
+          syncActiveButtons();
+          renderCard();
+        });
+      });
+
+      document.querySelectorAll("[data-theme]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.theme = btn.getAttribute("data-theme");
+          syncActiveButtons();
+          renderCard();
+        });
+      });
+
+      document.querySelectorAll("[data-deco]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.deco = btn.getAttribute("data-deco");
+          syncActiveButtons();
+          renderCard();
+        });
+      });
+
+      document.querySelectorAll("[data-texture]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.texture = btn.getAttribute("data-texture");
+          textureCache = {};
+          syncActiveButtons();
+          renderCard();
+        });
+      });
+
+      document.querySelectorAll("[data-font]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.font = btn.getAttribute("data-font");
+          syncActiveButtons();
+          renderCard();
+        });
+      });
+
+      document.querySelectorAll("[data-accent]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.accent = btn.getAttribute("data-accent").toLowerCase();
+          syncActiveButtons();
+          renderCard();
+        });
+      });
+
+      document.querySelectorAll("[data-secondary]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.secondary = btn.getAttribute("data-secondary").toLowerCase();
+          syncActiveButtons();
+          renderCard();
+        });
+      });
+
+      document.getElementById("accentColorPicker").addEventListener("input", (e) => {
+        state.accent = e.target.value.toLowerCase();
+        syncActiveButtons();
+        renderCard();
+      });
+
+      document.getElementById("secondaryColorPicker").addEventListener("input", (e) => {
+        state.secondary = e.target.value.toLowerCase();
+        syncActiveButtons();
+        renderCard();
+      });
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = `panel-${btn.getAttribute("data-tab")}`;
+          document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
           document.getElementById(target).classList.add("active");
         });
-      }
+      });
 
+      document.getElementById("aiGenerateBtn").addEventListener("click", runAiGenerate);
       document.getElementById("topSaveBtn").addEventListener("click", exportPng);
       document.getElementById("exportPngBtn").addEventListener("click", exportPng);
       document.getElementById("copyTextBtn").addEventListener("click", copyShareText);
+      document.getElementById("copyJsonBtn").addEventListener("click", copyDesignJson);
 
-      drawCard();
+      applyRatio();
+      syncActiveButtons();
+      renderCard();
       if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(drawCard);
+        document.fonts.ready.then(renderCard);
       }
     })();
   </script>
