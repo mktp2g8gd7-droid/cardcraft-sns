@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#1a1108" />
-  <title>DUNE HARVESTER 3D | ULTRA EDITION</title>
+  <meta name="theme-color" content="#1c130b" />
+  <title>GRAIN BY GRAIN 3D | 砂漠の砂を一粒ずつ集める</title>
   <style>
     :root {
-      --bg: #140d07;
-      --panel: rgba(16, 12, 9, 0.78);
-      --border: rgba(251, 191, 36, 0.42);
+      --bg: #1c130b;
+      --panel: rgba(18, 13, 9, 0.82);
+      --border: rgba(251, 191, 36, 0.36);
       --gold: #fde047;
       --amber: #f59e0b;
       --cyan: #38bdf8;
@@ -46,13 +46,49 @@
       touch-action: none;
     }
 
+    /* 中央照準（レティクル） */
+    .crosshair {
+      position: fixed;
+      left: 50%;
+      top: 48%;
+      width: 22px;
+      height: 22px;
+      margin-left: -11px;
+      margin-top: -11px;
+      border: 1.5px solid rgba(254, 240, 138, 0.72);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 15;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+      transition: transform 0.08s ease-out, border-color 0.1s;
+    }
+
+    .crosshair::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 4px;
+      height: 4px;
+      margin-left: -2px;
+      margin-top: -2px;
+      border-radius: 50%;
+      background: #fde047;
+    }
+
+    .crosshair.grabbing {
+      transform: scale(0.75);
+      border-color: #38bdf8;
+    }
+
+    /* 上部HUD */
     .hud-top {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      padding: calc(env(safe-area-inset-top) + 8px) 12px 10px;
-      background: linear-gradient(180deg, rgba(10, 7, 4, 0.82) 0%, rgba(10, 7, 4, 0) 100%);
+      padding: calc(env(safe-area-inset-top) + 8px) 12px 8px;
+      background: linear-gradient(180deg, rgba(12, 8, 5, 0.84) 0%, rgba(12, 8, 5, 0) 100%);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -64,16 +100,15 @@
     .stat-card {
       background: var(--panel);
       border: 1px solid var(--border);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-radius: 12px;
-      padding: 5px 11px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 11px;
+      padding: 5px 10px;
       pointer-events: auto;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
     }
 
     .stat-lbl {
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 800;
       letter-spacing: 0.12em;
       color: var(--amber);
@@ -84,7 +119,6 @@
       font-weight: 900;
       color: var(--gold);
       font-variant-numeric: tabular-nums;
-      text-shadow: 0 0 12px rgba(253, 224, 71, 0.35);
     }
 
     .remain-box {
@@ -92,11 +126,10 @@
       max-width: 290px;
       background: var(--panel);
       border: 1px solid var(--border);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-radius: 12px;
-      padding: 6px 11px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 11px;
+      padding: 5px 10px;
     }
 
     .remain-head {
@@ -105,7 +138,7 @@
       font-size: 10px;
       font-weight: 800;
       color: var(--text);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       font-variant-numeric: tabular-nums;
     }
 
@@ -121,41 +154,37 @@
       height: 100%;
       width: 100%;
       background: linear-gradient(90deg, #f59e0b, #fef08a);
-      transition: width 0.14s linear;
+      transition: width 0.12s linear;
     }
 
     .hud-btns {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       pointer-events: auto;
     }
 
     .h-btn {
-      height: 34px;
-      padding: 0 10px;
-      border-radius: 10px;
+      height: 33px;
+      padding: 0 9px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--panel);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       color: var(--text);
       font-size: 11px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
     }
 
+    /* 左下移動スティック */
     .stick-zone {
       position: fixed;
       left: 16px;
-      bottom: calc(env(safe-area-inset-bottom) + 98px);
-      width: 108px;
-      height: 108px;
+      bottom: calc(env(safe-area-inset-bottom) + 96px);
+      width: 104px;
+      height: 104px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.07);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 1.5px solid rgba(253, 224, 71, 0.38);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(253, 224, 71, 0.34);
       z-index: 25;
       touch-action: none;
     }
@@ -164,29 +193,28 @@
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 44px;
-      height: 44px;
-      margin-left: -22px;
-      margin-top: -22px;
+      width: 42px;
+      height: 42px;
+      margin-left: -21px;
+      margin-top: -21px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #fef08a, #d97706);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
       pointer-events: none;
     }
 
-    .storm-btn {
+    /* 右下「集める / 長押し連続回収」ボタン */
+    .gather-btn {
       position: fixed;
       right: 16px;
-      bottom: calc(env(safe-area-inset-bottom) + 104px);
-      width: 92px;
-      height: 92px;
+      bottom: calc(env(safe-area-inset-bottom) + 98px);
+      width: 96px;
+      height: 96px;
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      background: var(--panel);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: var(--muted);
-      font-size: 11px;
+      border: 2px solid #fef08a;
+      background: radial-gradient(circle at 35% 35%, #f59e0b, #92400e);
+      color: #fff;
+      font-size: 12px;
       font-weight: 900;
       display: flex;
       flex-direction: column;
@@ -196,31 +224,25 @@
       z-index: 25;
       cursor: pointer;
       box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65);
+      touch-action: none;
     }
 
-    .storm-btn.ready {
-      background: radial-gradient(circle, #f59e0b 0%, #b45309 100%);
-      border-color: #fef08a;
-      color: #fff;
-      box-shadow: 0 0 28px rgba(245, 158, 11, 0.75);
-    }
-
-    .storm-btn.active {
-      background: radial-gradient(circle, #38bdf8 0%, #0284c7 100%);
+    .gather-btn:active, .gather-btn.holding {
+      transform: scale(0.93);
+      background: radial-gradient(circle at 35% 35%, #38bdf8, #0369a1);
       border-color: #fff;
-      color: #fff;
-      box-shadow: 0 0 28px rgba(56, 189, 248, 0.75);
     }
 
+    /* 下部5強化ドック */
     .upg-dock {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px);
-      background: rgba(12, 8, 5, 0.86);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      padding: 7px 8px calc(env(safe-area-inset-bottom) + 8px);
+      background: rgba(12, 8, 5, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -238,11 +260,6 @@
       align-items: center;
       gap: 2px;
       cursor: pointer;
-      transition: transform 0.08s, border-color 0.15s;
-    }
-
-    .upg-item:active:not(.off) {
-      transform: scale(0.95);
     }
 
     .upg-item.can {
@@ -268,10 +285,10 @@
 
     .banner-toast {
       position: fixed;
-      top: calc(env(safe-area-inset-top) + 72px);
+      top: calc(env(safe-area-inset-top) + 70px);
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(14, 10, 6, 0.92);
+      background: rgba(14, 10, 6, 0.94);
       border: 1px solid var(--gold);
       color: var(--gold);
       padding: 6px 16px;
@@ -283,7 +300,6 @@
       pointer-events: none;
       transition: opacity 0.2s;
       white-space: nowrap;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
     }
 
     .banner-toast.show { opacity: 1; }
@@ -291,9 +307,7 @@
     .modal-mask {
       position: fixed;
       inset: 0;
-      background: rgba(6, 4, 2, 0.84);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(6, 4, 2, 0.85);
       display: none;
       align-items: center;
       justify-content: center;
@@ -310,7 +324,6 @@
       border: 1px solid var(--gold);
       border-radius: 16px;
       padding: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
     }
 
     .modal-h { margin: 0 0 10px; font-size: 16px; font-weight: 900; color: var(--gold); }
@@ -333,17 +346,18 @@
 </head>
 <body>
   <div id="viewport"></div>
+  <div class="crosshair" id="crosshair"></div>
   <div class="banner-toast" id="toastEl">通知</div>
 
   <div class="hud-top">
     <div class="stat-card">
-      <div class="stat-lbl">GOLD</div>
+      <div class="stat-lbl">FUNDS</div>
       <div class="stat-num" id="goldVal">¥0</div>
     </div>
 
     <div class="remain-box">
       <div class="remain-head">
-        <span id="remainText">砂漠残量: 10.00M 粒</span>
+        <span id="remainText">砂粒残数: 8,000 / 8,000 粒</span>
         <span id="pctText">0.0%</span>
       </div>
       <div class="remain-track">
@@ -352,71 +366,75 @@
     </div>
 
     <div class="hud-btns">
-      <button class="h-btn" type="button" id="needleBadge">🪡 0</button>
+      <button class="h-btn" type="button" id="needleBadge">🪡 0/5</button>
       <button class="h-btn" type="button" id="muteBtn">🔊</button>
       <button class="h-btn" type="button" id="helpBtn">?</button>
     </div>
   </div>
 
+  <!-- 左下移動スティック -->
   <div class="stick-zone" id="stickZone">
     <div class="stick-knob" id="stickKnob"></div>
   </div>
 
-  <button class="storm-btn" type="button" id="stormBtn">
-    <span style="font-size:18px;">🌪️</span>
-    <span id="stormTitle">大竜巻</span>
-    <span id="stormSub" style="font-size:9px;">0%</span>
+  <!-- 右下集めるボタン（タップ／長押し連続回収） -->
+  <button class="gather-btn" type="button" id="gatherBtn">
+    <span style="font-size:20px;">✋</span>
+    <span id="toolLabel">素手で摘む</span>
+    <span id="perGrabLabel" style="font-size:9.5px;opacity:0.9;">1粒ずつ</span>
   </button>
 
+  <!-- 下部5アップグレード -->
   <div class="upg-dock">
-    <div class="upg-item" id="uPower">
-      <div class="u-n">吸引出力</div>
-      <div class="u-l" id="lPower">Lv.1</div>
-      <div class="u-c" id="cPower">¥20</div>
+    <div class="upg-item" id="uTool">
+      <div class="u-n">手元の道具</div>
+      <div class="u-l" id="lTool">素手</div>
+      <div class="u-c" id="cTool">¥15</div>
     </div>
     <div class="upg-item" id="uRadius">
-      <div class="u-n">吸引半径</div>
-      <div class="u-l" id="lRadius">Lv.1</div>
-      <div class="u-c" id="cRadius">¥45</div>
+      <div class="u-n">摘み範囲</div>
+      <div class="u-l" id="lRadius">極小</div>
+      <div class="u-c" id="cRadius">¥30</div>
     </div>
     <div class="upg-item" id="uSpeed">
-      <div class="u-n">走行速度</div>
+      <div class="u-n">歩行速度</div>
       <div class="u-l" id="lSpeed">Lv.1</div>
-      <div class="u-c" id="cSpeed">¥35</div>
+      <div class="u-c" id="cSpeed">¥25</div>
     </div>
-    <div class="upg-item" id="uDrone">
-      <div class="u-n">自律機</div>
-      <div class="u-l" id="lDrone">0機</div>
-      <div class="u-c" id="cDrone">¥80</div>
+    <div class="upg-item" id="uHelper">
+      <div class="u-n">自動回収</div>
+      <div class="u-l" id="lHelper">0人</div>
+      <div class="u-c" id="cHelper">¥60</div>
     </div>
-    <div class="upg-item" id="uPurity">
-      <div class="u-n">精製純度</div>
-      <div class="u-l" id="lPurity">×1.0</div>
-      <div class="u-c" id="cPurity">¥60</div>
+    <div class="upg-item" id="uValue">
+      <div class="u-n">砂粒単価</div>
+      <div class="u-l" id="lValue">¥1/粒</div>
+      <div class="u-c" id="cValue">¥20</div>
     </div>
   </div>
 
+  <!-- 完全制覇モーダル -->
   <div class="modal-mask" id="clearModal">
     <div class="modal-box">
-      <h3 class="modal-h">🏆 黄金砂漠を完全に吸い尽くした！</h3>
-      <div class="modal-p" id="clearBody">
-        1,000万粒の砂をすべて除去し、古代オアシスと伝説の黄金の針を完全に掘り起こしました！<br>
-        永久ボーナスを獲得して、さらに巨大な深層砂漠へ挑むことも可能です。
+      <h3 class="modal-h">🏆 砂漠の砂粒をすべて集めきった！</h3>
+      <div class="modal-p">
+        広大な砂漠に敷き詰められたすべての砂粒を回収し、埋もれていた古代遺跡と5本の「黄金の針」を完全に掘り起こしました！
       </div>
       <div class="modal-row">
-        <button class="m-btn gold" type="button" id="newCycleBtn">永久倍率UPで新砂漠へ</button>
+        <button class="m-btn gold" type="button" id="newCycleBtn">報酬倍率UPで次の砂漠へ</button>
       </div>
     </div>
   </div>
 
+  <!-- 遊び方モーダル -->
   <div class="modal-mask" id="helpModal">
     <div class="modal-box">
-      <h3 class="modal-h">DUNE HARVESTER 3D 操作ガイド</h3>
+      <h3 class="modal-h">GRAIN BY GRAIN 3D 遊び方</h3>
       <div class="modal-p">
-        ・<strong>左下スティック（またはWASD/矢印キー）</strong>でサンドハーベスター機体を操縦し、黄金砂漠の砂丘を走り抜けて吸い込みます。<br>
-        ・<strong>画面右側をドラッグ</strong>すると360度カメラ視点を回転できます。<br>
-        ・砂が減るほど<strong>地中から古代遺跡・オアシス・黄金の針（🪡）</strong>が姿を現します。<br>
-        ・<strong>🌪️ 大竜巻</strong>が100%になったらタップすると広範囲の砂を一気に吸い上げます。
+        ・<strong>画面右側をドラッグ</strong>して視点を動かし、中央の照準を砂粒に合わせます。<br>
+        ・<strong>右下の「✋ 素手で摘む」ボタン（または地面タップ）</strong>で、手元の手が伸びて砂粒を1粒ずつ回収します。<br>
+        ・稼いだ資金で<strong>「手元の道具（素手→スプーン→スコップ→吸引機）」</strong>を進化させると一度に集められる粒数が増えます。<br>
+        ・砂粒の下には<strong>5本の「黄金の針（🪡）」</strong>が埋まっています。すべて見つけて砂漠を空にしましょう！
       </div>
       <div class="modal-row">
         <button class="m-btn danger" type="button" id="resetBtn">データ初期化</button>
@@ -425,27 +443,30 @@
     </div>
   </div>
 
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-      }
-    }
-  </script>
-  <script type="module">
-    import * as THREE from "three";
-    import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-    import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-    import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script>
     (function () {
       "use strict";
 
-      const SAVE_KEY = "dune_harvester_3d_ultra_v1";
-      const WORLD_SIZE = 130;
-      const HALF_WORLD = WORLD_SIZE / 2;
-      const DUNE_COUNT = 240;
+      if (!window.THREE) {
+        document.getElementById("viewport").innerHTML =
+          '<div style="color:#fde047;padding:40px;text-align:center;font-weight:bold;">3Dエンジンの読み込みに失敗しました。再読み込みしてください。</div>';
+        return;
+      }
+
+      const SAVE_KEY = "grain_by_grain_fps_v1";
+      const GRAIN_COUNT = 8000;
+      const FIELD_RADIUS = 38;
+      const NEEDLE_TOTAL = 5;
+
+      const TOOL_TIERS = [
+        { name: "素手", grab: 1, reach: 1.4 },
+        { name: "木スプーン", grab: 4, reach: 2.0 },
+        { name: "鉄スコップ", grab: 14, reach: 2.8 },
+        { name: "小型吸引機", grab: 42, reach: 3.8 },
+        { name: "大型バキューム", grab: 120, reach: 5.2 },
+        { name: "黄金竜巻ノズル", grab: 350, reach: 7.2 }
+      ];
 
       function numSafe(v, fb, min = 0) {
         return typeof v === "number" && Number.isFinite(v) ? Math.max(min, v) : fb;
@@ -453,43 +474,30 @@
 
       function fmtMoney(n) {
         const x = numSafe(n, 0, 0);
-        if (x >= 1e9) return "¥" + (x / 1e9).toFixed(2) + "B";
         if (x >= 1e6) return "¥" + (x / 1e6).toFixed(2) + "M";
         if (x >= 1e3) return "¥" + (x / 1e3).toFixed(1) + "K";
         return "¥" + Math.floor(x).toLocaleString();
       }
 
-      function fmtGrains(n) {
-        const x = numSafe(n, 0, 0);
-        if (x >= 1e9) return (x / 1e9).toFixed(2) + "B";
-        if (x >= 1e6) return (x / 1e6).toFixed(2) + "M";
-        if (x >= 1e3) return (x / 1e3).toFixed(1) + "K";
-        return Math.floor(x).toLocaleString();
-      }
-
-      function initialState(cycle = 1, needles = 0, muted = false) {
-        const total = 10000000 * Math.pow(5, cycle - 1);
+      function initialState(cycle = 1, permMult = 1.0, muted = false) {
         return {
           cycle,
-          gold: 25,
-          totalSand: total,
-          remainingSand: total,
-          needles,
-          powerLv: 1,
+          permMult,
+          money: 0,
+          toolLv: 0,
           radiusLv: 1,
           speedLv: 1,
-          droneCount: 0,
-          purityLv: 1,
-          stormCharge: 0,
+          helperCount: 0,
+          valueLv: 1,
+          needlesFound: 0,
           muted
         };
       }
 
       let st = initialState();
-      let stormSec = 0;
       let toastTimer = null;
 
-      /* Web Audio シンセ */
+      /* Web Audio 繊細な砂粒音 */
       const SFX = (function () {
         let ctx = null;
         function ac() {
@@ -519,16 +527,16 @@
           } catch (_) {}
         }
         return {
-          absorb() {
-            const j = 0.92 + Math.random() * 0.16;
-            tone(300 * j, 580 * j, 0.045, "sine", 0.045);
+          pick() {
+            const j = 0.9 + Math.random() * 0.2;
+            tone(520 * j, 820 * j, 0.04, "sine", 0.05);
+          },
+          goldGrain() {
+            tone(880, 1480, 0.1, "triangle", 0.08);
           },
           needle() {
-            tone(660, 1320, 0.2, "triangle", 0.11);
-            setTimeout(() => tone(990, 1980, 0.24, "sine", 0.1), 80);
-          },
-          storm() {
-            tone(140, 420, 0.35, "sawtooth", 0.12);
+            tone(660, 1320, 0.2, "triangle", 0.12);
+            setTimeout(() => tone(990, 1980, 0.25, "sine", 0.11), 80);
           },
           buy() {
             tone(440, 660, 0.09, "triangle", 0.075);
@@ -546,18 +554,15 @@
           if (!raw) return;
           const p = JSON.parse(raw);
           if (!p || typeof p !== "object") return;
-          const cyc = Math.max(1, Math.floor(numSafe(p.cycle, 1, 1)));
-          const b = initialState(cyc);
-          b.gold = numSafe(p.gold, 25, 0);
-          b.totalSand = numSafe(p.totalSand, b.totalSand, 1000);
-          b.remainingSand = Math.min(b.totalSand, numSafe(p.remainingSand, b.totalSand, 0));
-          b.needles = Math.floor(numSafe(p.needles, 0, 0));
-          b.powerLv = Math.max(1, Math.floor(numSafe(p.powerLv, 1, 1)));
+          const b = initialState();
+          b.cycle = Math.max(1, Math.floor(numSafe(p.cycle, 1, 1)));
+          b.permMult = numSafe(p.permMult, 1.0, 1.0);
+          b.money = numSafe(p.money, 0, 0);
+          b.toolLv = Math.min(TOOL_TIERS.length - 1, Math.floor(numSafe(p.toolLv, 0, 0)));
           b.radiusLv = Math.max(1, Math.floor(numSafe(p.radiusLv, 1, 1)));
           b.speedLv = Math.max(1, Math.floor(numSafe(p.speedLv, 1, 1)));
-          b.droneCount = Math.max(0, Math.floor(numSafe(p.droneCount, 0, 0)));
-          b.purityLv = Math.max(1, Math.floor(numSafe(p.purityLv, 1, 1)));
-          b.stormCharge = Math.min(100, numSafe(p.stormCharge, 0, 0));
+          b.helperCount = Math.max(0, Math.floor(numSafe(p.helperCount, 0, 0)));
+          b.valueLv = Math.max(1, Math.floor(numSafe(p.valueLv, 1, 1)));
           b.muted = Boolean(p.muted);
           st = b;
         } catch (_) {
@@ -573,485 +578,427 @@
         toastTimer = setTimeout(() => el.classList.remove("show"), 1900);
       }
 
-      function needleMult() { return 1 + st.needles * 0.5; }
-      function suctionRate() {
-        const base = st.totalSand * 0.0018;
-        const stormBonus = stormSec > 0 ? 3.5 : 1.0;
-        return base * Math.pow(1.28, st.powerLv - 1) * needleMult() * stormBonus;
+      function currentTool() {
+        return TOOL_TIERS[Math.min(TOOL_TIERS.length - 1, st.toolLv)];
       }
-      function suctionRadius() {
-        const base = 4.5 + (st.radiusLv - 1) * 1.35;
-        return stormSec > 0 ? base * 1.85 : base;
+      function grabCount() {
+        return currentTool().grab;
       }
-      function moveSpeed() { return 15 + (st.speedLv - 1) * 2.2; }
-      function purityMult() { return (1 + (st.purityLv - 1) * 0.35) * needleMult(); }
-
-      function costPower() { return Math.floor(20 * Math.pow(1.34, st.powerLv - 1)); }
-      function costRadius() { return Math.floor(45 * Math.pow(1.42, st.radiusLv - 1)); }
-      function costSpeed() { return Math.floor(35 * Math.pow(1.36, st.speedLv - 1)); }
-      function costDrone() { return Math.floor(80 * Math.pow(1.55, st.droneCount)); }
-      function costPurity() { return Math.floor(60 * Math.pow(1.38, st.purityLv - 1)); }
-
-      /* プロシージャル高精細PBRテクスチャ生成（風紋砂・古代石・天球） */
-      function createSandTextures() {
-        const size = 512;
-        const colCanvas = document.createElement("canvas");
-        colCanvas.width = size;
-        colCanvas.height = size;
-        const cCtx = colCanvas.getContext("2d");
-
-        const bumpCanvas = document.createElement("canvas");
-        bumpCanvas.width = size;
-        bumpCanvas.height = size;
-        const bCtx = bumpCanvas.getContext("2d");
-
-        const cImg = cCtx.createImageData(size, size);
-        const bImg = bCtx.createImageData(size, size);
-
-        for (let y = 0; y < size; y++) {
-          for (let x = 0; x < size; x++) {
-            const idx = (y * size + x) * 4;
-            const nx = x / size;
-            const ny = y / size;
-
-            // 風紋（リップル）＋細かな砂粒ノイズ
-            const ripple = Math.sin((ny * 26 + Math.sin(nx * Math.PI * 4) * 0.8) * Math.PI * 2) * 0.5 + 0.5;
-            const grain = (Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
-            const gAbs = Math.abs(grain);
-
-            const shade = ripple * 0.72 + gAbs * 0.28;
-            cImg.data[idx] = Math.min(255, Math.floor(198 + shade * 46));
-            cImg.data[idx + 1] = Math.min(255, Math.floor(136 + shade * 44));
-            cImg.data[idx + 2] = Math.min(255, Math.floor(62 + shade * 32));
-            cImg.data[idx + 3] = 255;
-
-            const hVal = Math.floor(shade * 255);
-            bImg.data[idx] = hVal;
-            bImg.data[idx + 1] = hVal;
-            bImg.data[idx + 2] = hVal;
-            bImg.data[idx + 3] = 255;
-          }
-        }
-        cCtx.putImageData(cImg, 0, 0);
-        bCtx.putImageData(bImg, 0, 0);
-
-        const map = new THREE.CanvasTexture(colCanvas);
-        map.wrapS = map.wrapT = THREE.RepeatWrapping;
-        map.repeat.set(18, 18);
-        map.colorSpace = THREE.SRGBColorSpace;
-
-        const bumpMap = new THREE.CanvasTexture(bumpCanvas);
-        bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
-        bumpMap.repeat.set(18, 18);
-
-        return { map, bumpMap };
+      function grabRadius() {
+        return currentTool().reach + (st.radiusLv - 1) * 0.45;
+      }
+      function walkSpeed() {
+        return 8.5 + (st.speedLv - 1) * 1.4;
+      }
+      function grainPrice() {
+        const needleBoost = 1 + st.needlesFound * 0.3;
+        return Math.max(1, Math.floor((1 + (st.valueLv - 1) * 1.2) * st.permMult * needleBoost));
       }
 
-      function createStoneTexture() {
-        const size = 256;
-        const canvas = document.createElement("canvas");
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#6c5f52";
-        ctx.fillRect(0, 0, size, size);
+      function costTool() { return st.toolLv >= TOOL_TIERS.length - 1 ? Infinity : Math.floor(15 * Math.pow(3.6, st.toolLv)); }
+      function costRadius() { return Math.floor(30 * Math.pow(1.45, st.radiusLv - 1)); }
+      function costSpeed() { return Math.floor(25 * Math.pow(1.4, st.speedLv - 1)); }
+      function costHelper() { return Math.floor(60 * Math.pow(1.55, st.helperCount)); }
+      function costValue() { return Math.floor(20 * Math.pow(1.42, st.valueLv - 1)); }
 
-        for (let i = 0; i < 2400; i++) {
-          const x = Math.random() * size;
-          const y = Math.random() * size;
-          const r = 1 + Math.random() * 3;
-          ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,245,230,0.08)" : "rgba(20,14,10,0.14)";
-          ctx.fillRect(x, y, r, r);
-        }
-        // 古代彫金の横スリット
-        ctx.strokeStyle = "rgba(251, 191, 36, 0.28)";
-        ctx.lineWidth = 3;
-        for (let y = 32; y < size; y += 64) {
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(size, y);
-          ctx.stroke();
-        }
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        tex.colorSpace = THREE.SRGBColorSpace;
-        return tex;
-      }
-
-      function createSkyDome() {
-        const canvas = document.createElement("canvas");
-        canvas.width = 32;
-        canvas.height = 512;
-        const ctx = canvas.getContext("2d");
-        const grad = ctx.createLinearGradient(0, 0, 0, 512);
-        grad.addColorStop(0.0, "#0b132b");
-        grad.addColorStop(0.32, "#1c2541");
-        grad.addColorStop(0.48, "#7c2d12");
-        grad.addColorStop(0.54, "#f59e0b");
-        grad.addColorStop(0.62, "#fde68a");
-        grad.addColorStop(1.0, "#451a03");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 32, 512);
-
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        const geo = new THREE.SphereGeometry(210, 32, 20);
-        const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, depthWrite: false, fog: false });
-        return new THREE.Mesh(geo, mat);
-      }
-
-      /* Three.js レンダラー＆ブルームポストプロセス */
+      /* Three.js シーン構築（一人称視点 FPS + 太陽と砂漠の陰影） */
       const container = document.getElementById("viewport");
       const scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0x3a200d, 0.0075);
+      scene.background = new THREE.Color(0xd99b52);
+      scene.fog = new THREE.FogExp2(0xd99b52, 0.014);
 
-      const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 320);
+      const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.05, 180);
+      camera.rotation.order = "YXZ";
+      scene.add(camera);
+
       const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
+      renderer.toneMappingExposure = 1.08;
       container.appendChild(renderer.domElement);
 
-      const composer = new EffectComposer(renderer);
-      const renderPass = new RenderPass(scene, camera);
-      composer.addPass(renderPass);
+      // 砂漠の空グラデーションドーム
+      (function buildSky() {
+        const c = document.createElement("canvas");
+        c.width = 16;
+        c.height = 256;
+        const g = c.getContext("2d");
+        const grd = g.createLinearGradient(0, 0, 0, 256);
+        grd.addColorStop(0.0, "#1e3a8a");
+        grd.addColorStop(0.38, "#60a5fa");
+        grd.addColorStop(0.52, "#fde68a");
+        grd.addColorStop(0.65, "#d97706");
+        grd.addColorStop(1.0, "#78350f");
+        g.fillStyle = grd;
+        g.fillRect(0, 0, 16, 256);
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        const sky = new THREE.Mesh(
+          new THREE.SphereGeometry(140, 24, 16),
+          new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, depthWrite: false, fog: false })
+        );
+        scene.add(sky);
+      })();
 
-      const bloomPass = new UnrealBloomPass(
-        new THREE.Vector2(window.innerWidth, window.innerHeight),
-        0.55, // strength
-        0.45, // radius
-        0.82  // threshold
-      );
-      composer.addPass(bloomPass);
+      // ライティング
+      const hemi = new THREE.HemisphereLight(0xfff7ed, 0x78350f, 1.05);
+      scene.add(hemi);
 
-      scene.add(createSkyDome());
+      const sun = new THREE.DirectionalLight(0xfffbeb, 1.85);
+      sun.position.set(28, 46, 22);
+      sun.castShadow = true;
+      sun.shadow.mapSize.width = 1024;
+      sun.shadow.mapSize.height = 1024;
+      sun.shadow.camera.near = 5;
+      sun.shadow.camera.far = 110;
+      const d = 42;
+      sun.shadow.camera.left = -d;
+      sun.shadow.camera.right = d;
+      sun.shadow.camera.top = d;
+      sun.shadow.camera.bottom = -d;
+      scene.add(sun);
 
-      // 太陽光＋環境光（リアルな明暗差と影）
-      const hemiLight = new THREE.HemisphereLight(0xffe8c2, 0x3b2313, 0.85);
-      scene.add(hemiLight);
-
-      const sunLight = new THREE.DirectionalLight(0xffdf9e, 2.2);
-      sunLight.position.set(48, 76, 36);
-      sunLight.castShadow = true;
-      sunLight.shadow.mapSize.width = 2048;
-      sunLight.shadow.mapSize.height = 2048;
-      sunLight.shadow.camera.near = 10;
-      sunLight.shadow.camera.far = 180;
-      const dShadow = 68;
-      sunLight.shadow.camera.left = -dShadow;
-      sunLight.shadow.camera.right = dShadow;
-      sunLight.shadow.camera.top = dShadow;
-      sunLight.shadow.camera.bottom = -dShadow;
-      sunLight.shadow.bias = -0.0005;
-      scene.add(sunLight);
-
-      // 太陽ディスク表現
-      const sunDisc = new THREE.Mesh(
-        new THREE.SphereGeometry(9, 20, 20),
-        new THREE.MeshBasicMaterial({ color: 0xfff3b0, fog: false })
-      );
-      sunDisc.position.set(95, 68, 75);
-      scene.add(sunDisc);
-
-      const sandTex = createSandTextures();
-      const stoneTex = createStoneTexture();
-
-      // 岩盤の底
-      const bedrock = new THREE.Mesh(
-        new THREE.PlaneGeometry(WORLD_SIZE + 40, WORLD_SIZE + 40),
-        new THREE.MeshStandardMaterial({ color: 0x2a1f18, roughness: 0.92, metalness: 0.05 })
-      );
-      bedrock.rotation.x = -Math.PI / 2;
-      bedrock.receiveShadow = true;
-      scene.add(bedrock);
-
-      // 澄んだオアシスの水面
-      const oasis = new THREE.Mesh(
-        new THREE.CircleGeometry(19, 48),
-        new THREE.MeshStandardMaterial({
-          color: 0x0ea5e9,
-          emissive: 0x0284c7,
-          emissiveIntensity: 0.55,
-          roughness: 0.12,
-          metalness: 0.75
-        })
-      );
-      oasis.rotation.x = -Math.PI / 2;
-      oasis.position.y = 0.08;
-      oasis.receiveShadow = true;
-      scene.add(oasis);
-
-      // 古代遺跡の石柱群（台座＋柱身＋柱頭）
-      const ruinGroup = new THREE.Group();
-      const stoneMat = new THREE.MeshStandardMaterial({
-        map: stoneTex,
-        bumpMap: stoneTex,
-        bumpScale: 0.08,
-        roughness: 0.78
-      });
-      const baseGeo = new THREE.BoxGeometry(3.8, 1.4, 3.8);
-      const colGeo = new THREE.CylinderGeometry(1.35, 1.6, 11, 16);
-
-      for (let i = 0; i < 14; i++) {
-        const ang = (i / 14) * Math.PI * 2;
-        const dist = 18 + (i % 3) * 13;
-        const unit = new THREE.Group();
-
-        const bMesh = new THREE.Mesh(baseGeo, stoneMat);
-        bMesh.position.y = 0.7;
-        bMesh.castShadow = true;
-        bMesh.receiveShadow = true;
-        unit.add(bMesh);
-
-        const cMesh = new THREE.Mesh(colGeo, stoneMat);
-        cMesh.position.y = 5.8;
-        cMesh.castShadow = true;
-        cMesh.receiveShadow = true;
-        unit.add(cMesh);
-
-        const capMesh = new THREE.Mesh(baseGeo, stoneMat);
-        capMesh.position.y = 11.4;
-        capMesh.scale.set(0.9, 0.7, 0.9);
-        capMesh.castShadow = true;
-        unit.add(capMesh);
-
-        unit.position.set(Math.cos(ang) * dist, 0, Math.sin(ang) * dist);
-        ruinGroup.add(unit);
+      // 砂漠の岩盤地面（砂粒を拾い切ったあとに露出する古代石床）
+      function createBedrockTexture() {
+        const sz = 256;
+        const cv = document.createElement("canvas");
+        cv.width = sz;
+        cv.height = sz;
+        const cx = cv.getContext("2d");
+        cx.fillStyle = "#5c432c";
+        cx.fillRect(0, 0, sz, sz);
+        for (let i = 0; i < 3000; i++) {
+          cx.fillStyle = Math.random() > 0.5 ? "rgba(255,240,210,0.08)" : "rgba(25,15,8,0.12)";
+          cx.fillRect(Math.random() * sz, Math.random() * sz, 2, 2);
+        }
+        // 古代の幾何学ライン
+        cx.strokeStyle = "rgba(251, 191, 36, 0.22)";
+        cx.lineWidth = 2;
+        cx.strokeRect(16, 16, sz - 32, sz - 32);
+        const t = new THREE.CanvasTexture(cv);
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(14, 14);
+        t.colorSpace = THREE.SRGBColorSpace;
+        return t;
       }
-      scene.add(ruinGroup);
 
-      // 風紋を持つ起伏ある大砂漠レイヤー
-      const sandLayerGeo = new THREE.PlaneGeometry(WORLD_SIZE + 16, WORLD_SIZE + 16, 48, 48);
-      const posAttr = sandLayerGeo.attributes.position;
-      for (let i = 0; i < posAttr.count; i++) {
-        const px = posAttr.getX(i);
-        const py = posAttr.getY(i);
-        const wave = Math.sin(px * 0.09) * Math.cos(py * 0.09) * 1.15 + Math.sin(px * 0.25 + py * 0.18) * 0.35;
-        posAttr.setZ(i, wave);
-      }
-      sandLayerGeo.computeVertexNormals();
-
-      const sandLayerMat = new THREE.MeshStandardMaterial({
-        map: sandTex.map,
-        bumpMap: sandTex.bumpMap,
-        bumpScale: 0.16,
-        roughness: 0.88,
-        metalness: 0.04
-      });
-      const sandLayer = new THREE.Mesh(sandLayerGeo, sandLayerMat);
-      sandLayer.rotation.x = -Math.PI / 2;
-      sandLayer.position.y = 4.2;
-      sandLayer.receiveShadow = true;
-      scene.add(sandLayer);
-
-      // 精密3Dサンドハーベスター・ローバー構築
-      const playerGroup = new THREE.Group();
-
-      const chassisMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.65, roughness: 0.32 });
-      const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.35 });
-      const tireMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
-      const glowCyanMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.8 });
-      const glowGoldMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 1.6 });
-
-      // メインシャーシ
-      const mainBody = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.85, 3.3), chassisMat);
-      mainBody.position.y = 0.95;
-      mainBody.castShadow = true;
-      playerGroup.add(mainBody);
-
-      // 装甲コックピット
-      const cockpit = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.65, 1.5), darkMetalMat);
-      cockpit.position.set(0, 1.62, -0.2);
-      cockpit.castShadow = true;
-      playerGroup.add(cockpit);
-
-      const visor = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.28, 0.12), glowCyanMat);
-      visor.position.set(0, 1.66, 0.56);
-      playerGroup.add(visor);
-
-      // 後部エーテル貯蔵シリンダータンク（左右2基）
-      const tankGeo = new THREE.CylinderGeometry(0.32, 0.32, 1.4, 14);
-      [-0.65, 0.65].forEach((tx) => {
-        const tank = new THREE.Mesh(tankGeo, glowGoldMat);
-        tank.rotation.x = Math.PI / 2;
-        tank.position.set(tx, 1.5, -1.15);
-        tank.castShadow = true;
-        playerGroup.add(tank);
-      });
-
-      // 大型オフロードタイヤ（4輪）
-      const wheels = [];
-      const wheelGeo = new THREE.CylinderGeometry(0.62, 0.62, 0.52, 18);
-      const wheelCoords = [
-        [-1.22, 0.62, 1.1],
-        [1.22, 0.62, 1.1],
-        [-1.22, 0.62, -1.1],
-        [1.22, 0.62, -1.1]
-      ];
-      wheelCoords.forEach(([wx, wy, wz]) => {
-        const wMesh = new THREE.Mesh(wheelGeo, tireMat);
-        wMesh.rotation.z = Math.PI / 2;
-        wMesh.position.set(wx, wy, wz);
-        wMesh.castShadow = true;
-        playerGroup.add(wMesh);
-        wheels.push(wMesh);
-      });
-
-      // 前方回転タービン吸引ノズル
-      const turbineGroup = new THREE.Group();
-      turbineGroup.position.set(0, 0.9, 2.05);
-      const shroud = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.55, 0.9, 18, 1, true), darkMetalMat);
-      shroud.rotation.x = Math.PI / 2;
-      turbineGroup.add(shroud);
-
-      const coreSpinner = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), glowGoldMat);
-      turbineGroup.add(coreSpinner);
-      playerGroup.add(turbineGroup);
-
-      // 機体下部のポイントライト（砂面を照らす）
-      const roverLight = new THREE.PointLight(0xffb703, 2.5, 18);
-      roverLight.position.set(0, 2.4, 1.8);
-      playerGroup.add(roverLight);
-
-      // 吸引範囲リング
-      const suctionRing = new THREE.Mesh(
-        new THREE.RingGeometry(0.94, 1.0, 48),
-        new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+      const groundTex = createBedrockTexture();
+      const groundMesh = new THREE.Mesh(
+        new THREE.CircleGeometry(FIELD_RADIUS + 8, 48),
+        new THREE.MeshStandardMaterial({ map: groundTex, bumpMap: groundTex, bumpScale: 0.08, roughness: 0.9 })
       );
-      suctionRing.rotation.x = -Math.PI / 2;
-      suctionRing.position.y = 0.25;
-      playerGroup.add(suctionRing);
+      groundMesh.rotation.x = -Math.PI / 2;
+      groundMesh.receiveShadow = true;
+      scene.add(groundMesh);
 
-      // 大竜巻エフェクト
-      const stormMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(4.2, 0.7, 9, 20, 1, true),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.55 })
-      );
-      stormMesh.position.y = 4.5;
-      stormMesh.visible = false;
-      playerGroup.add(stormMesh);
-
-      scene.add(playerGroup);
-
-      // 滑らかな砂丘・黄金鉱石・輝く黄金の針
-      const dunes = [];
-      const moundGeo = new THREE.SphereGeometry(2.1, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5);
-      const gemGeo = new THREE.OctahedronGeometry(1.05, 1);
-      const needleGeo = new THREE.CylinderGeometry(0.14, 0.02, 5.2, 12);
-
-      const moundMat = new THREE.MeshStandardMaterial({
-        map: sandTex.map,
-        bumpMap: sandTex.bumpMap,
-        bumpScale: 0.12,
-        roughness: 0.85
-      });
-      const goldGemMat = new THREE.MeshStandardMaterial({
+      // 埋もれている5本の「黄金の針」（砂粒が削れると姿を現す）
+      const needles = [];
+      const needleGeo = new THREE.CylinderGeometry(0.03, 0.004, 1.35, 10);
+      const needleMat = new THREE.MeshStandardMaterial({
         color: 0xfef08a,
         emissive: 0xf59e0b,
-        emissiveIntensity: 1.2,
-        metalness: 0.85,
-        roughness: 0.15
-      });
-      const needleMat = new THREE.MeshStandardMaterial({
-        color: 0x7dd3fc,
-        emissive: 0x38bdf8,
-        emissiveIntensity: 2.0,
+        emissiveIntensity: 0.85,
         metalness: 0.95,
         roughness: 0.1
       });
 
-      function spawnDuneNode(index) {
-        const isNeedle = index < 5;
-        const isGold = !isNeedle && Math.random() < 0.18;
-        const geo = isNeedle ? needleGeo : isGold ? gemGeo : moundGeo;
-        const mat = isNeedle ? needleMat : isGold ? goldGemMat : moundMat;
-        const mesh = new THREE.Mesh(geo, mat);
-
-        const rx = (Math.random() - 0.5) * (WORLD_SIZE - 12);
-        const rz = (Math.random() - 0.5) * (WORLD_SIZE - 12);
-        const scale = isNeedle ? 1.15 : isGold ? (0.85 + Math.random() * 0.5) : (0.9 + Math.random() * 1.25);
-
-        if (isNeedle || isGold) {
-          mesh.scale.setScalar(scale);
-        } else {
-          mesh.scale.set(scale * 1.25, scale * 0.75, scale * 1.25);
-        }
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        mesh.position.set(rx, isNeedle ? 2.2 : 0.4, rz);
-        scene.add(mesh);
-
-        dunes.push({
-          mesh,
-          kind: isNeedle ? "needle" : isGold ? "gold" : "sand",
-          scale,
-          hp: isNeedle ? 3 : isGold ? 2 : 1,
-          maxHp: isNeedle ? 3 : isGold ? 2 : 1
-        });
-      }
-
-      for (let i = 0; i < DUNE_COUNT; i++) spawnDuneNode(i);
-
-      // 自律ドローン機体
-      const droneMeshes = [];
-      const droneGeo = new THREE.OctahedronGeometry(0.65, 1);
-      const droneMat = new THREE.MeshStandardMaterial({
-        color: 0x6ee7b7,
-        emissive: 0x10b981,
-        emissiveIntensity: 1.4,
-        metalness: 0.7
-      });
-
-      function syncDroneMeshes() {
-        const targetCount = Math.min(12, st.droneCount);
-        while (droneMeshes.length < targetCount) {
-          const m = new THREE.Mesh(droneGeo, droneMat);
-          m.castShadow = true;
-          scene.add(m);
-          droneMeshes.push({ mesh: m, angle: Math.random() * Math.PI * 2 });
-        }
-        while (droneMeshes.length > targetCount) {
-          const removed = droneMeshes.pop();
-          scene.remove(removed.mesh);
-        }
-      }
-
-      // 吸い込みパーティクル
-      const flyParticles = [];
-      const partGeo = new THREE.SphereGeometry(0.22, 6, 6);
-      const partMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-
-      function spawnSuctionParticle(fromPos) {
-        if (flyParticles.length > 80) return;
-        const m = new THREE.Mesh(partGeo, partMat);
-        m.position.copy(fromPos);
+      for (let i = 0; i < NEEDLE_TOTAL; i++) {
+        const ang = (i / NEEDLE_TOTAL) * Math.PI * 2 + 0.5;
+        const dist = 7 + (i * 5.2);
+        const m = new THREE.Mesh(needleGeo, needleMat);
+        m.position.set(Math.cos(ang) * dist, 0.35, Math.sin(ang) * dist);
+        m.rotation.z = 0.28;
+        m.rotation.y = ang;
+        m.castShadow = true;
         scene.add(m);
-        flyParticles.push({ mesh: m, t: 0 });
+        needles.push({ mesh: m, found: false });
       }
 
-      /* 操作入力 */
+      /* 8,000粒の細やかな粒子状3D砂粒（InstancedMesh） */
+      const grainGeo = new THREE.DodecahedronGeometry(0.16, 0);
+      const grainMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.82,
+        metalness: 0.08
+      });
+      const grainInstanced = new THREE.InstancedMesh(grainGeo, grainMat, GRAIN_COUNT);
+      grainInstanced.castShadow = false;
+      grainInstanced.receiveShadow = true;
+      scene.add(grainInstanced);
+
+      const grainData = new Array(GRAIN_COUNT);
+      let remainingGrains = GRAIN_COUNT;
+      const dummy = new THREE.Object3D();
+      const tmpColor = new THREE.Color();
+
+      function initGrains() {
+        remainingGrains = GRAIN_COUNT;
+        for (let i = 0; i < GRAIN_COUNT; i++) {
+          // 中心付近〜広範囲に自然な砂丘密度で配置
+          const r = Math.sqrt(Math.random()) * FIELD_RADIUS;
+          const theta = Math.random() * Math.PI * 2;
+          const x = Math.cos(theta) * r;
+          const z = Math.sin(theta) * r;
+
+          // 砂丘の起伏に合わせて重なり合う層を作る
+          const moundHeight =
+            Math.max(0, Math.sin(x * 0.14) * Math.cos(z * 0.14)) * 0.55 +
+            Math.random() * 0.22;
+          const y = 0.1 + moundHeight;
+
+          const isGoldGrain = Math.random() < 0.06;
+          const scale = isGoldGrain ? 1.15 : (0.75 + Math.random() * 0.55);
+
+          grainData[i] = {
+            active: true,
+            x, y, z,
+            rx: Math.random() * Math.PI,
+            ry: Math.random() * Math.PI,
+            rz: Math.random() * Math.PI,
+            scale,
+            isGold: isGoldGrain
+          };
+
+          dummy.position.set(x, y, z);
+          dummy.rotation.set(grainData[i].rx, grainData[i].ry, grainData[i].rz);
+          dummy.scale.setScalar(scale);
+          dummy.updateMatrix();
+          grainInstanced.setMatrixAt(i, dummy.matrix);
+
+          if (isGoldGrain) {
+            tmpColor.setHex(0xffe047);
+          } else {
+            // 1粒ごとに微妙に異なるリアルな砂色のゆらぎ
+            const shade = 0.86 + Math.random() * 0.22;
+            tmpColor.setRGB(0.89 * shade, 0.62 * shade, 0.30 * shade);
+          }
+          grainInstanced.setColorAt(i, tmpColor);
+        }
+        grainInstanced.instanceMatrix.needsUpdate = true;
+        if (grainInstanced.instanceColor) grainInstanced.instanceColor.needsUpdate = true;
+      }
+
+      initGrains();
+
+      /* 一人称視点（FPS）：画面手前の「主人公の右手＆道具」モデル */
+      const handRig = new THREE.Group();
+      handRig.position.set(0.32, -0.28, -0.58);
+      camera.add(handRig);
+
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xd99b72, roughness: 0.65 });
+      const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.9 });
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x854d0e, roughness: 0.75 });
+      const ironMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.28 });
+      const goldToolMat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xd97706, emissiveIntensity: 0.5, metalness: 0.9, roughness: 0.15 });
+
+      // 前腕・袖
+      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.072, 0.42, 12), sleeveMat);
+      forearm.rotation.x = Math.PI * 0.42;
+      forearm.position.set(0.04, -0.08, 0.16);
+      handRig.add(forearm);
+
+      // 手のひら
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.042, 0.12), skinMat);
+      palm.position.set(0, 0, -0.04);
+      handRig.add(palm);
+
+      // 5本の指（つまむ動きをする）
+      const fingers = [];
+      for (let f = 0; f < 4; f++) {
+        const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.013, 0.075, 8), skinMat);
+        finger.rotation.x = Math.PI * 0.36;
+        finger.position.set(-0.033 + f * 0.022, -0.012, -0.11);
+        handRig.add(finger);
+        fingers.push(finger);
+      }
+      const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.015, 0.065, 8), skinMat);
+      thumb.rotation.set(Math.PI * 0.3, 0, -0.5);
+      thumb.position.set(-0.052, -0.018, -0.06);
+      handRig.add(thumb);
+
+      // 道具メッシュ（レベルに応じて切り替え）
+      const toolMeshGroup = new THREE.Group();
+      toolMeshGroup.position.set(-0.01, -0.01, -0.14);
+      handRig.add(toolMeshGroup);
+
+      function rebuildHandTool() {
+        while (toolMeshGroup.children.length > 0) {
+          toolMeshGroup.remove(toolMeshGroup.children[0]);
+        }
+        if (st.toolLv === 0) return; // 素手
+        if (st.toolLv === 1) {
+          // 木のスプーン
+          const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.012, 0.24, 8), woodMat);
+          handle.rotation.x = Math.PI / 2;
+          const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 8, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), woodMat);
+          bowl.position.z = -0.13;
+          toolMeshGroup.add(handle, bowl);
+        } else if (st.toolLv === 2) {
+          // 鉄のスコップ
+          const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.28, 8), woodMat);
+          handle.rotation.x = Math.PI / 2;
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.015, 0.14), ironMat);
+          blade.position.z = -0.16;
+          toolMeshGroup.add(handle, blade);
+        } else {
+          // 吸引ノズル／黄金竜巻ノズル
+          const mat = st.toolLv >= 5 ? goldToolMat : ironMat;
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.048, 0.28, 12), mat);
+          body.rotation.x = Math.PI / 2;
+          const mouth = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.1, 14, 1, true), mat);
+          mouth.rotation.x = -Math.PI / 2;
+          mouth.position.z = -0.18;
+          toolMeshGroup.add(body, mouth);
+        }
+      }
+
+      rebuildHandTool();
+
+      // 手元へ吸い込まれる砂粒エフェクト
+      const flyingGrains = [];
+      const flyGeo = new THREE.DodecahedronGeometry(0.08, 0);
+      const flyMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+
+      function spawnFlyingGrain(worldStart) {
+        if (flyingGrains.length > 45) return;
+        const m = new THREE.Mesh(flyGeo, flyMat);
+        m.position.copy(worldStart);
+        scene.add(m);
+        flyingGrains.push({ mesh: m, t: 0 });
+      }
+
+      /* 照準先の地面座標を取得して砂粒を回収 */
+      const raycaster = new THREE.Raycaster();
+      const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.15);
+      const hitPoint = new THREE.Vector3();
+      let handReachAnim = 0;
+
+      function harvestAtScreenPoint(ndcX, ndcY) {
+        if (remainingGrains <= 0) return;
+
+        raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), camera);
+        const hit = raycaster.ray.intersectPlane(groundPlane, hitPoint);
+        if (!hit) return;
+
+        // プレイヤーの目の前付近までにクランプ（遠すぎる空をクリックしたとき用）
+        const dxPlayer = hitPoint.x - playerPos.x;
+        const dzPlayer = hitPoint.z - playerPos.z;
+        const distFromPlayer = Math.hypot(dxPlayer, dzPlayer);
+        if (distFromPlayer > 14) {
+          hitPoint.x = playerPos.x + (dxPlayer / distFromPlayer) * 10;
+          hitPoint.z = playerPos.z + (dzPlayer / distFromPlayer) * 10;
+        }
+
+        const maxTake = grabCount();
+        const radius = grabRadius();
+        const radiusSq = radius * radius;
+
+        // 照準付近の砂粒を近い順に収集
+        const candidates = [];
+        for (let i = 0; i < GRAIN_COUNT; i++) {
+          const g = grainData[i];
+          if (!g.active) continue;
+          const dx = g.x - hitPoint.x;
+          const dz = g.z - hitPoint.z;
+          const dSq = dx * dx + dz * dz;
+          if (dSq <= radiusSq) {
+            candidates.push({ idx: i, dSq });
+          }
+        }
+
+        handReachAnim = 1.0;
+        const cross = document.getElementById("crosshair");
+        cross.classList.add("grabbing");
+        setTimeout(() => cross.classList.remove("grabbing"), 90);
+
+        if (candidates.length === 0) return;
+
+        candidates.sort((a, b) => a.dSq - b.dSq);
+        const takeNum = Math.min(maxTake, candidates.length);
+        let earned = 0;
+        let gotGold = false;
+
+        for (let k = 0; k < takeNum; k++) {
+          const idx = candidates[k].idx;
+          const g = grainData[idx];
+          g.active = false;
+          remainingGrains--;
+
+          dummy.position.set(0, -50, 0);
+          dummy.scale.setScalar(0.0001);
+          dummy.updateMatrix();
+          grainInstanced.setMatrixAt(idx, dummy.matrix);
+
+          const unit = grainPrice();
+          if (g.isGold) {
+            earned += unit * 6;
+            gotGold = true;
+          } else {
+            earned += unit;
+          }
+
+          if (k < 4) {
+            spawnFlyingGrain(new THREE.Vector3(g.x, g.y, g.z));
+          }
+        }
+
+        grainInstanced.instanceMatrix.needsUpdate = true;
+        st.money += earned;
+
+        if (gotGold) SFX.goldGrain();
+        else SFX.pick();
+
+        // 近くの「黄金の針」が露出していれば回収
+        needles.forEach((nd) => {
+          if (nd.found) return;
+          const distN = Math.hypot(nd.mesh.position.x - hitPoint.x, nd.mesh.position.z - hitPoint.z);
+          if (distN <= radius + 0.8) {
+            nd.found = true;
+            nd.mesh.visible = false;
+            st.needlesFound += 1;
+            const bonus = Math.floor(150 * st.needlesFound * st.permMult);
+            st.money += bonus;
+            SFX.needle();
+            toast(`🪡 黄金の針を発見！(${st.needlesFound}/${NEEDLE_TOTAL}) +${fmtMoney(bonus)}`);
+          }
+        });
+
+        if (remainingGrains <= 0) {
+          remainingGrains = 0;
+          document.getElementById("clearModal").classList.add("open");
+        }
+
+        syncUI();
+      }
+
+      /* 一人称視点の移動＆カメラ操作 */
+      const playerPos = new THREE.Vector3(0, 1.65, 8);
+      let yaw = 0;
+      let pitch = -0.32;
       let moveVec = { x: 0, y: 0 };
-      let camYaw = 0;
-      let camPitch = 0.52;
       const keys = {};
 
-      window.addEventListener("keydown", (e) => { keys[e.code] = true; });
+      window.addEventListener("keydown", (e) => {
+        keys[e.code] = true;
+        if (e.code === "Space") harvestAtScreenPoint(0, 0.04);
+      });
       window.addEventListener("keyup", (e) => { keys[e.code] = false; });
 
+      // 左下スティック
       const stickZone = document.getElementById("stickZone");
       const stickKnob = document.getElementById("stickKnob");
-      let stickTouchId = null;
+      let stickId = null;
 
-      function updateStick(clientX, clientY) {
-        const rect = stickZone.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const maxR = rect.width * 0.38;
-        let dx = clientX - cx;
-        let dy = clientY - cy;
+      function handleStick(cx, cy) {
+        const r = stickZone.getBoundingClientRect();
+        const midX = r.left + r.width / 2;
+        const midY = r.top + r.height / 2;
+        const maxR = r.width * 0.38;
+        let dx = cx - midX;
+        let dy = cy - midY;
         const dist = Math.hypot(dx, dy);
         if (dist > maxR) {
           dx = (dx / dist) * maxR;
@@ -1065,99 +1012,118 @@
       stickZone.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        stickTouchId = e.pointerId;
+        stickId = e.pointerId;
         stickZone.setPointerCapture(e.pointerId);
-        updateStick(e.clientX, e.clientY);
+        handleStick(e.clientX, e.clientY);
       });
-
       stickZone.addEventListener("pointermove", (e) => {
-        if (e.pointerId !== stickTouchId) return;
-        updateStick(e.clientX, e.clientY);
+        if (e.pointerId === stickId) handleStick(e.clientX, e.clientY);
       });
-
-      function resetStick(e) {
-        if (e.pointerId !== stickTouchId) return;
-        stickTouchId = null;
+      function clearStick(e) {
+        if (e.pointerId !== stickId) return;
+        stickId = null;
         stickKnob.style.transform = "translate(0px, 0px)";
         moveVec.x = 0;
         moveVec.y = 0;
       }
-      stickZone.addEventListener("pointerup", resetStick);
-      stickZone.addEventListener("pointercancel", resetStick);
+      stickZone.addEventListener("pointerup", clearStick);
+      stickZone.addEventListener("pointercancel", clearStick);
 
-      let camDragId = null;
-      let prevCamX = 0;
-      let prevCamY = 0;
+      // 画面ドラッグで首振り視点回転 ＋ 短いタップで直接砂粒回収
+      let lookId = null;
+      let startLookX = 0;
+      let startLookY = 0;
+      let prevLookX = 0;
+      let prevLookY = 0;
+      let movedLook = false;
 
       renderer.domElement.addEventListener("pointerdown", (e) => {
-        camDragId = e.pointerId;
-        prevCamX = e.clientX;
-        prevCamY = e.clientY;
+        lookId = e.pointerId;
+        startLookX = prevLookX = e.clientX;
+        startLookY = prevLookY = e.clientY;
+        movedLook = false;
       });
 
       renderer.domElement.addEventListener("pointermove", (e) => {
-        if (e.pointerId !== camDragId) return;
-        const dx = e.clientX - prevCamX;
-        const dy = e.clientY - prevCamY;
-        prevCamX = e.clientX;
-        prevCamY = e.clientY;
-        camYaw -= dx * 0.007;
-        camPitch = Math.max(0.22, Math.min(1.12, camPitch + dy * 0.005));
-      });
-
-      window.addEventListener("pointerup", (e) => {
-        if (e.pointerId === camDragId) camDragId = null;
-      });
-
-      /* UIイベント */
-      document.getElementById("stormBtn").addEventListener("click", () => {
-        if (stormSec > 0) return;
-        if (st.stormCharge < 100) {
-          toast("砂を吸い込んで竜巻ゲージを100%にしよう");
-          return;
+        if (e.pointerId !== lookId) return;
+        const dx = e.clientX - prevLookX;
+        const dy = e.clientY - prevLookY;
+        prevLookX = e.clientX;
+        prevLookY = e.clientY;
+        if (Math.hypot(e.clientX - startLookX, e.clientY - startLookY) > 6) {
+          movedLook = true;
         }
-        st.stormCharge = 0;
-        stormSec = 10;
-        SFX.storm();
-        toast("🌪️ 大竜巻発動！10秒間 吸引範囲＆出力が激増！");
-        syncUI();
+        yaw -= dx * 0.0055;
+        pitch = Math.max(-1.25, Math.min(0.45, pitch - dy * 0.0045));
       });
 
-      function buyUpgrade(costFn, applyFn) {
+      renderer.domElement.addEventListener("pointerup", (e) => {
+        if (e.pointerId !== lookId) return;
+        lookId = null;
+        if (!movedLook) {
+          const nx = (e.clientX / window.innerWidth) * 2 - 1;
+          const ny = -(e.clientY / window.innerHeight) * 2 + 1;
+          harvestAtScreenPoint(nx, ny);
+        }
+      });
+
+      // 右下「✋ 摘む」ボタン（タップ＆長押し連続回収）
+      const gatherBtn = document.getElementById("gatherBtn");
+      let isHoldingGather = false;
+      let holdTimer = 0;
+
+      gatherBtn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        isHoldingGather = true;
+        holdTimer = 0;
+        gatherBtn.classList.add("holding");
+        harvestAtScreenPoint(0, 0.04);
+      });
+
+      function stopGather() {
+        isHoldingGather = false;
+        gatherBtn.classList.remove("holding");
+      }
+      gatherBtn.addEventListener("pointerup", stopGather);
+      gatherBtn.addEventListener("pointercancel", stopGather);
+      gatherBtn.addEventListener("pointerleave", stopGather);
+
+      /* アップグレード購入 */
+      function buy(costFn, applyFn) {
         const c = costFn();
-        if (st.gold < c) return;
-        st.gold -= c;
+        if (!Number.isFinite(c) || st.money < c) return;
+        st.money -= c;
         applyFn();
         SFX.buy();
         save();
         syncUI();
       }
 
-      document.getElementById("uPower").addEventListener("click", () => buyUpgrade(costPower, () => { st.powerLv += 1; }));
-      document.getElementById("uRadius").addEventListener("click", () => buyUpgrade(costRadius, () => { st.radiusLv += 1; }));
-      document.getElementById("uSpeed").addEventListener("click", () => buyUpgrade(costSpeed, () => { st.speedLv += 1; }));
-      document.getElementById("uDrone").addEventListener("click", () => buyUpgrade(costDrone, () => { st.droneCount += 1; syncDroneMeshes(); }));
-      document.getElementById("uPurity").addEventListener("click", () => buyUpgrade(costPurity, () => { st.purityLv += 1; }));
+      document.getElementById("uTool").addEventListener("click", () => buy(costTool, () => {
+        st.toolLv += 1;
+        rebuildHandTool();
+        toast(`道具が「${currentTool().name}」に進化！`);
+      }));
+      document.getElementById("uRadius").addEventListener("click", () => buy(costRadius, () => { st.radiusLv += 1; }));
+      document.getElementById("uSpeed").addEventListener("click", () => buy(costSpeed, () => { st.speedLv += 1; }));
+      document.getElementById("uHelper").addEventListener("click", () => buy(costHelper, () => { st.helperCount += 1; }));
+      document.getElementById("uValue").addEventListener("click", () => buy(costValue, () => { st.valueLv += 1; }));
 
       document.getElementById("newCycleBtn").addEventListener("click", () => {
-        st = initialState(st.cycle + 1, st.needles + 2, st.muted);
-        stormSec = 0;
-        dunes.forEach((d) => scene.remove(d.mesh));
-        dunes.length = 0;
-        for (let i = 0; i < DUNE_COUNT; i++) spawnDuneNode(i);
-        syncDroneMeshes();
+        st = initialState(st.cycle + 1, +(st.permMult * 1.8).toFixed(2), st.muted);
+        needles.forEach((n) => { n.found = false; n.mesh.visible = true; });
+        initGrains();
+        rebuildHandTool();
         document.getElementById("clearModal").classList.remove("open");
-        toast(`第${st.cycle}砂漠へ突入！（黄金の針ボーナス ×${needleMult().toFixed(1)}）`);
+        toast(`第${st.cycle}砂漠スタート！（永久単価倍率 ×${st.permMult.toFixed(1)}）`);
         save();
         syncUI();
       });
 
       document.getElementById("muteBtn").addEventListener("click", () => {
-        st.muted = !st.muted;
-        save();
-        syncUI();
+        st.muted = !st.muted; save(); syncUI();
       });
-
       document.getElementById("helpBtn").addEventListener("click", () => {
         document.getElementById("helpModal").classList.add("open");
       });
@@ -1168,104 +1134,92 @@
         if (!confirm("データを初期化しますか？")) return;
         try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
         st = initialState();
-        stormSec = 0;
-        dunes.forEach((d) => scene.remove(d.mesh));
-        dunes.length = 0;
-        for (let i = 0; i < DUNE_COUNT; i++) spawnDuneNode(i);
-        syncDroneMeshes();
+        needles.forEach((n) => { n.found = false; n.mesh.visible = true; });
+        initGrains();
+        rebuildHandTool();
         document.getElementById("helpModal").classList.remove("open");
         syncUI();
       });
 
       function syncUI() {
-        const pct = Math.min(100, Math.max(0, ((st.totalSand - st.remainingSand) / st.totalSand) * 100));
-        document.getElementById("goldVal").textContent = fmtMoney(st.gold);
-        document.getElementById("remainText").textContent = `砂漠残量: ${fmtGrains(st.remainingSand)} 粒`;
+        const collected = GRAIN_COUNT - remainingGrains;
+        const pct = (collected / GRAIN_COUNT) * 100;
+
+        document.getElementById("goldVal").textContent = fmtMoney(st.money);
+        document.getElementById("remainText").textContent =
+          `砂粒残数: ${remainingGrains.toLocaleString()} / ${GRAIN_COUNT.toLocaleString()} 粒`;
         document.getElementById("pctText").textContent = `${pct.toFixed(1)}%`;
         document.getElementById("remainFill").style.width = `${100 - pct}%`;
-        document.getElementById("needleBadge").textContent = `🪡 ${st.needles} (×${needleMult().toFixed(1)})`;
+        document.getElementById("needleBadge").textContent = `🪡 ${st.needlesFound}/${NEEDLE_TOTAL}`;
         document.getElementById("muteBtn").textContent = st.muted ? "🔇" : "🔊";
 
-        const sBtn = document.getElementById("stormBtn");
-        sBtn.classList.remove("ready", "active");
-        if (stormSec > 0) {
-          sBtn.classList.add("active");
-          document.getElementById("stormSub").textContent = `${Math.ceil(stormSec)}s`;
-        } else if (st.stormCharge >= 100) {
-          sBtn.classList.add("ready");
-          document.getElementById("stormSub").textContent = "発動可！";
-        } else {
-          document.getElementById("stormSub").textContent = `${Math.floor(st.stormCharge)}%`;
-        }
+        const tool = currentTool();
+        document.getElementById("toolLabel").textContent = st.toolLv === 0 ? "素手で摘む" : tool.name;
+        document.getElementById("perGrabLabel").textContent = `${tool.grab}粒ずつ`;
 
-        const setUpg = (boxId, lvId, costId, lvText, costVal) => {
-          document.getElementById(lvId).textContent = lvText;
-          document.getElementById(costId).textContent = fmtMoney(costVal);
-          const box = document.getElementById(boxId);
-          box.classList.toggle("can", st.gold >= costVal);
-          box.classList.toggle("off", st.gold < costVal);
+        const setBox = (id, lId, cId, lTxt, cVal) => {
+          document.getElementById(lId).textContent = lTxt;
+          document.getElementById(cId).textContent = Number.isFinite(cVal) ? fmtMoney(cVal) : "MAX";
+          const el = document.getElementById(id);
+          el.classList.toggle("can", Number.isFinite(cVal) && st.money >= cVal);
+          el.classList.toggle("off", !Number.isFinite(cVal) || st.money < cVal);
         };
 
-        setUpg("uPower", "lPower", "cPower", `Lv.${st.powerLv}`, costPower());
-        setUpg("uRadius", "lRadius", "cRadius", `Lv.${st.radiusLv}`, costRadius());
-        setUpg("uSpeed", "lSpeed", "cSpeed", `Lv.${st.speedLv}`, costSpeed());
-        setUpg("uDrone", "lDrone", "cDrone", `${st.droneCount}機`, costDrone());
-        setUpg("uPurity", "lPurity", "cPurity", `×${purityMult().toFixed(1)}`, costPurity());
+        setBox("uTool", "lTool", "cTool", tool.name, costTool());
+        setBox("uRadius", "lRadius", "cRadius", `${grabRadius().toFixed(1)}m`, costRadius());
+        setBox("uSpeed", "lSpeed", "cSpeed", `Lv.${st.speedLv}`, costSpeed());
+        setBox("uHelper", "lHelper", "cHelper", `${st.helperCount}人`, costHelper());
+        setBox("uValue", "lValue", "cValue", `¥${grainPrice()}/粒`, costValue());
       }
 
-      function absorbSand(amount, sourcePos, bonusKind) {
-        if (st.remainingSand <= 0) return;
-        const actual = Math.min(st.remainingSand, amount);
-        st.remainingSand -= actual;
-
-        const basePay = Math.max(1, (actual / st.totalSand) * 900 * purityMult());
-        if (bonusKind === "needle") {
-          st.needles += 1;
-          st.gold += basePay * 18;
-          SFX.needle();
-          toast(`🪡 伝説の「黄金の針」を発掘！（全効率 ×${needleMult().toFixed(1)}）`);
-        } else if (bonusKind === "gold") {
-          st.gold += basePay * 5;
-          SFX.absorb();
-        } else {
-          st.gold += basePay;
-          if (Math.random() < 0.25) SFX.absorb();
-        }
-
-        if (stormSec <= 0) {
-          st.stormCharge = Math.min(100, st.stormCharge + (actual / st.totalSand) * 420);
-        }
-
-        if (sourcePos) spawnSuctionParticle(sourcePos);
-
-        if (st.remainingSand <= 0) {
-          st.remainingSand = 0;
-          document.getElementById("clearModal").classList.add("open");
-        }
-      }
-
-      let prevTime = performance.now();
+      /* 60fps メインループ */
+      let prevNow = performance.now();
+      let helperAcc = 0;
 
       function animate(now) {
-        const dt = Math.min(0.05, (now - prevTime) / 1000);
-        prevTime = now;
+        const dt = Math.min(0.05, (now - prevNow) / 1000);
+        prevNow = now;
 
-        // タービン回転＆水面揺らぎ
-        coreSpinner.rotation.z += dt * 9;
-        coreSpinner.rotation.x += dt * 6;
-        oasis.material.emissiveIntensity = 0.45 + Math.sin(now * 0.003) * 0.15;
-
-        if (stormSec > 0) {
-          stormSec = Math.max(0, stormSec - dt);
-          stormMesh.visible = true;
-          stormMesh.rotation.y += dt * 11;
-        } else {
-          stormMesh.visible = false;
+        // 長押し連続回収
+        if (isHoldingGather) {
+          holdTimer += dt;
+          if (holdTimer >= 0.13) {
+            holdTimer = 0;
+            harvestAtScreenPoint(0, 0.04);
+          }
         }
 
-        const remainRatio = Math.max(0, Math.min(1, st.remainingSand / st.totalSand));
-        sandLayer.position.y = -0.35 + remainRatio * 4.55;
+        // 自動回収助手
+        if (st.helperCount > 0 && remainingGrains > 0) {
+          helperAcc += dt;
+          if (helperAcc >= 0.45) {
+            helperAcc = 0;
+            const autoTake = Math.min(remainingGrains, st.helperCount * Math.max(1, Math.ceil(grabCount() * 0.35)));
+            let taken = 0;
+            for (let i = 0; i < GRAIN_COUNT && taken < autoTake; i++) {
+              const g = grainData[i];
+              if (!g.active) continue;
+              g.active = false;
+              remainingGrains--;
+              taken++;
+              dummy.position.set(0, -50, 0);
+              dummy.scale.setScalar(0.0001);
+              dummy.updateMatrix();
+              grainInstanced.setMatrixAt(i, dummy.matrix);
+              st.money += g.isGold ? grainPrice() * 6 : grainPrice();
+            }
+            if (taken > 0) {
+              grainInstanced.instanceMatrix.needsUpdate = true;
+              if (remainingGrains <= 0) {
+                remainingGrains = 0;
+                document.getElementById("clearModal").classList.add("open");
+              }
+              syncUI();
+            }
+          }
+        }
 
+        // 一人称歩行移動
         let ix = moveVec.x;
         let iy = moveVec.y;
         if (keys["KeyW"] || keys["ArrowUp"]) iy -= 1;
@@ -1274,95 +1228,63 @@
         if (keys["KeyD"] || keys["ArrowRight"]) ix += 1;
 
         const len = Math.hypot(ix, iy);
+        let walkBob = 0;
         if (len > 0.05) {
           const nx = ix / Math.max(1, len);
           const ny = iy / Math.max(1, len);
-          const forwardX = -Math.sin(camYaw);
-          const forwardZ = -Math.cos(camYaw);
-          const rightX = Math.cos(camYaw);
-          const rightZ = -Math.sin(camYaw);
+          const forwardX = -Math.sin(yaw);
+          const forwardZ = -Math.cos(yaw);
+          const rightX = Math.cos(yaw);
+          const rightZ = -Math.sin(yaw);
 
-          const wx = rightX * nx + forwardX * (-ny);
-          const wz = rightZ * nx + forwardZ * (-ny);
-          const spd = moveSpeed();
+          const vx = (rightX * nx + forwardX * (-ny)) * walkSpeed() * dt;
+          const vz = (rightZ * nx + forwardZ * (-ny)) * walkSpeed() * dt;
 
-          playerGroup.position.x = Math.max(-HALF_WORLD + 4, Math.min(HALF_WORLD - 4, playerGroup.position.x + wx * spd * dt));
-          playerGroup.position.z = Math.max(-HALF_WORLD + 4, Math.min(HALF_WORLD - 4, playerGroup.position.z + wz * spd * dt));
-          playerGroup.rotation.y = Math.atan2(wx, wz);
-
-          wheels.forEach((w) => { w.rotation.x += spd * dt * 0.9; });
+          playerPos.x = Math.max(-FIELD_RADIUS, Math.min(FIELD_RADIUS, playerPos.x + vx));
+          playerPos.z = Math.max(-FIELD_RADIUS, Math.min(FIELD_RADIUS, playerPos.z + vz));
+          walkBob = Math.sin(now * 0.012) * 0.045;
         }
 
-        const groundY = Math.max(0.1, sandLayer.position.y);
-        playerGroup.position.y = groundY;
+        camera.position.set(playerPos.x, playerPos.y + walkBob, playerPos.z);
+        camera.rotation.y = yaw;
+        camera.rotation.x = pitch;
 
-        const rad = suctionRadius();
-        suctionRing.scale.set(rad, rad, 1);
-
-        const rate = suctionRate();
-        for (let i = dunes.length - 1; i >= 0; i--) {
-          const d = dunes[i];
-          d.mesh.position.y = groundY + (d.kind === "needle" ? 2.1 : d.kind === "gold" ? 1.1 : 0.25);
-          if (d.kind !== "sand") d.mesh.rotation.y += dt * 2.4;
-
-          const dist = Math.hypot(d.mesh.position.x - playerGroup.position.x, d.mesh.position.z - playerGroup.position.z);
-          if (dist <= rad) {
-            d.hp -= dt * (1.8 + st.powerLv * 0.25);
-            const s = Math.max(0.15, d.scale * (d.hp / d.maxHp));
-            if (d.kind === "sand") {
-              d.mesh.scale.set(s * 1.25, s * 0.75, s * 1.25);
-            } else {
-              d.mesh.scale.setScalar(s);
-            }
-            absorbSand(rate * dt * 0.35, d.mesh.position, "none");
-
-            if (d.hp <= 0) {
-              absorbSand(rate * 0.65, d.mesh.position, d.kind);
-              scene.remove(d.mesh);
-              dunes.splice(i, 1);
-              if (st.remainingSand > st.totalSand * 0.04) {
-                spawnDuneNode(d.kind === "needle" ? 0 : 10);
-              }
-            }
-          }
+        // 手元モデルのアニメーション（伸ばして摘む＋歩行揺れ）
+        if (handReachAnim > 0) {
+          handReachAnim = Math.max(0, handReachAnim - dt * 6.5);
         }
+        const reachCurve = Math.sin(handReachAnim * Math.PI);
+        handRig.position.set(
+          0.31 - reachCurve * 0.14 + Math.cos(now * 0.006) * 0.006,
+          -0.27 - reachCurve * 0.08 + walkBob * 0.5,
+          -0.56 - reachCurve * 0.24
+        );
+        handRig.rotation.x = -reachCurve * 0.38;
 
-        droneMeshes.forEach((dr, idx) => {
-          dr.angle += dt * 1.4;
-          const orbitR = 7.5 + (idx % 3) * 4;
-          const a = dr.angle + (idx * Math.PI * 2) / Math.max(1, droneMeshes.length);
-          dr.mesh.position.set(
-            playerGroup.position.x + Math.cos(a) * orbitR,
-            groundY + 2.8 + Math.sin(now * 0.005 + idx) * 0.4,
-            playerGroup.position.z + Math.sin(a) * orbitR
-          );
-          dr.mesh.rotation.y += dt * 3.5;
+        fingers.forEach((fg, idx) => {
+          fg.rotation.x = Math.PI * (0.36 + reachCurve * 0.28 + idx * 0.02);
         });
 
-        if (st.droneCount > 0 && st.remainingSand > 0) {
-          absorbSand(rate * 0.22 * st.droneCount * dt, null, "none");
-        }
-
-        for (let i = flyParticles.length - 1; i >= 0; i--) {
-          const fp = flyParticles[i];
-          fp.t += dt * 3.4;
-          if (fp.t >= 1) {
-            scene.remove(fp.mesh);
-            flyParticles.splice(i, 1);
+        // 吸い込まれる砂粒エフェクト更新
+        const handWorldPos = new THREE.Vector3();
+        handRig.getWorldPosition(handWorldPos);
+        for (let i = flyingGrains.length - 1; i >= 0; i--) {
+          const fg = flyingGrains[i];
+          fg.t += dt * 5.2;
+          if (fg.t >= 1) {
+            scene.remove(fg.mesh);
+            flyingGrains.splice(i, 1);
             continue;
           }
-          fp.mesh.position.lerp(playerGroup.position, fp.t);
+          fg.mesh.position.lerp(handWorldPos, fg.t);
         }
 
-        const camDist = 19;
-        const cx = playerGroup.position.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
-        const cy = playerGroup.position.y + Math.sin(camPitch) * camDist + 3;
-        const cz = playerGroup.position.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
-        camera.position.lerp(new THREE.Vector3(cx, cy, cz), 0.16);
-        camera.lookAt(playerGroup.position.x, playerGroup.position.y + 1.5, playerGroup.position.z);
+        // 黄金の針の微細なきらめき
+        needles.forEach((nd) => {
+          if (!nd.found) nd.mesh.rotation.y += dt * 1.4;
+        });
 
-        composer.render();
-        syncUI();
+        renderer.render(scene, camera);
         requestAnimationFrame(animate);
       }
 
@@ -1370,14 +1292,13 @@
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
-        composer.setSize(window.innerWidth, window.innerHeight);
       });
 
       setInterval(save, 4000);
       window.addEventListener("pagehide", save);
 
       load();
-      syncDroneMeshes();
+      rebuildHandTool();
       syncUI();
       requestAnimationFrame(animate);
     })();
