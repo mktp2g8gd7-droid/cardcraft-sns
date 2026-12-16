@@ -1,442 +1,1491 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#141612">
-<title>CardCraft Studio — Identity Designer</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b0d12" />
+  <title>AETHER DISTILLERY | エーテル蒸留所</title>
+  <style>
+    :root {
+      --bg-deep: #0b0d12;
+      --bg-panel: #131722;
+      --bg-slot: #191f2e;
+      --border-brass: rgba(245, 158, 11, 0.35);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --gold: #fbbf24;
+      --amber: #f59e0b;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --crimson: #fb7185;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@500;700;800&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
-<style>
-:root {
-  color-scheme: dark;
-  --bg: #141612;
-  --panel: #1c2019;
-  --field: #252a22;
-  --line: #383e34;
-  --text: #f1f3eb;
-  --muted: #a0a797;
-  --accent: #d8f878;
-}
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Segoe UI", sans-serif;
+    }
 
-* { box-sizing: border-box; }
+    .app-shell {
+      width: 100%;
+      max-width: 500px;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 22%, #1a2133 0%, #0b0d12 72%);
+      position: relative;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+    }
 
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: Inter, "Noto Sans JP", sans-serif;
-  min-height: 100vh;
-}
+    .app-shell.shake {
+      animation: screenShake 0.22s ease-out;
+    }
 
-button, input, select, textarea {
-  font: inherit;
-}
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-4px, 3px); }
+      50% { transform: translate(4px, -2px); }
+      75% { transform: translate(-2px, -3px); }
+    }
 
-button {
-  cursor: pointer;
-  color: var(--text);
-  background: var(--field);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 12px 14px;
-  min-height: 44px;
-  font-size: 13px;
-  font-weight: 600;
-}
+    /* 1. 最上部ステータスバー */
+    .top-bar {
+      height: 54px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(19, 23, 34, 0.92);
+      border-bottom: 1px solid var(--border-brass);
+      z-index: 20;
+      flex-shrink: 0;
+    }
 
-button:disabled {
-  opacity: .4;
-  cursor: default;
-}
+    .ae-display {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
 
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
+    .ae-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+    }
 
-.primary {
-  background: var(--accent);
-  color: #161b0d;
-  border-color: var(--accent);
-  font-weight: 800;
-}
+    .ae-value {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+    }
 
-header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  padding: 15px 20px;
-  padding-top: max(15px, env(safe-area-inset-top));
-  background: rgba(20,22,18,.96);
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-.brand {
-  font-size: 22px;
-  font-weight: 900;
-  letter-spacing: -1.3px;
-}
+    .power-pill {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
 
-.brand small {
-  display: block;
-  color: var(--muted);
-  font-size: 9px;
-  letter-spacing: 2px;
-  margin-top: 3px;
-}
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--bg-slot);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
 
-main {
-  max-width: 1500px;
-  margin: auto;
-  padding: 24px;
-  display: grid;
-  grid-template-columns: minmax(0,1.45fr) minmax(320px,1fr);
-  gap: 24px;
-  align-items: start;
-}
+    /* 2. 上段：破壊ステージ */
+    .stage-area {
+      flex: 0 0 38%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px 12px;
+      position: relative;
+      overflow: hidden;
+    }
 
-.preview {
-  position: sticky;
-  top: 105px;
-  padding: 22px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--panel);
-  min-width: 0;
-}
+    .layer-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 5;
+    }
 
-.eyebrow {
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.8px;
-  margin-bottom: 16px;
-}
+    .layer-info {
+      display: flex;
+      flex-direction: column;
+    }
 
-.canvas-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 160px;
-  padding: 12px 0;
-}
+    .layer-sub {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--cyan);
+    }
 
-canvas {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 65vh;
-  box-shadow: 0 12px 40px #0005;
-  touch-action: none;
-}
+    .layer-name {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
 
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 18px;
-}
+    .next-layer-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
 
-.toolbar button { flex: 1 1 auto; }
+    .next-layer-btn.ready {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #fde68a;
+      color: #fff;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
+      animation: pulseGlow 1.5s infinite;
+    }
 
-.status {
-  font-size: 12px;
-  line-height: 1.7;
-  color: var(--accent);
-  margin-top: 14px;
-  overflow-wrap: anywhere;
-}
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
 
-.status.error { color: #ffb5a6; }
+    .relic-zone {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
 
-.editor { min-width: 0; }
+    .relic-aura {
+      position: absolute;
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.24) 0%, rgba(56, 189, 248, 0.08) 50%, transparent 72%);
+      pointer-events: none;
+    }
 
-details {
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  margin-bottom: 12px;
-  overflow: hidden;
-}
+    .relic-body {
+      width: 124px;
+      height: 124px;
+      border-radius: 26px;
+      background: linear-gradient(145deg, #2b1d12, #151824);
+      border: 2.5px solid var(--amber);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65), inset 0 0 18px rgba(251, 191, 36, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.06s ease-out;
+    }
 
-summary {
-  padding: 18px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 800;
-}
+    .relic-body.hit {
+      transform: scale(0.91) rotate(-2deg);
+    }
 
-details[open] summary {
-  border-bottom: 1px solid var(--line);
-}
+    .relic-emoji {
+      font-size: 48px;
+      line-height: 1;
+      z-index: 2;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+    }
 
-.section { padding: 16px; }
+    .relic-bounty {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold);
+      background: rgba(0, 0, 0, 0.55);
+      padding: 2px 9px;
+      border-radius: 999px;
+      z-index: 2;
+    }
 
-label {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
-  margin: 0 0 7px;
-}
+    .crack-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
 
-.field { margin-bottom: 15px; }
+    .hp-wrap {
+      width: 100%;
+      max-width: 300px;
+      z-index: 5;
+    }
 
-input:not([type=checkbox]):not([type=range]):not([type=color]),
-textarea, select {
-  width: 100%;
-  min-width: 0;
-  background: var(--field);
-  color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: 12px;
-  font-size: 16px;
-}
+    .hp-track {
+      width: 100%;
+      height: 11px;
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
 
-textarea {
-  resize: vertical;
-  min-height: 100px;
-  line-height: 1.6;
-}
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      transition: width 0.07s linear;
+    }
 
-input[type=range] {
-  width: 100%;
-  accent-color: var(--accent);
-}
+    .hp-caption {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
 
-input[type=color] {
-  width: 100%;
-  height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--field);
-}
+    /* 浮遊ダメージ＆破片 */
+    .dmg-float {
+      position: absolute;
+      font-weight: 900;
+      pointer-events: none;
+      z-index: 30;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      animation: floatDmg 0.62s ease-out forwards;
+    }
 
-input[type=checkbox] {
-  accent-color: var(--accent);
-}
+    @keyframes floatDmg {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.95); }
+      30% { transform: translate(-50%, -22px) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -56px) scale(1); }
+    }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 10px;
-}
+    .shard {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 25;
+      animation: shardFly 0.48s ease-out forwards;
+    }
 
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 8px;
-  margin-bottom: 16px;
-}
+    @keyframes shardFly {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(180deg); }
+    }
 
-.gallery button {
-  min-height: 64px;
-  font-size: 10px;
-  overflow-wrap: anywhere;
-}
+    /* 3. 下段：真鍮回路ボード＆ドック */
+    .board-area {
+      flex: 1;
+      background: linear-gradient(180deg, #121622 0%, #0d1018 100%);
+      border-top: 1.5px solid var(--border-brass);
+      border-radius: 22px 22px 0 0;
+      padding: 10px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
+      min-height: 0;
+    }
 
-.gallery button.selected {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
+    .inspector-bar {
+      min-height: 34px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+    }
 
-.full {
-  display: block;
-  width: 100%;
-  margin-top: 8px;
-}
+    .inspector-text {
+      color: #e2e8f0;
+      font-weight: 600;
+      line-height: 1.3;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
-.note {
-  font-size: 11px;
-  line-height: 1.7;
-  color: var(--muted);
-}
+    .inspector-mult {
+      color: var(--cyan);
+      font-weight: 900;
+      flex-shrink: 0;
+    }
 
-#exportImage {
-  display: none;
-  width: 100%;
-  margin-top: 16px;
-}
+    .grid-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      padding: 6px 0;
+    }
 
-#exportImage.visible { display: block; }
+    .circuit-board {
+      position: relative;
+      width: min(100%, 276px);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 9px;
+      padding: 10px;
+      background: #0c0f17;
+      border-radius: 18px;
+      border: 1.5px solid var(--border-brass);
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.75);
+    }
 
-footer {
-  text-align: center;
-  padding: 25px 16px;
-  padding-bottom: max(25px, env(safe-area-inset-bottom));
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 2px;
-}
+    .synergy-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
 
-@media(max-width: 850px) {
-  main {
-    display: block;
-    padding: 12px;
-  }
+    .cell {
+      position: relative;
+      background: var(--bg-slot);
+      border: 1.5px solid rgba(255, 255, 255, 0.08);
+      border-radius: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s, box-shadow 0.15s;
+      z-index: 2;
+    }
 
-  .preview {
-    position: relative;
-    top: 0;
-    padding: 14px;
-    margin-bottom: 16px;
-  }
+    .cell.corner-hint::after {
+      content: "角";
+      position: absolute;
+      top: 3px;
+      left: 5px;
+      font-size: 8px;
+      color: rgba(148, 163, 184, 0.45);
+      font-weight: 800;
+    }
 
-  header { padding-left: 14px; padding-right: 14px; }
-  .brand { font-size: 19px; }
-  canvas { max-height: 52vh; }
-}
+    .cell.selected {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.45), 0 0 18px rgba(251, 191, 36, 0.35);
+      transform: scale(1.04);
+      z-index: 6;
+    }
 
-@media(prefers-reduced-motion: reduce) {
-  * { scroll-behavior: auto !important; }
-}
-</style>
+    .cell.merge-target {
+      border-color: var(--emerald);
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.45);
+      animation: mergePulse 1.1s infinite;
+    }
+
+    @keyframes mergePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .cell.merged-pop {
+      animation: popIn 0.28s ease-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); }
+      60% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    .part-icon {
+      font-size: 27px;
+      line-height: 1;
+    }
+
+    .part-lv {
+      margin-top: 3px;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.55);
+      color: var(--text-main);
+    }
+
+    .part-lv.lv-2 { color: #93c5fd; border: 1px solid rgba(147, 197, 253, 0.4); }
+    .part-lv.lv-3 { color: #fcd34d; border: 1px solid rgba(252, 211, 77, 0.5); }
+    .part-lv.lv-high { color: #f472b6; border: 1px solid rgba(244, 114, 182, 0.6); }
+
+    .part-mult-badge {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-size: 9px;
+      font-weight: 900;
+      color: var(--cyan);
+      background: rgba(8, 14, 26, 0.85);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    /* 下部アクションドック */
+    .dock-bar {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr 0.95fr;
+      gap: 8px;
+      padding-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .dock-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-family: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.08s, opacity 0.15s;
+    }
+
+    .dock-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .dock-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-craft {
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-merge-auto {
+      background: rgba(52, 211, 153, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      color: var(--emerald);
+    }
+
+    .btn-scrap {
+      background: rgba(251, 113, 133, 0.14);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: var(--crimson);
+    }
+
+    .dock-main-lbl {
+      font-size: 12px;
+    }
+
+    .dock-sub-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.9;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* トースト＆モーダル */
+    .toast {
+      position: absolute;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--border-brass);
+      color: var(--gold);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-brass);
+      border-radius: 18px;
+      padding: 18px;
+      max-height: 82dvh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--gold);
+      margin: 0 0 10px;
+    }
+
+    .guide-item {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .guide-item strong {
+      color: var(--cyan);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-slot);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .modal-btn.danger {
+      border-color: rgba(251, 113, 133, 0.45);
+      color: var(--crimson);
+    }
+  </style>
 </head>
-
 <body>
-<header>
-  <div class="brand">
-    CardCraft
-    <small>IDENTITY STUDIO / 04</small>
+  <div class="app-shell" id="appShell">
+    <div class="toast" id="toastEl">通知</div>
+
+    <!-- 最上部ステータス -->
+    <header class="top-bar">
+      <div class="ae-display">
+        <span class="ae-tag">ETHER</span>
+        <span class="ae-value" id="aeValue">0</span>
+      </div>
+      <div class="top-right">
+        <div class="power-pill" id="powerSummary">TAP 1 / AUTO 0/s</div>
+        <button class="icon-btn" type="button" id="soundBtn" aria-label="サウンド切替">🔊</button>
+        <button class="icon-btn" type="button" id="helpBtn" aria-label="ルール説明">?</button>
+      </div>
+    </header>
+
+    <!-- 上段：破壊ステージ -->
+    <section class="stage-area" id="stageArea">
+      <div class="layer-bar">
+        <div class="layer-info">
+          <span class="layer-sub" id="layerSub">LAYER 1 ・ 蒸留室入口</span>
+          <span class="layer-name" id="relicName">封蝋の琥珀塊</span>
+        </div>
+        <button class="next-layer-btn" type="button" id="nextLayerBtn">次層解放 60 AE</button>
+      </div>
+
+      <div class="relic-zone" id="relicZone">
+        <div class="relic-aura"></div>
+        <div class="relic-body" id="relicBody">
+          <svg class="crack-svg" id="crackSvg" viewBox="0 0 120 120"></svg>
+          <div class="relic-emoji" id="relicEmoji">🍯</div>
+          <div class="relic-bounty" id="relicBounty">+8 AE</div>
+        </div>
+      </div>
+
+      <div class="hp-wrap">
+        <div class="hp-track">
+          <div class="hp-fill" id="hpFill"></div>
+        </div>
+        <div class="hp-caption">
+          <span id="hpText">12 / 12</span>
+          <span id="critText">会心率 5% (×5)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 下段：真鍮回路ボード -->
+    <section class="board-area">
+      <div class="inspector-bar">
+        <span class="inspector-text" id="inspectorText">ボードのパーツをタップして移動・同種合成</span>
+        <span class="inspector-mult" id="inspectorMult"></span>
+      </div>
+
+      <div class="grid-container">
+        <div class="circuit-board" id="circuitBoard">
+          <svg class="synergy-svg" id="synergySvg" viewBox="0 0 300 300"></svg>
+        </div>
+      </div>
+
+      <div class="dock-bar">
+        <button class="dock-btn btn-craft" type="button" id="craftBtn">
+          <span class="dock-main-lbl">⚗️ パーツ生成</span>
+          <span class="dock-sub-lbl" id="craftCostLabel">15 AE</span>
+        </button>
+        <button class="dock-btn btn-merge-auto" type="button" id="autoMergeBtn">
+          <span class="dock-main-lbl">✨ 同種合成</span>
+          <span class="dock-sub-lbl" id="mergeCountLabel">ペアなし</span>
+        </button>
+        <button class="dock-btn btn-scrap" type="button" id="scrapBtn" disabled>
+          <span class="dock-main-lbl">♻️ 分解還元</span>
+          <span class="dock-sub-lbl" id="scrapValueLabel">選択時</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ヘルプ＆設定モーダル -->
+    <div class="modal-backdrop" id="helpModal">
+      <div class="modal-card">
+        <h2 class="modal-title">AETHER DISTILLERY 調合指針</h2>
+        <div class="guide-item">
+          <strong>🔨 破砕ハンマー</strong>：タップ威力の核。上下左右に隣接する「増幅プリズム」1個につき威力 <strong>×2.0倍</strong>。
+        </div>
+        <div class="guide-item">
+          <strong>⚙️ 自動撹拌ギア</strong>：毎秒自動ダメージ。盤面の<strong>四隅（角マス）</strong>に置くと出力 <strong>×1.8倍</strong>。
+        </div>
+        <div class="guide-item">
+          <strong>💠 増幅プリズム</strong>：自身は攻撃しない触媒。上下左右のパーツの出力を <strong>×2.0倍</strong> に引き上げる。
+        </div>
+        <div class="guide-item">
+          <strong>🔥 共鳴ボイラー</strong>：会心率と倍率を上昇。横一列に3つ揃えると<strong>列全体が ×1.6倍</strong>に共鳴。
+        </div>
+        <div class="guide-item">
+          <strong>合成と整理</strong>：同じ種類・同じLvのパーツを重ねると進化。満杯のときは選択して「分解還元」で空きを作れます。
+        </div>
+        <div class="modal-actions">
+          <button class="modal-btn danger" type="button" id="resetDataBtn">セーブ初期化</button>
+          <button class="modal-btn" type="button" id="closeModalBtn">閉じる</button>
+        </div>
+      </div>
+    </div>
   </div>
-  <button id="saveTop" class="primary">PNG保存</button>
-</header>
 
-<main>
-  <section class="preview">
-    <div class="eyebrow">LIVE ARTBOARD / STUDIO 04</div>
+  <script>
+    (function () {
+      "use strict";
 
-    <div class="canvas-wrap">
-      <canvas id="canvas" width="1600" height="900"
-      aria-label="プロフィールカードのプレビュー"></canvas>
-    </div>
+      const STORAGE_KEY = "aether_distillery_save_v1";
+      const SCHEMA_VERSION = 1;
+      const GRID_SIZE = 3;
+      const TOTAL_CELLS = GRID_SIZE * GRID_SIZE;
 
-    <div class="toolbar">
-      <button id="undo">元に戻す</button>
-      <button id="redo">やり直す</button>
-      <button id="share">画像共有</button>
-      <button id="jpeg">JPEG保存</button>
-    </div>
+      const PART_DEFS = {
+        hammer: {
+          name: "破砕ハンマー",
+          icon: "🔨",
+          desc: "タップ基礎威力 / 隣接プリズムで増幅"
+        },
+        gear: {
+          name: "自動撹拌ギア",
+          icon: "⚙️",
+          desc: "毎秒自動DPS / 四隅配置で×1.8倍"
+        },
+        prism: {
+          name: "増幅プリズム",
+          icon: "💠",
+          desc: "上下左右の隣接パーツを×2.0倍強化"
+        },
+        boiler: {
+          name: "共鳴ボイラー",
+          icon: "🔥",
+          desc: "会心率強化 / 横1列3個揃いで列×1.6倍"
+        }
+      };
 
-    <div id="status" class="status" role="status"
-    aria-live="polite">編集を開始できます。</div>
+      const LAYER_THEMES = [
+        { sub: "蒸留室入口", name: "封蝋の琥珀塊", emoji: "🍯", border: "#f59e0b" },
+        { sub: "第一貯蔵庫", name: "翠玉の結晶瓶", emoji: "🧪", border: "#34d399" },
+        { sub: "古書回廊", name: "星霜の気象球", emoji: "🔮", border: "#38bdf8" },
+        { sub: "深層炉心", name: "紅蓮の賢者石", emoji: "♦️", border: "#fb7185" },
+        { sub: "禁忌の最奥", name: "虚空のエーテル核", emoji: "💎", border: "#c084fc" }
+      ];
 
-    <img id="exportImage" alt="保存用プロフィールカード">
-  </section>
+      function safeNum(val, fallback, min = 0) {
+        if (typeof val !== "number" || !Number.isFinite(val)) return fallback;
+        return Math.max(min, val);
+      }
 
-  <section class="editor">
-    <details open>
-      <summary>01 / AI CREATIVE DIRECTOR</summary>
-      <div class="section">
-        <div class="field">
-          <label for="memo">プロフィールメモ</label>
-          <textarea id="memo" maxlength="1500"
-          placeholder="趣味、職業、好きなもの、自分の個性など"></textarea>
-        </div>
+      function formatNum(num) {
+        const n = safeNum(num, 0, 0);
+        if (n < 1000) return Math.floor(n).toLocaleString();
+        const units = ["K", "M", "B", "T", "Qa", "Qi"];
+        let idx = -1;
+        let scaled = n;
+        while (scaled >= 1000 && idx < units.length - 1) {
+          scaled /= 1000;
+          idx++;
+        }
+        const digits = scaled >= 100 ? 1 : 2;
+        return scaled.toFixed(digits).replace(/\.0+$/, "") + units[idx];
+      }
 
-        <div class="field">
-          <label for="styleNote">デザインの要望</label>
-          <input id="styleNote" maxlength="500"
-          placeholder="例：黒と金、ゲーム風、洗練された雰囲気">
-        </div>
+      function getLayerSpec(layer) {
+        const lv = Math.max(1, Math.floor(layer));
+        const theme = LAYER_THEMES[(lv - 1) % LAYER_THEMES.length];
+        const maxHp = Math.floor(12 * Math.pow(2.35, lv - 1));
+        const reward = Math.max(4, Math.floor(maxHp * 0.42));
+        const unlockCost = Math.floor(60 * Math.pow(2.55, lv - 1));
+        return {
+          layer: lv,
+          sub: `LAYER ${lv} ・ ${theme.sub}`,
+          name: lv > 5 ? `極純・${theme.name}` : theme.name,
+          emoji: theme.emoji,
+          border: theme.border,
+          maxHp,
+          reward,
+          unlockCost
+        };
+      }
 
-        <div class="field">
-          <label for="tone">文体</label>
-          <select id="tone">
-            <option value="unique">個性派</option>
-            <option value="friendly">親しみやすい</option>
-            <option value="business">ビジネス</option>
-            <option value="editorial">雑誌・アート</option>
-            <option value="noir">静謐・ノワール</option>
-            <option value="gaming">ゲーマー</option>
-          </select>
-        </div>
+      function createInitialState() {
+        const board = new Array(TOTAL_CELLS).fill(null);
+        board[4] = { type: "hammer", lv: 1 };
+        const firstLayer = getLayerSpec(1);
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          ae: 15,
+          layer: 1,
+          maxUnlockedLayer: 1,
+          currentHp: firstLayer.maxHp,
+          board,
+          buyCount: 0,
+          settings: { muted: false },
+          proUnlock: { unlocked: false }
+        };
+      }
 
-        <button class="primary full" id="generate">
-          AIでカードをデザイン
-        </button>
+      let gameState = createInitialState();
+      let uiState = {
+        selectedIndex: null,
+        justMergedIndex: null
+      };
 
-        <button class="full" id="diagnose">
-          AI接続を診断
-        </button>
+      /* Web Audio API 内蔵シンセ効果音 */
+      const SoundEngine = (function () {
+        let ctx = null;
+        function ensureCtx() {
+          if (gameState.settings.muted) return null;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!ctx) ctx = new AudioCtx();
+          if (ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        }
 
-        <p class="note">
-          AIは文面・配色・構成を生成します。
-          写真や背景画像は別途設定できます。
-        </p>
-      </div>
-    </details>
+        function playTone(freq, endFreq, duration, type, gainVal) {
+          try {
+            const ac = ensureCtx();
+            if (!ac) return;
+            const now = ac.currentTime;
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (endFreq && endFreq !== freq) {
+              osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+            }
+            gain.gain.setValueAtTime(gainVal, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now);
+            osc.stop(now + duration);
+          } catch (_) {}
+        }
 
-    <details open>
-      <summary>02 / PROFILE CONTENT</summary>
-      <div class="section" id="fields"></div>
-    </details>
+        return {
+          hit(isCrit) {
+            const jitter = 0.94 + Math.random() * 0.12;
+            if (isCrit) {
+              playTone(220 * jitter, 90, 0.14, "triangle", 0.14);
+              playTone(880 * jitter, 1320, 0.16, "sine", 0.09);
+            } else {
+              playTone(540 * jitter, 260, 0.06, "triangle", 0.07);
+            }
+          },
+          shatter() {
+            playTone(300, 75, 0.24, "sawtooth", 0.11);
+            playTone(760, 1140, 0.22, "sine", 0.09);
+          },
+          merge() {
+            playTone(440, 660, 0.12, "sine", 0.09);
+            setTimeout(() => playTone(660, 990, 0.18, "triangle", 0.09), 65);
+          },
+          click() {
+            playTone(620, 520, 0.04, "sine", 0.05);
+          }
+        };
+      })();
 
-    <details>
-      <summary>03 / ART DIRECTION</summary>
-      <div class="section">
-        <div id="gallery" class="gallery"></div>
-        <div id="design"></div>
-      </div>
-    </details>
+      function saveGame() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+        } catch (_) {}
+      }
 
-    <details>
-      <summary>04 / PHOTO & BACKGROUND</summary>
-      <div class="section">
-        <div class="field">
-          <label for="photo">プロフィール写真</label>
-          <input id="photo" type="file" accept="image/*">
-          <button class="full" id="clearPhoto">写真を解除</button>
-        </div>
+      function loadGame() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return;
 
-        <div class="field">
-          <label for="background">背景画像</label>
-          <input id="background" type="file" accept="image/*">
-          <button class="full" id="clearBackground">背景を解除</button>
-        </div>
+          const base = createInitialState();
+          base.ae = safeNum(parsed.ae, 15, 0);
+          base.layer = Math.max(1, Math.floor(safeNum(parsed.layer, 1, 1)));
+          base.maxUnlockedLayer = Math.max(base.layer, Math.floor(safeNum(parsed.maxUnlockedLayer, base.layer, 1)));
+          const spec = getLayerSpec(base.layer);
+          const hp = safeNum(parsed.currentHp, spec.maxHp, 1);
+          base.currentHp = hp > spec.maxHp ? spec.maxHp : hp;
+          base.buyCount = Math.floor(safeNum(parsed.buyCount, 0, 0));
 
-        <div id="imageControls"></div>
-      </div>
-    </details>
+          if (Array.isArray(parsed.board)) {
+            const cleanBoard = new Array(TOTAL_CELLS).fill(null);
+            for (let i = 0; i < TOTAL_CELLS; i++) {
+              const cell = parsed.board[i];
+              if (cell && typeof cell === "object" && PART_DEFS[cell.type]) {
+                cleanBoard[i] = {
+                  type: cell.type,
+                  lv: Math.max(1, Math.floor(safeNum(cell.lv, 1, 1)))
+                };
+              }
+            }
+            base.board = cleanBoard;
+          }
 
-    <details>
-      <summary>05 / EXPORT & PROJECT</summary>
-      <div class="section">
-        <button class="primary full" id="png">PNG画像保存</button>
-        <button class="full" id="copyText">SNS投稿文をコピー</button>
-        <button class="full" id="exportJson">プロジェクト保存</button>
+          if (parsed.settings && typeof parsed.settings === "object") {
+            base.settings.muted = Boolean(parsed.settings.muted);
+          }
+          if (parsed.proUnlock && typeof parsed.proUnlock === "object") {
+            base.proUnlock.unlocked = Boolean(parsed.proUnlock.unlocked);
+          }
 
-        <div class="field" style="margin-top:15px">
-          <label for="importJson">プロジェクト読み込み</label>
-          <input id="importJson" type="file"
-          accept=".json,application/json">
-        </div>
+          gameState = base;
+        } catch (_) {
+          gameState = createInitialState();
+        }
+      }
 
-        <button class="full" id="reset">初期状態に戻す</button>
-        <p class="note">
-          編集内容は端末内に自動保存されます。
-          大切なデザインはプロジェクトとして保存してください。
-        </p>
-      </div>
-    </details>
-  </section>
-</main>
+      /* 盤面シナジー・出力計算エンジン */
+      function evaluateBoard() {
+        const board = gameState.board;
+        const cellMults = new Array(TOTAL_CELLS).fill(1);
+        const cellOutputs = new Array(TOTAL_CELLS).fill(0);
+        const links = [];
 
-<footer>DESIGN YOUR OWN IDENTITY — CARDCRAFT STUDIO</footer>
+        // 横一列ボイラー共鳴判定
+        const rowResonance = [false, false, false];
+        for (let r = 0; r < GRID_SIZE; r++) {
+          let boilerCount = 0;
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const p = board[r * GRID_SIZE + c];
+            if (p && p.type === "boiler") boilerCount++;
+          }
+          if (boilerCount === GRID_SIZE) {
+            rowResonance[r] = true;
+            links.push({ from: r * GRID_SIZE, to: r * GRID_SIZE + 2, kind: "row" });
+          }
+        }
 
-<script src="/app.js?v=4.0.0" defer></script>
+        let totalTap = 1;
+        let totalDps = 0;
+        let critChance = 0.05;
+        let critMult = 5;
+
+        for (let i = 0; i < TOTAL_CELLS; i++) {
+          const part = board[i];
+          if (!part) continue;
+
+          const r = Math.floor(i / GRID_SIZE);
+          const c = i % GRID_SIZE;
+          let mult = 1;
+
+          // 上下左右隣接チェック
+          const neighbors = [];
+          if (r > 0) neighbors.push((r - 1) * GRID_SIZE + c);
+          if (r < GRID_SIZE - 1) neighbors.push((r + 1) * GRID_SIZE + c);
+          if (c > 0) neighbors.push(r * GRID_SIZE + (c - 1));
+          if (c < GRID_SIZE - 1) neighbors.push(r * GRID_SIZE + (c + 1));
+
+          neighbors.forEach((nIdx) => {
+            const nb = board[nIdx];
+            if (nb && nb.type === "prism" && part.type !== "prism") {
+              const prismFactor = 2 + (nb.lv - 1) * 0.25;
+              mult *= prismFactor;
+              links.push({ from: nIdx, to: i, kind: "prism" });
+            }
+          });
+
+          // 四隅ボーナス（自動撹拌ギア）
+          const isCorner = (r === 0 || r === GRID_SIZE - 1) && (c === 0 || c === GRID_SIZE - 1);
+          if (part.type === "gear" && isCorner) {
+            mult *= 1.8;
+          }
+
+          // 横列共鳴ボーナス
+          if (rowResonance[r]) {
+            mult *= 1.6;
+          }
+
+          cellMults[i] = mult;
+          const levelScale = Math.pow(2.45, part.lv - 1);
+
+          if (part.type === "hammer") {
+            const out = 2 * levelScale * mult;
+            cellOutputs[i] = out;
+            totalTap += out;
+          } else if (part.type === "gear") {
+            const out = 2.5 * levelScale * mult;
+            cellOutputs[i] = out;
+            totalDps += out;
+          } else if (part.type === "boiler") {
+            critChance += 0.04 * part.lv * mult;
+            critMult += 1.2 * part.lv * mult;
+            cellOutputs[i] = mult;
+          } else if (part.type === "prism") {
+            cellOutputs[i] = 2 + (part.lv - 1) * 0.25;
+          }
+        }
+
+        critChance = Math.min(0.85, critChance);
+
+        return {
+          totalTap: Math.max(1, totalTap),
+          totalDps: Math.max(0, totalDps),
+          critChance,
+          critMult,
+          cellMults,
+          cellOutputs,
+          links
+        };
+      }
+
+      function getCraftCost() {
+        return Math.floor(15 * Math.pow(1.24, gameState.buyCount));
+      }
+
+      function getScrapRefund(part) {
+        if (!part) return 0;
+        const base = Math.max(6, Math.floor(getCraftCost() * 0.45));
+        return Math.floor(base * Math.pow(1.8, part.lv - 1));
+      }
+
+      function findMergePairs() {
+        const pairs = [];
+        for (let i = 0; i < TOTAL_CELLS; i++) {
+          const a = gameState.board[i];
+          if (!a) continue;
+          for (let j = i + 1; j < TOTAL_CELLS; j++) {
+            const b = gameState.board[j];
+            if (b && a.type === b.type && a.lv === b.lv) {
+              pairs.push([i, j]);
+            }
+          }
+        }
+        return pairs;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toastEl");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+      }
+
+      function spawnDamageVisual(amount, isCrit, offsetX, offsetY) {
+        const zone = document.getElementById("relicZone");
+        const rect = zone.getBoundingClientRect();
+        const cx = rect.width / 2 + offsetX;
+        const cy = rect.height / 2 + offsetY;
+
+        const txt = document.createElement("div");
+        txt.className = "dmg-float";
+        txt.textContent = (isCrit ? "CRIT! " : "") + formatNum(amount);
+        txt.style.left = cx + "px";
+        txt.style.top = cy + "px";
+        txt.style.color = isCrit ? "#fbbf24" : "#f8fafc";
+        txt.style.fontSize = isCrit ? "21px" : "15px";
+        zone.appendChild(txt);
+        setTimeout(() => txt.remove(), 620);
+
+        const shardCount = isCrit ? 7 : 3;
+        for (let k = 0; k < shardCount; k++) {
+          const s = document.createElement("div");
+          s.className = "shard";
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 28 + Math.random() * 44;
+          s.style.left = cx + "px";
+          s.style.top = cy + "px";
+          s.style.background = isCrit ? "#fbbf24" : "#38bdf8";
+          s.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+          s.style.setProperty("--dy", Math.sin(angle) * dist + "px");
+          zone.appendChild(s);
+          setTimeout(() => s.remove(), 480);
+        }
+      }
+
+      function dealDamage(amount, isTap, clientX, clientY) {
+        if (amount <= 0) return;
+        const spec = getLayerSpec(gameState.layer);
+        gameState.currentHp -= amount;
+
+        if (isTap) {
+          const body = document.getElementById("relicBody");
+          body.classList.remove("hit");
+          void body.offsetWidth;
+          body.classList.add("hit");
+
+          const zone = document.getElementById("relicZone").getBoundingClientRect();
+          const ox = clientX ? clientX - (zone.left + zone.width / 2) : (Math.random() * 40 - 20);
+          const oy = clientY ? clientY - (zone.top + zone.height / 2) - 16 : -20;
+          const isCrit = amount > evaluateBoard().totalTap * 1.5;
+          SoundEngine.hit(isCrit);
+          spawnDamageVisual(amount, isCrit, ox, oy);
+        }
+
+        if (gameState.currentHp <= 0) {
+          gameState.ae += spec.reward;
+          gameState.currentHp = spec.maxHp;
+          SoundEngine.shatter();
+
+          const shell = document.getElementById("appShell");
+          shell.classList.remove("shake");
+          void shell.offsetWidth;
+          shell.classList.add("shake");
+
+          showToast(`結晶粉砕！ +${formatNum(spec.reward)} AE`);
+        }
+
+        render();
+      }
+
+      function updateCrackVisual(ratio) {
+        const svg = document.getElementById("crackSvg");
+        if (ratio > 0.72) {
+          svg.innerHTML = "";
+          return;
+        }
+        let paths = '<path d="M26 18 L44 42 L36 58" stroke="rgba(255,255,255,0.55)" stroke-width="2" fill="none"/>';
+        if (ratio <= 0.45) {
+          paths += '<path d="M94 24 L74 48 L82 68 L66 84" stroke="rgba(255,255,255,0.65)" stroke-width="2.2" fill="none"/>';
+        }
+        if (ratio <= 0.22) {
+          paths += '<path d="M44 42 L68 54 L52 96 M20 76 L48 68" stroke="rgba(251,191,36,0.8)" stroke-width="2.4" fill="none"/>';
+        }
+        svg.innerHTML = paths;
+      }
+
+      function renderSynergyLines(links) {
+        const svg = document.getElementById("synergySvg");
+        if (!links.length) {
+          svg.innerHTML = "";
+          return;
+        }
+        const cellCenters = (idx) => {
+          const r = Math.floor(idx / GRID_SIZE);
+          const c = idx % GRID_SIZE;
+          return {
+            x: 52 + c * 98,
+            y: 52 + r * 98
+          };
+        };
+
+        svg.innerHTML = links.map((lnk) => {
+          const p1 = cellCenters(lnk.from);
+          const p2 = cellCenters(lnk.to);
+          const color = lnk.kind === "row" ? "rgba(251, 113, 133, 0.65)" : "rgba(56, 189, 248, 0.72)";
+          return `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${color}" stroke-width="4" stroke-linecap="round" />`;
+        }).join("");
+      }
+
+      function render() {
+        const spec = getLayerSpec(gameState.layer);
+        const evalRes = evaluateBoard();
+        const pairs = findMergePairs();
+
+        // 上部ステータス
+        document.getElementById("aeValue").textContent = formatNum(gameState.ae);
+        document.getElementById("powerSummary").textContent =
+          `TAP ${formatNum(evalRes.totalTap)} / AUTO ${formatNum(evalRes.totalDps)}/s`;
+        document.getElementById("soundBtn").textContent = gameState.settings.muted ? "🔇" : "🔊";
+
+        // 破壊ステージ
+        document.getElementById("layerSub").textContent = spec.sub;
+        document.getElementById("relicName").textContent = spec.name;
+        document.getElementById("relicEmoji").textContent = spec.emoji;
+        document.getElementById("relicBounty").textContent = `+${formatNum(spec.reward)} AE`;
+        document.getElementById("relicBody").style.borderColor = spec.border;
+
+        const hpRatio = Math.max(0, Math.min(1, gameState.currentHp / spec.maxHp));
+        document.getElementById("hpFill").style.width = (hpRatio * 100) + "%";
+        document.getElementById("hpText").textContent =
+          `${formatNum(Math.ceil(gameState.currentHp))} / ${formatNum(spec.maxHp)}`;
+        document.getElementById("critText").textContent =
+          `会心率 ${Math.round(evalRes.critChance * 100)}% (×${evalRes.critMult.toFixed(1)})`;
+        updateCrackVisual(hpRatio);
+
+        // 次層解放ボタン
+        const nextBtn = document.getElementById("nextLayerBtn");
+        nextBtn.textContent = `次層へ (${formatNum(spec.unlockCost)} AE)`;
+        nextBtn.classList.toggle("ready", gameState.ae >= spec.unlockCost);
+
+        // インスペクターバー
+        const selIdx = uiState.selectedIndex;
+        const inspText = document.getElementById("inspectorText");
+        const inspMult = document.getElementById("inspectorMult");
+        const scrapBtn = document.getElementById("scrapBtn");
+        const scrapLbl = document.getElementById("scrapValueLabel");
+
+        if (selIdx !== null && gameState.board[selIdx]) {
+          const p = gameState.board[selIdx];
+          const def = PART_DEFS[p.type];
+          const mult = evalRes.cellMults[selIdx];
+          inspText.textContent = `${def.icon} ${def.name} Lv.${p.lv}：${def.desc}`;
+          inspMult.textContent = mult > 1 ? `倍率 ×${mult.toFixed(2)}` : "";
+          scrapBtn.disabled = false;
+          scrapLbl.textContent = `+${formatNum(getScrapRefund(p))} AE`;
+        } else {
+          inspText.textContent = pairs.length > 0
+            ? "緑枠の同種パーツを重ねてLvアップ！"
+            : "パーツをタップで選択 → 空きマス移動 / 同種合成";
+          inspMult.textContent = "";
+          scrapBtn.disabled = true;
+          scrapLbl.textContent = "選択時";
+        }
+
+        // 回路ボード描画
+        const boardEl = document.getElementById("circuitBoard");
+        const svgEl = document.getElementById("synergySvg");
+        boardEl.innerHTML = "";
+        boardEl.appendChild(svgEl);
+
+        const selectedPart = selIdx !== null ? gameState.board[selIdx] : null;
+        const mergeHighlightSet = new Set();
+        if (selectedPart) {
+          gameState.board.forEach((p, idx) => {
+            if (idx !== selIdx && p && p.type === selectedPart.type && p.lv === selectedPart.lv) {
+              mergeHighlightSet.add(idx);
+            }
+          });
+        } else {
+          pairs.forEach(([a, b]) => {
+            mergeHighlightSet.add(a);
+            mergeHighlightSet.add(b);
+          });
+        }
+
+        for (let i = 0; i < TOTAL_CELLS; i++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          const r = Math.floor(i / GRID_SIZE);
+          const c = i % GRID_SIZE;
+          if ((r === 0 || r === GRID_SIZE - 1) && (c === 0 || c === GRID_SIZE - 1)) {
+            cell.classList.add("corner-hint");
+          }
+          if (i === selIdx) cell.classList.add("selected");
+          if (mergeHighlightSet.has(i)) cell.classList.add("merge-target");
+          if (i === uiState.justMergedIndex) cell.classList.add("merged-pop");
+
+          const part = gameState.board[i];
+          if (part) {
+            const def = PART_DEFS[part.type];
+            const mult = evalRes.cellMults[i];
+            const lvClass = part.lv >= 4 ? "lv-high" : part.lv === 3 ? "lv-3" : part.lv === 2 ? "lv-2" : "";
+            cell.innerHTML = `
+              ${mult > 1.01 ? `<span class="part-mult-badge">×${mult.toFixed(1)}</span>` : ""}
+              <div class="part-icon">${def.icon}</div>
+              <div class="part-lv ${lvClass}">Lv.${part.lv}</div>
+            `;
+          }
+
+          cell.addEventListener("click", () => handleCellTap(i));
+          boardEl.appendChild(cell);
+        }
+
+        uiState.justMergedIndex = null;
+        renderSynergyLines(evalRes.links);
+
+        // 下部ドックボタン
+        const craftCost = getCraftCost();
+        const hasEmpty = gameState.board.some((c) => c === null);
+        const craftBtn = document.getElementById("craftBtn");
+        craftBtn.disabled = gameState.ae < craftCost || !hasEmpty;
+        document.getElementById("craftCostLabel").textContent = hasEmpty
+          ? `${formatNum(craftCost)} AE`
+          : "盤面満杯";
+
+        const mergeBtn = document.getElementById("autoMergeBtn");
+        mergeBtn.disabled = pairs.length === 0;
+        document.getElementById("mergeCountLabel").textContent =
+          pairs.length > 0 ? `${pairs.length}組 合成可` : "ペアなし";
+      }
+
+      function handleCellTap(index) {
+        if (index < 0 || index >= TOTAL_CELLS) return;
+        const target = gameState.board[index];
+        const selIdx = uiState.selectedIndex;
+
+        if (selIdx === null) {
+          if (target) {
+            uiState.selectedIndex = index;
+            SoundEngine.click();
+          }
+          render();
+          return;
+        }
+
+        if (selIdx === index) {
+          uiState.selectedIndex = null;
+          SoundEngine.click();
+          render();
+          return;
+        }
+
+        const source = gameState.board[selIdx];
+        if (!source) {
+          uiState.selectedIndex = target ? index : null;
+          render();
+          return;
+        }
+
+        // 同種・同レベルなら合成（マージ）
+        if (target && target.type === source.type && target.lv === source.lv) {
+          gameState.board[index] = { type: target.type, lv: target.lv + 1 };
+          gameState.board[selIdx] = null;
+          uiState.selectedIndex = index;
+          uiState.justMergedIndex = index;
+          SoundEngine.merge();
+          showToast(`${PART_DEFS[target.type].name} Lv.${target.lv + 1} に進化！`);
+          saveGame();
+          render();
+          return;
+        }
+
+        // 空きマスへ移動、または別パーツと位置入れ替え
+        gameState.board[index] = source;
+        gameState.board[selIdx] = target;
+        uiState.selectedIndex = index;
+        SoundEngine.click();
+        saveGame();
+        render();
+      }
+
+      /* イベント登録 */
+      document.getElementById("relicZone").addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        const evalRes = evaluateBoard();
+        const isCrit = Math.random() < evalRes.critChance;
+        const dmg = evalRes.totalTap * (isCrit ? evalRes.critMult : 1);
+        dealDamage(dmg, true, e.clientX, e.clientY);
+      });
+
+      document.getElementById("craftBtn").addEventListener("click", () => {
+        const cost = getCraftCost();
+        const emptyIndices = [];
+        gameState.board.forEach((cell, idx) => {
+          if (cell === null) emptyIndices.push(idx);
+        });
+        if (emptyIndices.length === 0) {
+          showToast("盤面に空きがありません（合成か分解をしてください）");
+          return;
+        }
+        if (gameState.ae < cost) {
+          showToast("エーテル（AE）が不足しています");
+          return;
+        }
+
+        gameState.ae -= cost;
+        gameState.buyCount += 1;
+
+        const keys = Object.keys(PART_DEFS);
+        const chosenType = keys[Math.floor(Math.random() * keys.length)];
+        const slot = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+        gameState.board[slot] = { type: chosenType, lv: 1 };
+        uiState.selectedIndex = slot;
+        uiState.justMergedIndex = slot;
+
+        SoundEngine.click();
+        saveGame();
+        render();
+      });
+
+      document.getElementById("autoMergeBtn").addEventListener("click", () => {
+        const pairs = findMergePairs();
+        if (pairs.length === 0) return;
+        const [a, b] = pairs[0];
+        const part = gameState.board[a];
+        if (!part) return;
+
+        gameState.board[a] = { type: part.type, lv: part.lv + 1 };
+        gameState.board[b] = null;
+        uiState.selectedIndex = a;
+        uiState.justMergedIndex = a;
+        SoundEngine.merge();
+        showToast(`${PART_DEFS[part.type].name} Lv.${part.lv + 1} に合成！`);
+        saveGame();
+        render();
+      });
+
+      document.getElementById("scrapBtn").addEventListener("click", () => {
+        const selIdx = uiState.selectedIndex;
+        if (selIdx === null || !gameState.board[selIdx]) return;
+        const part = gameState.board[selIdx];
+        const refund = getScrapRefund(part);
+        gameState.ae += refund;
+        gameState.board[selIdx] = null;
+        uiState.selectedIndex = null;
+        SoundEngine.click();
+        showToast(`パーツを分解して +${formatNum(refund)} AE 還元`);
+        saveGame();
+        render();
+      });
+
+      document.getElementById("nextLayerBtn").addEventListener("click", () => {
+        const spec = getLayerSpec(gameState.layer);
+        if (gameState.ae < spec.unlockCost) {
+          showToast(`次層解放には ${formatNum(spec.unlockCost)} AE 必要です`);
+          return;
+        }
+        gameState.ae -= spec.unlockCost;
+        gameState.layer += 1;
+        gameState.maxUnlockedLayer = Math.max(gameState.maxUnlockedLayer, gameState.layer);
+        const nextSpec = getLayerSpec(gameState.layer);
+        gameState.currentHp = nextSpec.maxHp;
+        SoundEngine.shatter();
+        showToast(`LAYER ${gameState.layer}「${nextSpec.name}」へ突入！`);
+        saveGame();
+        render();
+      });
+
+      document.getElementById("soundBtn").addEventListener("click", () => {
+        gameState.settings.muted = !gameState.settings.muted;
+        saveGame();
+        render();
+      });
+
+      document.getElementById("helpBtn").addEventListener("click", () => {
+        document.getElementById("helpModal").classList.add("open");
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", () => {
+        document.getElementById("helpModal").classList.remove("open");
+      });
+
+      document.getElementById("resetDataBtn").addEventListener("click", () => {
+        if (!confirm("進行データを初期化して最初から始めますか？")) return;
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (_) {}
+        gameState = createInitialState();
+        uiState.selectedIndex = null;
+        document.getElementById("helpModal").classList.remove("open");
+        showToast("データを初期化しました");
+        render();
+      });
+
+      /* 自動採掘ループ（0.2秒刻み） */
+      setInterval(() => {
+        const evalRes = evaluateBoard();
+        if (evalRes.totalDps > 0) {
+          dealDamage(evalRes.totalDps / 5, false);
+        }
+      }, 200);
+
+      /* 定期自動セーブ＆ページ離脱時セーブ */
+      setInterval(saveGame, 4000);
+      window.addEventListener("pagehide", saveGame);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") saveGame();
+      });
+
+      loadGame();
+      render();
+    })();
+  </script>
 </body>
 </html>
