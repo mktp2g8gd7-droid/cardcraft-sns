@@ -5,21 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#07131f" />
-  <title>DRAIN THE ABYSS | 海の水を吸い干せ</title>
+  <meta name="theme-color" content="#120c07" />
+  <title>DUNE HARVESTER 3D</title>
   <style>
     :root {
-      --bg-top: #07131f;
-      --bg-bottom: #040911;
-      --panel: #0d1b2a;
-      --panel-hi: #15293e;
-      --water: #0ea5e9;
-      --water-bright: #38bdf8;
+      --bg: #120c07;
+      --panel: rgba(18, 13, 9, 0.88);
+      --border: rgba(245, 158, 11, 0.38);
       --gold: #fbbf24;
+      --amber: #f59e0b;
+      --cyan: #38bdf8;
       --emerald: #34d399;
       --rose: #fb7185;
-      --text: #f0f9ff;
-      --muted: #94a3b8;
+      --text: #fefce8;
+      --muted: #cbd5e1;
     }
 
     * {
@@ -35,113 +34,88 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--bg-bottom);
+      background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Segoe UI", sans-serif;
     }
 
-    .app {
+    #viewport {
+      position: fixed;
+      inset: 0;
       width: 100%;
-      max-width: 500px;
       height: 100%;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
-      position: relative;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
+      touch-action: none;
     }
 
-    /* 上部ステータス */
-    .top-hud {
-      padding: 10px 12px;
-      background: rgba(13, 27, 42, 0.95);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+    /* 上部HUD */
+    .hud-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: calc(env(safe-area-inset-top) + 8px) 12px 8px;
+      background: linear-gradient(180deg, rgba(12, 8, 5, 0.92) 0%, rgba(12, 8, 5, 0) 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .hud-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-shrink: 0;
-      z-index: 10;
     }
 
-    .money-wrap {
-      display: flex;
-      flex-direction: column;
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      border-radius: 10px;
+      padding: 5px 10px;
+      pointer-events: auto;
     }
 
-    .money-sub {
-      font-size: 9.5px;
+    .stat-lbl {
+      font-size: 9px;
       font-weight: 800;
-      color: var(--water-bright);
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
+      color: var(--amber);
     }
 
-    .money-val {
-      font-size: 21px;
+    .stat-num {
+      font-size: 18px;
       font-weight: 900;
       color: var(--gold);
       font-variant-numeric: tabular-nums;
     }
 
-    .sea-info {
-      text-align: right;
+    .remain-box {
+      flex: 1;
+      max-width: 280px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      border-radius: 10px;
+      padding: 5px 10px;
     }
 
-    .sea-name {
-      font-size: 11px;
-      font-weight: 900;
-      color: var(--text);
-    }
-
-    .sea-remain {
-      font-size: 12px;
-      font-weight: 900;
-      color: var(--water-bright);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .hud-actions {
-      display: flex;
-      gap: 5px;
-    }
-
-    .small-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: var(--panel-hi);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    /* 残水量ゲージ帯 */
-    .remain-bar-wrap {
-      padding: 6px 12px;
-      background: rgba(6, 15, 25, 0.9);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      flex-shrink: 0;
-      z-index: 10;
-    }
-
-    .remain-labels {
+    .remain-head {
       display: flex;
       justify-content: space-between;
       font-size: 10px;
       font-weight: 800;
-      color: var(--muted);
-      margin-bottom: 4px;
+      color: var(--text);
+      margin-bottom: 3px;
       font-variant-numeric: tabular-nums;
     }
 
     .remain-track {
       width: 100%;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.08);
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -149,306 +123,363 @@
     .remain-fill {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #0284c7, #38bdf8);
-      transition: width 0.12s linear;
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+      transition: width 0.15s linear;
     }
 
-    /* メイン海面キャンバス */
-    .sea-stage {
-      flex: 1;
-      position: relative;
-      min-height: 180px;
-      width: 100%;
-      overflow: hidden;
+    .hud-btns {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .h-btn {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* バーチャルスティック（左下） */
+    .stick-zone {
+      position: fixed;
+      left: 16px;
+      bottom: calc(env(safe-area-inset-bottom) + 96px);
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(251, 191, 36, 0.35);
+      z-index: 25;
       touch-action: none;
     }
 
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    .next-sea-banner {
+    .stick-knob {
       position: absolute;
       left: 50%;
-      bottom: 12px;
-      transform: translateX(-50%);
-      padding: 9px 18px;
-      border-radius: 999px;
-      border: 1.5px solid #fef08a;
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: #fff;
-      font-size: 12px;
+      top: 50%;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      margin-top: -22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fde047, #d97706);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+    }
+
+    /* アクティブスキルボタン（右下） */
+    .storm-btn {
+      position: fixed;
+      right: 16px;
+      bottom: calc(env(safe-area-inset-bottom) + 104px);
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: rgba(18, 13, 9, 0.86);
+      color: var(--muted);
+      font-size: 11px;
       font-weight: 900;
-      box-shadow: 0 6px 24px rgba(245, 158, 11, 0.5);
-      cursor: pointer;
-      display: none;
-      z-index: 15;
-      white-space: nowrap;
-    }
-
-    .next-sea-banner.show {
-      display: block;
-    }
-
-    /* 下部強化ボタン群 */
-    .upg-grid {
-      background: var(--panel);
-      border-top: 1px solid rgba(56, 189, 248, 0.28);
-      padding: 8px 10px 10px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      flex-shrink: 0;
-      z-index: 15;
-    }
-
-    .upg-btn {
-      background: var(--panel-hi);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
-      padding: 7px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
+      gap: 2px;
+      z-index: 25;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+    }
+
+    .storm-btn.ready {
+      background: radial-gradient(circle, #f59e0b 0%, #b45309 100%);
+      border-color: #fef08a;
+      color: #fff;
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.65);
+    }
+
+    .storm-btn.active {
+      background: radial-gradient(circle, #38bdf8 0%, #0284c7 100%);
+      border-color: #fff;
+      color: #fff;
+    }
+
+    /* 下部5項目アップグレードドック */
+    .upg-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px);
+      background: rgba(12, 8, 5, 0.94);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      z-index: 30;
+    }
+
+    .upg-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 9px;
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       gap: 2px;
       cursor: pointer;
-      transition: transform 0.08s, border-color 0.14s;
     }
 
-    .upg-btn:active:not(.off) {
-      transform: scale(0.95);
-    }
-
-    .upg-btn.can {
+    .upg-item.can {
       border-color: var(--gold);
-      background: rgba(251, 191, 36, 0.13);
+      background: rgba(251, 191, 36, 0.16);
     }
 
-    .upg-btn.off {
-      opacity: 0.45;
-      cursor: not-allowed;
+    .upg-item.off {
+      opacity: 0.42;
     }
 
-    .u-title { font-size: 9.5px; font-weight: 800; color: var(--muted); }
-    .u-lv { font-size: 11px; font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums; }
-    .u-cost {
-      margin-top: 2px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.45);
-      font-size: 9.5px;
+    .u-n { font-size: 9px; font-weight: 800; color: var(--muted); }
+    .u-l { font-size: 10px; font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums; }
+    .u-c {
+      font-size: 9px;
       font-weight: 900;
       color: var(--gold);
+      background: rgba(0, 0, 0, 0.5);
+      padding: 1px 5px;
+      border-radius: 999px;
       font-variant-numeric: tabular-nums;
     }
 
-    .toast {
-      position: absolute;
-      top: 98px;
+    .banner-toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 74px);
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(7, 19, 31, 0.94);
-      border: 1px solid var(--water-bright);
+      background: rgba(12, 8, 5, 0.95);
+      border: 1px solid var(--gold);
       color: var(--gold);
-      padding: 5px 14px;
+      padding: 6px 16px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 900;
-      pointer-events: none;
+      z-index: 40;
       opacity: 0;
-      transition: opacity 0.18s;
-      z-index: 30;
+      pointer-events: none;
+      transition: opacity 0.2s;
       white-space: nowrap;
     }
 
-    .toast.show { opacity: 1; }
+    .banner-toast.show { opacity: 1; }
 
-    .modal-bg {
-      position: absolute;
+    .modal-mask {
+      position: fixed;
       inset: 0;
-      background: rgba(3, 8, 15, 0.85);
+      background: rgba(6, 4, 2, 0.86);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 18px;
-      z-index: 40;
+      z-index: 60;
     }
 
-    .modal-bg.open { display: flex; }
+    .modal-mask.open { display: flex; }
 
-    .modal-card {
+    .modal-box {
       width: 100%;
-      max-width: 360px;
-      background: var(--panel);
-      border: 1px solid var(--water-bright);
-      border-radius: 14px;
-      padding: 16px;
+      max-width: 390px;
+      background: #17110b;
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      padding: 18px;
     }
 
-    .modal-h { margin: 0 0 8px; font-size: 14px; font-weight: 900; color: var(--gold); }
-    .modal-p { font-size: 11.5px; line-height: 1.55; color: var(--text); margin-bottom: 12px; }
+    .modal-h { margin: 0 0 10px; font-size: 16px; font-weight: 900; color: var(--gold); }
+    .modal-p { font-size: 12px; line-height: 1.58; color: #fefce8; margin-bottom: 14px; }
     .modal-row { display: flex; gap: 8px; }
     .m-btn {
       flex: 1;
-      padding: 9px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: var(--panel-hi);
+      padding: 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
       color: var(--text);
-      font-size: 11.5px;
-      font-weight: 800;
+      font-size: 12px;
+      font-weight: 900;
       cursor: pointer;
     }
+    .m-btn.gold { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #fef08a; }
     .m-btn.danger { color: var(--rose); border-color: rgba(251, 113, 133, 0.45); }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="toast" id="toast">通知</div>
+  <div id="viewport"></div>
+  <div class="banner-toast" id="toastEl">通知</div>
 
-    <header class="top-hud">
-      <div class="money-wrap">
-        <span class="money-sub">FUNDS (¥)</span>
-        <span class="money-val" id="moneyVal">¥0</span>
+  <!-- 上部HUD -->
+  <div class="hud-top">
+    <div class="hud-row">
+      <div class="stat-card">
+        <div class="stat-lbl">GOLD</div>
+        <div class="stat-num" id="goldVal">¥0</div>
       </div>
-      <div class="sea-info">
-        <div class="sea-name" id="seaName">第1の海・浅瀬の湾</div>
-        <div class="sea-remain" id="seaRemain">残量 10.00M L</div>
-      </div>
-      <div class="hud-actions">
-        <button class="small-btn" type="button" id="muteBtn">🔊</button>
-        <button class="small-btn" type="button" id="helpBtn">?</button>
-      </div>
-    </header>
 
-    <div class="remain-bar-wrap">
-      <div class="remain-labels">
-        <span id="pctLabel">干上がり度 0.0%</span>
-        <span id="needleLabel">海底の針：未発見</span>
-      </div>
-      <div class="remain-track">
-        <div class="remain-fill" id="remainFill"></div>
-      </div>
-    </div>
-
-    <div class="sea-stage" id="seaStage">
-      <canvas id="seaCanvas"></canvas>
-      <button class="next-sea-banner" type="button" id="nextSeaBtn">🌊 海を干上げた！次の巨大な海へ →</button>
-    </div>
-
-    <footer class="upg-grid">
-      <div class="upg-btn" id="btnSuction">
-        <div class="u-title">吸引ポンプ</div>
-        <div class="u-lv" id="lvSuction">Lv.1</div>
-        <div class="u-cost" id="costSuction">¥15</div>
-      </div>
-      <div class="upg-btn" id="btnVortex">
-        <div class="u-title">渦潮サイズ</div>
-        <div class="u-lv" id="lvVortex">Lv.1</div>
-        <div class="u-cost" id="costVortex">¥50</div>
-      </div>
-      <div class="upg-btn" id="btnAuto">
-        <div class="u-title">自動ドレイン</div>
-        <div class="u-lv" id="lvAuto">Lv.0</div>
-        <div class="u-cost" id="costAuto">¥35</div>
-      </div>
-      <div class="upg-btn" id="btnLoot">
-        <div class="u-title">お宝・針率</div>
-        <div class="u-lv" id="lvLoot">Lv.1</div>
-        <div class="u-cost" id="costLoot">¥40</div>
-      </div>
-    </footer>
-
-    <div class="modal-bg" id="helpModal">
-      <div class="modal-card">
-        <h3 class="modal-h">DRAIN THE ABYSS の遊び方</h3>
-        <div class="modal-p">
-          ・海面を<strong>タップ＆スワイプ</strong>して水を吸い込み、水位を下げましょう。<br>
-          ・底に近づくほど<strong>沈没したお宝や「黄金の針」</strong>が現れ、大金や倍率アップが手に入ります。<br>
-          ・水を吸い干したら<strong>次の巨大な海</strong>へ進み、さらに莫大なスケールの海に挑戦できます。
+      <div class="remain-box">
+        <div class="remain-head">
+          <span id="remainText">砂漠残量: 10.00M 粒</span>
+          <span id="pctText">0.0%</span>
         </div>
-        <div class="modal-row">
-          <button class="m-btn danger" type="button" id="resetBtn">初期化</button>
-          <button class="m-btn" type="button" id="closeHelpBtn">閉じる</button>
+        <div class="remain-track">
+          <div class="remain-fill" id="remainFill"></div>
         </div>
+      </div>
+
+      <div class="hud-btns">
+        <button class="h-btn" type="button" id="needleBadge">🪡 0</button>
+        <button class="h-btn" type="button" id="muteBtn">🔊</button>
+        <button class="h-btn" type="button" id="helpBtn">?</button>
       </div>
     </div>
   </div>
 
+  <!-- 左下スティック -->
+  <div class="stick-zone" id="stickZone">
+    <div class="stick-knob" id="stickKnob"></div>
+  </div>
+
+  <!-- 右下サンドストームスキル -->
+  <button class="storm-btn" type="button" id="stormBtn">
+    <span style="font-size:18px;">🌪️</span>
+    <span id="stormTitle">大竜巻</span>
+    <span id="stormSub" style="font-size:9px;">0%</span>
+  </button>
+
+  <!-- 下部5アップグレード -->
+  <div class="upg-dock">
+    <div class="upg-item" id="uPower">
+      <div class="u-n">吸引出力</div>
+      <div class="u-l" id="lPower">Lv.1</div>
+      <div class="u-c" id="cPower">¥20</div>
+    </div>
+    <div class="upg-item" id="uRadius">
+      <div class="u-n">吸引半径</div>
+      <div class="u-l" id="lRadius">Lv.1</div>
+      <div class="u-c" id="cRadius">¥45</div>
+    </div>
+    <div class="upg-item" id="uSpeed">
+      <div class="u-n">走行速度</div>
+      <div class="u-l" id="lSpeed">Lv.1</div>
+      <div class="u-c" id="cSpeed">¥35</div>
+    </div>
+    <div class="upg-item" id="uDrone">
+      <div class="u-n">自律機</div>
+      <div class="u-l" id="lDrone">0機</div>
+      <div class="u-c" id="cDrone">¥80</div>
+    </div>
+    <div class="upg-item" id="uPurity">
+      <div class="u-n">精製純度</div>
+      <div class="u-l" id="lPurity">×1.0</div>
+      <div class="u-c" id="cPurity">¥60</div>
+    </div>
+  </div>
+
+  <!-- 完全制覇モーダル -->
+  <div class="modal-mask" id="clearModal">
+    <div class="modal-box">
+      <h3 class="modal-h">🏆 黄金砂漠を完全に吸い尽くした！</h3>
+      <div class="modal-p" id="clearBody">
+        1,000万粒の砂をすべて除去し、古代オアシスと伝説の黄金の針を完全に掘り起こしました！<br>
+        永久ボーナスを獲得して、さらに巨大な深層砂漠へ挑むことも可能です。
+      </div>
+      <div class="modal-row">
+        <button class="m-btn gold" type="button" id="newCycleBtn">永久倍率UPで新砂漠へ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 操作説明モーダル -->
+  <div class="modal-mask" id="helpModal">
+    <div class="modal-box">
+      <h3 class="modal-h">DUNE HARVESTER 3D 操作ガイド</h3>
+      <div class="modal-p">
+        ・<strong>左下スティック（またはWASD/矢印キー）</strong>で3Dローバーを操縦し、砂漠の砂山を走り抜けて吸い込みます。<br>
+        ・<strong>画面右側をドラッグ</strong>すると360度カメラ視点を回転できます。<br>
+        ・砂が減るほど<strong>地中から古代遺跡・オアシス・黄金の針（🪡）</strong>が姿を現します。<br>
+        ・<strong>🌪️ 大竜巻</strong>が100%になったらタップすると広範囲の砂を一気に吸い上げます。
+      </div>
+      <div class="modal-row">
+        <button class="m-btn danger" type="button" id="resetBtn">データ初期化</button>
+        <button class="m-btn" type="button" id="closeHelpBtn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script>
     (function () {
       "use strict";
 
-      const SAVE_KEY = "drain_the_abyss_v1";
-      const SEAS = [
-        { name: "第1の海・浅瀬の湾", volume: 10000000, water: "#0284c7", deep: "#06233d", bed: "#3b2f23" },
-        { name: "第2の海・珊瑚の入江", volume: 80000000, water: "#0d9488", deep: "#062b2c", bed: "#2d3748" },
-        { name: "第3の海・深淵の海溝", volume: 750000000, water: "#2563eb", deep: "#091538", bed: "#1e1b4b" },
-        { name: "第4の海・黄金の海域", volume: 8000000000, water: "#d97706", deep: "#361c06", bed: "#291d0e" }
-      ];
+      if (!window.THREE) {
+        document.getElementById("viewport").innerHTML =
+          '<div style="color:#fbbf24;padding:40px;text-align:center;font-weight:bold;">3Dエンジンの読み込みに失敗しました。通信環境を確認して再読み込みしてください。</div>';
+        return;
+      }
 
-      function safeNum(v, fb, min = 0) {
+      const SAVE_KEY = "dune_harvester_3d_v1";
+      const WORLD_SIZE = 120;
+      const HALF_WORLD = WORLD_SIZE / 2;
+      const DUNE_COUNT = 260;
+
+      function numSafe(v, fb, min = 0) {
         return typeof v === "number" && Number.isFinite(v) ? Math.max(min, v) : fb;
       }
 
-      function fmtVol(v) {
-        const n = safeNum(v, 0, 0);
-        if (n >= 1e9) return (n / 1e9).toFixed(2) + "B L";
-        if (n >= 1e6) return (n / 1e6).toFixed(2) + "M L";
-        if (n >= 1e3) return (n / 1e3).toFixed(1) + "K L";
-        return Math.floor(n) + " L";
+      function fmtMoney(n) {
+        const x = numSafe(n, 0, 0);
+        if (x >= 1e9) return "¥" + (x / 1e9).toFixed(2) + "B";
+        if (x >= 1e6) return "¥" + (x / 1e6).toFixed(2) + "M";
+        if (x >= 1e3) return "¥" + (x / 1e3).toFixed(1) + "K";
+        return "¥" + Math.floor(x).toLocaleString();
       }
 
-      function fmtMoney(m) {
-        const n = safeNum(m, 0, 0);
-        if (n >= 1e9) return "¥" + (n / 1e9).toFixed(2) + "B";
-        if (n >= 1e6) return "¥" + (n / 1e6).toFixed(2) + "M";
-        if (n >= 1e3) return "¥" + (n / 1e3).toFixed(1) + "K";
-        return "¥" + Math.floor(n).toLocaleString();
+      function fmtGrains(n) {
+        const x = numSafe(n, 0, 0);
+        if (x >= 1e9) return (x / 1e9).toFixed(2) + "B";
+        if (x >= 1e6) return (x / 1e6).toFixed(2) + "M";
+        if (x >= 1e3) return (x / 1e3).toFixed(1) + "K";
+        return Math.floor(x).toLocaleString();
       }
 
-      function seaSpec(seaIndex) {
-        const idx = Math.max(0, Math.floor(seaIndex));
-        const base = SEAS[idx % SEAS.length];
-        const scale = Math.pow(10, Math.floor(idx / SEAS.length));
+      function initialState(cycle = 1, needles = 0, muted = false) {
+        const total = 10000000 * Math.pow(5, cycle - 1);
         return {
-          index: idx,
-          name: idx >= SEAS.length ? `第${idx + 1}の海・無限海` : base.name,
-          volume: base.volume * scale,
-          water: base.water,
-          deep: base.deep,
-          bed: base.bed
-        };
-      }
-
-      function initialState() {
-        const s0 = seaSpec(0);
-        return {
-          money: 20,
-          seaIndex: 0,
-          remainingWater: s0.volume,
-          suctionLv: 1,
-          vortexLv: 1,
-          autoLv: 0,
-          lootLv: 1,
-          needlesFound: 0,
-          muted: false
+          cycle,
+          gold: 25,
+          totalSand: total,
+          remainingSand: total,
+          needles,
+          powerLv: 1,
+          radiusLv: 1,
+          speedLv: 1,
+          droneCount: 0,
+          purityLv: 1,
+          stormCharge: 0,
+          muted
         };
       }
 
       let st = initialState();
-      let drops = [];
-      let ripples = [];
-      let floatNums = [];
-      let pointerDown = false;
-      let lastX = 0;
-      let lastY = 0;
+      let stormSec = 0;
       let toastTimer = null;
 
-      const Sound = (function () {
+      /* Web Audio シンセ */
+      const SFX = (function () {
         let ctx = null;
         function ac() {
           if (st.muted) return null;
@@ -458,39 +489,38 @@
           if (ctx.state === "suspended") ctx.resume().catch(() => {});
           return ctx;
         }
-        function beep(f1, f2, dur, type, vol) {
+        function tone(f1, f2, dur, type, vol) {
           try {
             const c = ac();
             if (!c) return;
-            const now = c.currentTime;
+            const t = c.currentTime;
             const o = c.createOscillator();
             const g = c.createGain();
             o.type = type;
-            o.frequency.setValueAtTime(f1, now);
-            if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(24, f2), now + dur);
-            g.gain.setValueAtTime(vol, now);
-            g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            o.frequency.setValueAtTime(f1, t);
+            if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
+            g.gain.setValueAtTime(vol, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + dur);
             o.connect(g);
             g.connect(c.destination);
-            o.start(now);
-            o.stop(now + dur);
+            o.start(t);
+            o.stop(t + dur);
           } catch (_) {}
         }
         return {
-          suck() {
+          absorb() {
             const j = 0.92 + Math.random() * 0.16;
-            beep(280 * j, 520 * j, 0.055, "sine", 0.06);
+            tone(300 * j, 580 * j, 0.045, "sine", 0.045);
           },
-          treasure(isNeedle) {
-            if (isNeedle) {
-              beep(660, 1320, 0.18, "triangle", 0.11);
-              setTimeout(() => beep(990, 1980, 0.22, "sine", 0.1), 80);
-            } else {
-              beep(540, 880, 0.1, "sine", 0.08);
-            }
+          needle() {
+            tone(660, 1320, 0.2, "triangle", 0.11);
+            setTimeout(() => tone(990, 1980, 0.24, "sine", 0.1), 80);
+          },
+          storm() {
+            tone(140, 420, 0.35, "sawtooth", 0.12);
           },
           buy() {
-            beep(440, 660, 0.09, "triangle", 0.075);
+            tone(440, 660, 0.09, "triangle", 0.075);
           }
         };
       })();
@@ -505,16 +535,18 @@
           if (!raw) return;
           const p = JSON.parse(raw);
           if (!p || typeof p !== "object") return;
-          const b = initialState();
-          b.money = safeNum(p.money, 20, 0);
-          b.seaIndex = Math.floor(safeNum(p.seaIndex, 0, 0));
-          const sp = seaSpec(b.seaIndex);
-          b.remainingWater = Math.min(sp.volume, safeNum(p.remainingWater, sp.volume, 0));
-          b.suctionLv = Math.max(1, Math.floor(safeNum(p.suctionLv, 1, 1)));
-          b.vortexLv = Math.max(1, Math.floor(safeNum(p.vortexLv, 1, 1)));
-          b.autoLv = Math.max(0, Math.floor(safeNum(p.autoLv, 0, 0)));
-          b.lootLv = Math.max(1, Math.floor(safeNum(p.lootLv, 1, 1)));
-          b.needlesFound = Math.floor(safeNum(p.needlesFound, 0, 0));
+          const cyc = Math.max(1, Math.floor(numSafe(p.cycle, 1, 1)));
+          const b = initialState(cyc);
+          b.gold = numSafe(p.gold, 25, 0);
+          b.totalSand = numSafe(p.totalSand, b.totalSand, 1000);
+          b.remainingSand = Math.min(b.totalSand, numSafe(p.remainingSand, b.totalSand, 0));
+          b.needles = Math.floor(numSafe(p.needles, 0, 0));
+          b.powerLv = Math.max(1, Math.floor(numSafe(p.powerLv, 1, 1)));
+          b.radiusLv = Math.max(1, Math.floor(numSafe(p.radiusLv, 1, 1)));
+          b.speedLv = Math.max(1, Math.floor(numSafe(p.speedLv, 1, 1)));
+          b.droneCount = Math.max(0, Math.floor(numSafe(p.droneCount, 0, 0)));
+          b.purityLv = Math.max(1, Math.floor(numSafe(p.purityLv, 1, 1)));
+          b.stormCharge = Math.min(100, numSafe(p.stormCharge, 0, 0));
           b.muted = Boolean(p.muted);
           st = b;
         } catch (_) {
@@ -523,351 +555,562 @@
       }
 
       function toast(msg) {
-        const el = document.getElementById("toast");
+        const el = document.getElementById("toastEl");
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 1900);
       }
 
-      function needleBonusMult() { return 1 + st.needlesFound * 0.35; }
-      function suctionPower() {
-        const sp = seaSpec(st.seaIndex);
-        const base = Math.max(25000, sp.volume * 0.0025);
-        return base * Math.pow(1.26, st.suctionLv - 1) * needleBonusMult();
+      /* ステータス計算 */
+      function needleMult() { return 1 + st.needles * 0.5; }
+      function suctionRate() {
+        const base = st.totalSand * 0.0018;
+        const stormBonus = stormSec > 0 ? 3.5 : 1.0;
+        return base * Math.pow(1.28, st.powerLv - 1) * needleMult() * stormBonus;
       }
-      function autoDrainPerSec() {
-        if (st.autoLv <= 0) return 0;
-        return suctionPower() * 0.65 * st.autoLv;
+      function suctionRadius() {
+        const base = 4.2 + (st.radiusLv - 1) * 1.35;
+        return stormSec > 0 ? base * 1.85 : base;
       }
-      function vortexRadius() {
-        return 24 + (st.vortexLv - 1) * 14;
+      function moveSpeed() {
+        return 14 + (st.speedLv - 1) * 2.2;
       }
-      function lootChance() {
-        return Math.min(0.65, 0.14 + (st.lootLv - 1) * 0.06);
-      }
-
-      function costSuction() { return Math.floor(15 * Math.pow(1.34, st.suctionLv - 1)); }
-      function costVortex() { return Math.floor(50 * Math.pow(1.42, st.vortexLv - 1)); }
-      function costAuto() { return Math.floor(35 * Math.pow(1.38, st.autoLv)); }
-      function costLoot() { return Math.floor(40 * Math.pow(1.36, st.lootLv - 1)); }
-
-      const canvas = document.getElementById("seaCanvas");
-      const ctx = canvas.getContext("2d");
-
-      function resize() {
-        const stage = document.getElementById("seaStage");
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
-        const w = Math.max(1, stage.clientWidth);
-        const h = Math.max(1, stage.clientHeight);
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      function purityMult() {
+        return (1 + (st.purityLv - 1) * 0.35) * needleMult();
       }
 
-      function drawRoundRect(x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.lineTo(x + w - r, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-        ctx.lineTo(x + w, y + h - r);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        ctx.lineTo(x + r, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-        ctx.lineTo(x, y + r);
-        ctx.quadraticCurveTo(x, y, x + r, y);
-        ctx.closePath();
+      function costPower() { return Math.floor(20 * Math.pow(1.34, st.powerLv - 1)); }
+      function costRadius() { return Math.floor(45 * Math.pow(1.42, st.radiusLv - 1)); }
+      function costSpeed() { return Math.floor(35 * Math.pow(1.36, st.speedLv - 1)); }
+      function costDrone() { return Math.floor(80 * Math.pow(1.55, st.droneCount)); }
+      function costPurity() { return Math.floor(60 * Math.pow(1.38, st.purityLv - 1)); }
+
+      /* Three.js 3Dシーン構築 */
+      const container = document.getElementById("viewport");
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x1b1209);
+      scene.fog = new THREE.FogExp2(0x1b1209, 0.011);
+
+      const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 260);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      container.appendChild(renderer.domElement);
+
+      // ライティング
+      const hemiLight = new THREE.HemisphereLight(0xffe4b5, 0x2d1d0e, 1.15);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffd27d, 1.5);
+      dirLight.position.set(35, 65, 28);
+      scene.add(dirLight);
+
+      // 岩盤の底（砂を吸い尽くすと現れるオアシス＆古代石床）
+      const bedrockGeo = new THREE.PlaneGeometry(WORLD_SIZE + 20, WORLD_SIZE + 20);
+      const bedrockMat = new THREE.MeshStandardMaterial({ color: 0x2b2118, roughness: 0.9 });
+      const bedrock = new THREE.Mesh(bedrockGeo, bedrockMat);
+      bedrock.rotation.x = -Math.PI / 2;
+      bedrock.position.y = 0;
+      scene.add(bedrock);
+
+      // オアシスの水面（中央付近の岩盤に隠れている）
+      const oasisGeo = new THREE.CircleGeometry(18, 32);
+      const oasisMat = new THREE.MeshStandardMaterial({
+        color: 0x0ea5e9,
+        emissive: 0x0369a1,
+        emissiveIntensity: 0.45,
+        roughness: 0.2
+      });
+      const oasis = new THREE.Mesh(oasisGeo, oasisMat);
+      oasis.rotation.x = -Math.PI / 2;
+      oasis.position.y = 0.06;
+      scene.add(oasis);
+
+      // 古代遺跡の石柱群（砂の中に埋もれていて、砂が減ると頭を出す）
+      const ruinGroup = new THREE.Group();
+      const pillarGeo = new THREE.CylinderGeometry(1.4, 1.8, 12, 8);
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.7 });
+      for (let i = 0; i < 14; i++) {
+        const ang = (i / 14) * Math.PI * 2;
+        const dist = 16 + (i % 3) * 12;
+        const p = new THREE.Mesh(pillarGeo, pillarMat);
+        p.position.set(Math.cos(ang) * dist, 4.5, Math.sin(ang) * dist);
+        ruinGroup.add(p);
+      }
+      scene.add(ruinGroup);
+
+      // 全体の砂層（残量に応じてY位置が沈み込む）
+      const sandLayerGeo = new THREE.PlaneGeometry(WORLD_SIZE, WORLD_SIZE, 24, 24);
+      const posAttr = sandLayerGeo.attributes.position;
+      for (let i = 0; i < posAttr.count; i++) {
+        const px = posAttr.getX(i);
+        const py = posAttr.getY(i);
+        const wave = Math.sin(px * 0.12) * Math.cos(py * 0.12) * 0.9;
+        posAttr.setZ(i, wave);
+      }
+      sandLayerGeo.computeVertexNormals();
+      const sandLayerMat = new THREE.MeshStandardMaterial({
+        color: 0xd97706,
+        roughness: 0.85,
+        metalness: 0.05
+      });
+      const sandLayer = new THREE.Mesh(sandLayerGeo, sandLayerMat);
+      sandLayer.rotation.x = -Math.PI / 2;
+      sandLayer.position.y = 4.2;
+      scene.add(sandLayer);
+
+      // 3D主人公：サンドハーベスター・ローバー
+      const playerGroup = new THREE.Group();
+      const hullGeo = new THREE.BoxGeometry(2.2, 1.1, 3.0);
+      const hullMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.5, roughness: 0.35 });
+      const hull = new THREE.Mesh(hullGeo, hullMat);
+      hull.position.y = 0.8;
+      playerGroup.add(hull);
+
+      const cabinGeo = new THREE.BoxGeometry(1.4, 0.7, 1.4);
+      const cabinMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.5 });
+      const cabin = new THREE.Mesh(cabinGeo, cabinMat);
+      cabin.position.set(0, 1.5, -0.2);
+      playerGroup.add(cabin);
+
+      // 前方吸引ノズル＆3D吸引範囲リング
+      const nozzleGeo = new THREE.ConeGeometry(0.8, 1.4, 12);
+      const nozzleMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7 });
+      const nozzle = new THREE.Mesh(nozzleGeo, nozzleMat);
+      nozzle.rotation.x = Math.PI / 2;
+      nozzle.position.set(0, 0.8, 2.0);
+      playerGroup.add(nozzle);
+
+      const ringGeo = new THREE.RingGeometry(0.92, 1.0, 36);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: 0.75 });
+      const suctionRing = new THREE.Mesh(ringGeo, ringMat);
+      suctionRing.rotation.x = -Math.PI / 2;
+      suctionRing.position.y = 0.15;
+      playerGroup.add(suctionRing);
+
+      // 大竜巻エフェクトメッシュ
+      const stormGeo = new THREE.CylinderGeometry(3.5, 0.6, 8, 16, 1, true);
+      const stormMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.5 });
+      const stormMesh = new THREE.Mesh(stormGeo, stormMat);
+      stormMesh.position.y = 4;
+      stormMesh.visible = false;
+      playerGroup.add(stormMesh);
+
+      scene.add(playerGroup);
+
+      // 砂山・黄金塊・埋蔵品の3Dノード群
+      const dunes = [];
+      const coneGeo = new THREE.ConeGeometry(2.2, 2.6, 7);
+      const gemGeo = new THREE.OctahedronGeometry(1.1, 0);
+      const needleGeo = new THREE.CylinderGeometry(0.15, 0.02, 4.5, 8);
+
+      const sandMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.8 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xd97706, emissiveIntensity: 0.4, metalness: 0.6 });
+      const needleMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.9, metalness: 0.9 });
+
+      function spawnDuneNode(index) {
+        const isNeedle = index < 5;
+        const isGold = !isNeedle && Math.random() < 0.18;
+        const geo = isNeedle ? needleGeo : isGold ? gemGeo : coneGeo;
+        const mat = isNeedle ? needleMat : isGold ? goldMat : sandMat;
+        const mesh = new THREE.Mesh(geo, mat);
+
+        const rx = (Math.random() - 0.5) * (WORLD_SIZE - 10);
+        const rz = (Math.random() - 0.5) * (WORLD_SIZE - 10);
+        const scale = isNeedle ? 1.2 : (0.7 + Math.random() * 1.1);
+        mesh.scale.setScalar(scale);
+        mesh.position.set(rx, isNeedle ? 1.6 : 1.0, rz);
+        scene.add(mesh);
+
+        dunes.push({
+          mesh,
+          kind: isNeedle ? "needle" : isGold ? "gold" : "sand",
+          scale,
+          hp: isNeedle ? 3 : isGold ? 2 : 1,
+          maxHp: isNeedle ? 3 : isGold ? 2 : 1
+        });
       }
 
-      function drainWater(amount, px, py, fromUser) {
-        if (amount <= 0) return;
-        const sp = seaSpec(st.seaIndex);
-        const actual = Math.min(st.remainingWater, amount);
-        if (actual <= 0) return;
+      for (let i = 0; i < DUNE_COUNT; i++) spawnDuneNode(i);
 
-        st.remainingWater -= actual;
-        const ratioRemaining = st.remainingWater / sp.volume;
-        const depthBonus = 1 + (1 - ratioRemaining) * 1.5;
-        const basePay = Math.max(2, Math.floor((actual / sp.volume) * 320 * depthBonus * needleBonusMult()));
-        st.money += basePay;
+      // 自律ドローン3D機体管理
+      const droneMeshes = [];
+      const droneGeo = new THREE.OctahedronGeometry(0.65, 1);
+      const droneMat = new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x059669, emissiveIntensity: 0.6 });
 
-        if (fromUser) {
-          Sound.suck();
-          ripples.push({ x: px, y: py, r: 8, maxR: vortexRadius(), life: 0.35 });
-          for (let i = 0; i < 4; i++) {
-            drops.push({
-              x: px + (Math.random() - 0.5) * 20,
-              y: py + (Math.random() - 0.5) * 14,
-              vx: (Math.random() - 0.5) * 90,
-              vy: -90 - Math.random() * 80,
-              color: "#38bdf8",
-              life: 0.45
-            });
-          }
-          if (Math.random() < lootChance()) {
-            const isNeedle = ratioRemaining < 0.45 && Math.random() < 0.22;
-            if (isNeedle) {
-              st.needlesFound += 1;
-              const nPay = basePay * 12;
-              st.money += nPay;
-              Sound.treasure(true);
-              floatNums.push({ x: px, y: py - 12, text: `🪡 黄金の針！ +${fmtMoney(nPay)}`, color: "#fde047", life: 0.95 });
-              toast(`🪡 黄金の針を発見！（全効率 ×${needleBonusMult().toFixed(2)}）`);
-            } else {
-              const tPay = basePay * 4;
-              st.money += tPay;
-              Sound.treasure(false);
-              floatNums.push({ x: px, y: py - 10, text: `💎 お宝 +${fmtMoney(tPay)}`, color: "#34d399", life: 0.75 });
-            }
-          } else {
-            floatNums.push({ x: px, y: py - 8, text: `+${fmtMoney(basePay)}`, color: "#f8fafc", life: 0.55 });
-          }
+      function syncDroneMeshes() {
+        const targetCount = Math.min(12, st.droneCount);
+        while (droneMeshes.length < targetCount) {
+          const m = new THREE.Mesh(droneGeo, droneMat);
+          scene.add(m);
+          droneMeshes.push({ mesh: m, angle: Math.random() * Math.PI * 2 });
         }
-
-        if (st.remainingWater <= 0.001) {
-          st.remainingWater = 0;
-          const clearBonus = Math.floor(250 * Math.pow(2.2, st.seaIndex));
-          st.money += clearBonus;
-          toast(`🌊 ${sp.name} を干上げた！ボーナス +${fmtMoney(clearBonus)}`);
+        while (droneMeshes.length > targetCount) {
+          const removed = droneMeshes.pop();
+          scene.remove(removed.mesh);
         }
+      }
 
+      // 吸い込みパーティクル
+      const flyParticles = [];
+      const partGeo = new THREE.BoxGeometry(0.32, 0.32, 0.32);
+      const partMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+
+      function spawnSuctionParticle(fromPos) {
+        if (flyParticles.length > 70) return;
+        const m = new THREE.Mesh(partGeo, partMat);
+        m.position.copy(fromPos);
+        scene.add(m);
+        flyParticles.push({ mesh: m, t: 0 });
+      }
+
+      /* 操作入力（左スティック＋右カメラ回転＋キーボード） */
+      let moveVec = { x: 0, y: 0 };
+      let camYaw = 0;
+      let camPitch = 0.55;
+      const keys = {};
+
+      window.addEventListener("keydown", (e) => { keys[e.code] = true; });
+      window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+      const stickZone = document.getElementById("stickZone");
+      const stickKnob = document.getElementById("stickKnob");
+      let stickTouchId = null;
+
+      function updateStick(clientX, clientY) {
+        const rect = stickZone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.38;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        stickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        moveVec.x = dx / maxR;
+        moveVec.y = dy / maxR;
+      }
+
+      stickZone.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        stickTouchId = e.pointerId;
+        stickZone.setPointerCapture(e.pointerId);
+        updateStick(e.clientX, e.clientY);
+      });
+
+      stickZone.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== stickTouchId) return;
+        updateStick(e.clientX, e.clientY);
+      });
+
+      function resetStick(e) {
+        if (e.pointerId !== stickTouchId) return;
+        stickTouchId = null;
+        stickKnob.style.transform = "translate(0px, 0px)";
+        moveVec.x = 0;
+        moveVec.y = 0;
+      }
+      stickZone.addEventListener("pointerup", resetStick);
+      stickZone.addEventListener("pointercancel", resetStick);
+
+      // カメラ回転（画面ドラッグ）
+      let camDragId = null;
+      let prevCamX = 0;
+      let prevCamY = 0;
+
+      renderer.domElement.addEventListener("pointerdown", (e) => {
+        camDragId = e.pointerId;
+        prevCamX = e.clientX;
+        prevCamY = e.clientY;
+      });
+
+      renderer.domElement.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== camDragId) return;
+        const dx = e.clientX - prevCamX;
+        const dy = e.clientY - prevCamY;
+        prevCamX = e.clientX;
+        prevCamY = e.clientY;
+        camYaw -= dx * 0.007;
+        camPitch = Math.max(0.25, Math.min(1.15, camPitch + dy * 0.005));
+      });
+
+      window.addEventListener("pointerup", (e) => {
+        if (e.pointerId === camDragId) camDragId = null;
+      });
+
+      /* UIイベント */
+      document.getElementById("stormBtn").addEventListener("click", () => {
+        if (stormSec > 0) return;
+        if (st.stormCharge < 100) {
+          toast("砂を吸い込んで竜巻ゲージを100%にしよう");
+          return;
+        }
+        st.stormCharge = 0;
+        stormSec = 10;
+        SFX.storm();
+        toast("🌪️ 大竜巻発動！10秒間 吸引範囲＆出力が激増！");
+        syncUI();
+      });
+
+      function buyUpgrade(costFn, applyFn) {
+        const c = costFn();
+        if (st.gold < c) return;
+        st.gold -= c;
+        applyFn();
+        SFX.buy();
+        save();
         syncUI();
       }
 
-      function onPointerDown(e) {
-        e.preventDefault();
-        pointerDown = true;
-        const rect = canvas.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        lastX = x;
-        lastY = y;
-        drainWater(suctionPower(), x, y, true);
-      }
+      document.getElementById("uPower").addEventListener("click", () => buyUpgrade(costPower, () => { st.powerLv += 1; }));
+      document.getElementById("uRadius").addEventListener("click", () => buyUpgrade(costRadius, () => { st.radiusLv += 1; }));
+      document.getElementById("uSpeed").addEventListener("click", () => buyUpgrade(costSpeed, () => { st.speedLv += 1; }));
+      document.getElementById("uDrone").addEventListener("click", () => buyUpgrade(costDrone, () => { st.droneCount += 1; syncDroneMeshes(); }));
+      document.getElementById("uPurity").addEventListener("click", () => buyUpgrade(costPurity, () => { st.purityLv += 1; }));
 
-      function onPointerMove(e) {
-        if (!pointerDown) return;
-        const rect = canvas.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const dist = Math.hypot(x - lastX, y - lastY);
-        if (dist >= 16) {
-          lastX = x;
-          lastY = y;
-          drainWater(suctionPower() * 0.75, x, y, true);
-        }
-      }
-
-      canvas.addEventListener("pointerdown", onPointerDown);
-      canvas.addEventListener("pointermove", onPointerMove);
-      window.addEventListener("pointerup", () => { pointerDown = false; });
-
-      document.getElementById("nextSeaBtn").addEventListener("click", () => {
-        if (st.remainingWater > 0) return;
-        st.seaIndex += 1;
-        const next = seaSpec(st.seaIndex);
-        st.remainingWater = next.volume;
-        Sound.treasure(true);
-        toast(`🌊 ${next.name} に到達！`);
+      document.getElementById("newCycleBtn").addEventListener("click", () => {
+        st = initialState(st.cycle + 1, st.needles + 2, st.muted);
+        stormSec = 0;
+        dunes.forEach((d) => scene.remove(d.mesh));
+        dunes.length = 0;
+        for (let i = 0; i < DUNE_COUNT; i++) spawnDuneNode(i);
+        syncDroneMeshes();
+        document.getElementById("clearModal").classList.remove("open");
+        toast(`第${st.cycle}砂漠へ突入！（黄金の針ボーナス ×${needleMult().toFixed(1)}）`);
         save();
         syncUI();
       });
 
-      document.getElementById("btnSuction").addEventListener("click", () => {
-        const c = costSuction();
-        if (st.money < c) return;
-        st.money -= c; st.suctionLv += 1; Sound.buy(); save(); syncUI();
-      });
-
-      document.getElementById("btnVortex").addEventListener("click", () => {
-        const c = costVortex();
-        if (st.money < c) return;
-        st.money -= c; st.vortexLv += 1; Sound.buy(); save(); syncUI();
-      });
-
-      document.getElementById("btnAuto").addEventListener("click", () => {
-        const c = costAuto();
-        if (st.money < c) return;
-        st.money -= c; st.autoLv += 1; Sound.buy(); save(); syncUI();
-      });
-
-      document.getElementById("btnLoot").addEventListener("click", () => {
-        const c = costLoot();
-        if (st.money < c) return;
-        st.money -= c; st.lootLv += 1; Sound.buy(); save(); syncUI();
-      });
-
       document.getElementById("muteBtn").addEventListener("click", () => {
-        st.muted = !st.muted; save(); syncUI();
+        st.muted = !st.muted;
+        save();
+        syncUI();
       });
 
       document.getElementById("helpBtn").addEventListener("click", () => {
         document.getElementById("helpModal").classList.add("open");
       });
-
       document.getElementById("closeHelpBtn").addEventListener("click", () => {
         document.getElementById("helpModal").classList.remove("open");
       });
-
       document.getElementById("resetBtn").addEventListener("click", () => {
-        if (!confirm("進行データを初期化しますか？")) return;
+        if (!confirm("データを初期化しますか？")) return;
         try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
         st = initialState();
+        stormSec = 0;
+        dunes.forEach((d) => scene.remove(d.mesh));
+        dunes.length = 0;
+        for (let i = 0; i < DUNE_COUNT; i++) spawnDuneNode(i);
+        syncDroneMeshes();
         document.getElementById("helpModal").classList.remove("open");
         syncUI();
       });
 
       function syncUI() {
-        const sp = seaSpec(st.seaIndex);
-        const pctDrained = Math.min(100, Math.max(0, ((sp.volume - st.remainingWater) / sp.volume) * 100));
-
-        document.getElementById("moneyVal").textContent = fmtMoney(st.money);
-        document.getElementById("seaName").textContent = sp.name;
-        document.getElementById("seaRemain").textContent = `残量 ${fmtVol(st.remainingWater)}`;
-        document.getElementById("pctLabel").textContent = `干上がり度 ${pctDrained.toFixed(1)}%`;
-        document.getElementById("needleLabel").textContent = `黄金の針：${st.needlesFound}本 (×${needleBonusMult().toFixed(2)})`;
-        document.getElementById("remainFill").style.width = `${100 - pctDrained}%`;
-
+        const pct = Math.min(100, Math.max(0, ((st.totalSand - st.remainingSand) / st.totalSand) * 100));
+        document.getElementById("goldVal").textContent = fmtMoney(st.gold);
+        document.getElementById("remainText").textContent = `砂漠残量: ${fmtGrains(st.remainingSand)} 粒`;
+        document.getElementById("pctText").textContent = `${pct.toFixed(1)}%`;
+        document.getElementById("remainFill").style.width = `${100 - pct}%`;
+        document.getElementById("needleBadge").textContent = `🪡 ${st.needles} (×${needleMult().toFixed(1)})`;
         document.getElementById("muteBtn").textContent = st.muted ? "🔇" : "🔊";
-        document.getElementById("nextSeaBtn").classList.toggle("show", st.remainingWater <= 0);
 
-        const cs = costSuction();
-        document.getElementById("lvSuction").textContent = `Lv.${st.suctionLv}`;
-        document.getElementById("costSuction").textContent = fmtMoney(cs);
-        document.getElementById("btnSuction").className = "upg-btn " + (st.money >= cs ? "can" : "off");
+        const sBtn = document.getElementById("stormBtn");
+        sBtn.classList.remove("ready", "active");
+        if (stormSec > 0) {
+          sBtn.classList.add("active");
+          document.getElementById("stormSub").textContent = `${Math.ceil(stormSec)}s`;
+        } else if (st.stormCharge >= 100) {
+          sBtn.classList.add("ready");
+          document.getElementById("stormSub").textContent = "発動可！";
+        } else {
+          document.getElementById("stormSub").textContent = `${Math.floor(st.stormCharge)}%`;
+        }
 
-        const cv = costVortex();
-        document.getElementById("lvVortex").textContent = `Lv.${st.vortexLv}`;
-        document.getElementById("costVortex").textContent = fmtMoney(cv);
-        document.getElementById("btnVortex").className = "upg-btn " + (st.money >= cv ? "can" : "off");
+        const setUpg = (boxId, lvId, costId, lvText, costVal) => {
+          document.getElementById(lvId).textContent = lvText;
+          document.getElementById(costId).textContent = fmtMoney(costVal);
+          const box = document.getElementById(boxId);
+          box.classList.toggle("can", st.gold >= costVal);
+          box.classList.toggle("off", st.gold < costVal);
+        };
 
-        const ca = costAuto();
-        document.getElementById("lvAuto").textContent = `Lv.${st.autoLv}`;
-        document.getElementById("costAuto").textContent = fmtMoney(ca);
-        document.getElementById("btnAuto").className = "upg-btn " + (st.money >= ca ? "can" : "off");
-
-        const cl = costLoot();
-        document.getElementById("lvLoot").textContent = `Lv.${st.lootLv}`;
-        document.getElementById("costLoot").textContent = fmtMoney(cl);
-        document.getElementById("btnLoot").className = "upg-btn " + (st.money >= cl ? "can" : "off");
+        setUpg("uPower", "lPower", "cPower", `Lv.${st.powerLv}`, costPower());
+        setUpg("uRadius", "lRadius", "cRadius", `Lv.${st.radiusLv}`, costRadius());
+        setUpg("uSpeed", "lSpeed", "cSpeed", `Lv.${st.speedLv}`, costSpeed());
+        setUpg("uDrone", "lDrone", "cDrone", `${st.droneCount}機`, costDrone());
+        setUpg("uPurity", "lPurity", "cPurity", `×${purityMult().toFixed(1)}`, costPurity());
       }
 
+      /* 吸収処理ヘルパー */
+      function absorbSand(amount, sourcePos, bonusKind) {
+        if (st.remainingSand <= 0) return;
+        const actual = Math.min(st.remainingSand, amount);
+        st.remainingSand -= actual;
+
+        const basePay = Math.max(1, (actual / st.totalSand) * 900 * purityMult());
+        if (bonusKind === "needle") {
+          st.needles += 1;
+          st.gold += basePay * 18;
+          SFX.needle();
+          toast(`🪡 伝説の「黄金の針」を発掘！（全効率 ×${needleMult().toFixed(1)}）`);
+        } else if (bonusKind === "gold") {
+          st.gold += basePay * 5;
+          SFX.absorb();
+        } else {
+          st.gold += basePay;
+          if (Math.random() < 0.25) SFX.absorb();
+        }
+
+        if (stormSec <= 0) {
+          st.stormCharge = Math.min(100, st.stormCharge + (actual / st.totalSand) * 420);
+        }
+
+        if (sourcePos) spawnSuctionParticle(sourcePos);
+
+        if (st.remainingSand <= 0) {
+          st.remainingSand = 0;
+          document.getElementById("clearModal").classList.add("open");
+        }
+      }
+
+      /* 60fps メイン3Dループ */
       let prevTime = performance.now();
 
-      function renderLoop(now) {
+      function animate(now) {
         const dt = Math.min(0.05, (now - prevTime) / 1000);
         prevTime = now;
 
-        const autoRate = autoDrainPerSec();
-        if (autoRate > 0 && st.remainingWater > 0) {
-          drainWater(autoRate * dt, 180, 140, false);
+        if (stormSec > 0) {
+          stormSec = Math.max(0, stormSec - dt);
+          stormMesh.visible = true;
+          stormMesh.rotation.y += dt * 10;
+        } else {
+          stormMesh.visible = false;
         }
 
-        const stage = document.getElementById("seaStage");
-        const w = Math.max(1, stage.clientWidth);
-        const h = Math.max(1, stage.clientHeight);
-        const sp = seaSpec(st.seaIndex);
-        const ratioRemaining = Math.max(0, Math.min(1, st.remainingWater / sp.volume));
+        // 砂漠全体の残量に応じて砂面の高さを沈下させる
+        const remainRatio = Math.max(0, Math.min(1, st.remainingSand / st.totalSand));
+        sandLayer.position.y = -0.35 + remainRatio * 4.55;
 
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        // 入力ベクトル統合（スティック + キーボード）
+        let ix = moveVec.x;
+        let iy = moveVec.y;
+        if (keys["KeyW"] || keys["ArrowUp"]) iy -= 1;
+        if (keys["KeyS"] || keys["ArrowDown"]) iy += 1;
+        if (keys["KeyA"] || keys["ArrowLeft"]) ix -= 1;
+        if (keys["KeyD"] || keys["ArrowRight"]) ix += 1;
 
-        // 海底の砂地と沈没物（水位が下がるほど露わになる）
-        const bedTop = h * 0.72;
-        const bedGrad = ctx.createLinearGradient(0, bedTop, 0, h);
-        bedGrad.addColorStop(0, sp.bed);
-        bedGrad.addColorStop(1, "#120d08");
-        ctx.fillStyle = bedGrad;
-        ctx.fillRect(0, bedTop, w, h - bedTop);
+        const len = Math.hypot(ix, iy);
+        if (len > 0.05) {
+          const nx = ix / Math.max(1, len);
+          const ny = iy / Math.max(1, len);
+          const forwardX = -Math.sin(camYaw);
+          const forwardZ = -Math.cos(camYaw);
+          const rightX = Math.cos(camYaw);
+          const rightZ = -Math.sin(camYaw);
 
-        // 海底に沈む宝箱・錨・黄金の針のシルエット
-        const treasureY = bedTop + 18;
-        ctx.font = "22px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("⚓", w * 0.22, treasureY);
-        ctx.fillText("🧰", w * 0.52, treasureY + 6);
-        ctx.fillText("🪡", w * 0.8, treasureY - 2);
+          const wx = rightX * nx + forwardX * (-ny);
+          const wz = rightZ * nx + forwardZ * (-ny);
+          const spd = moveSpeed();
 
-        // 海水レイヤー（残量比率で水位が上下）
-        const waterTop = h * (0.14 + (1 - ratioRemaining) * 0.68);
-        if (ratioRemaining > 0.002) {
-          const wGrad = ctx.createLinearGradient(0, waterTop, 0, h);
-          wGrad.addColorStop(0, sp.water);
-          wGrad.addColorStop(1, sp.deep);
-          ctx.fillStyle = wGrad;
-          drawRoundRect(0, waterTop, w, h - waterTop, 0);
-          ctx.fill();
+          playerGroup.position.x = Math.max(-HALF_WORLD + 3, Math.min(HALF_WORLD - 3, playerGroup.position.x + wx * spd * dt));
+          playerGroup.position.z = Math.max(-HALF_WORLD + 3, Math.min(HALF_WORLD - 3, playerGroup.position.z + wz * spd * dt));
+          playerGroup.rotation.y = Math.atan2(wx, wz);
+        }
 
-          // 波紋ライン
-          ctx.strokeStyle = "rgba(186, 230, 253, 0.55)";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          const waveAmp = 4;
-          const phase = now * 0.004;
-          for (let x = 0; x <= w; x += 12) {
-            const wy = waterTop + Math.sin(x * 0.04 + phase) * waveAmp;
-            if (x === 0) ctx.moveTo(x, wy);
-            else ctx.lineTo(x, wy);
+        // プレイヤーの高さを砂面に追従
+        const groundY = Math.max(0.1, sandLayer.position.y);
+        playerGroup.position.y = groundY;
+
+        // 吸引リングサイズ反映
+        const rad = suctionRadius();
+        suctionRing.scale.set(rad, rad, 1);
+
+        // ローバー周辺の砂山・黄金・針を吸引
+        const rate = suctionRate();
+        for (let i = dunes.length - 1; i >= 0; i--) {
+          const d = dunes[i];
+          d.mesh.position.y = groundY + (d.kind === "needle" ? 1.5 : 0.9 * d.scale);
+          if (d.kind !== "sand") d.mesh.rotation.y += dt * 2.2;
+
+          const dist = Math.hypot(d.mesh.position.x - playerGroup.position.x, d.mesh.position.z - playerGroup.position.z);
+          if (dist <= rad) {
+            d.hp -= dt * (1.8 + st.powerLv * 0.25);
+            d.mesh.scale.setScalar(Math.max(0.15, d.scale * (d.hp / d.maxHp)));
+            absorbSand(rate * dt * 0.35, d.mesh.position, "none");
+
+            if (d.hp <= 0) {
+              absorbSand(rate * 0.65, d.mesh.position, d.kind);
+              scene.remove(d.mesh);
+              dunes.splice(i, 1);
+              if (st.remainingSand > st.totalSand * 0.04) {
+                spawnDuneNode(d.kind === "needle" ? 0 : 10);
+              }
+            }
           }
-          ctx.stroke();
         }
 
-        // 渦潮リング描画
-        for (let i = ripples.length - 1; i >= 0; i--) {
-          const rp = ripples[i];
-          rp.life -= dt;
-          if (rp.life <= 0) { ripples.splice(i, 1); continue; }
-          rp.r += (rp.maxR - rp.r) * 10 * dt;
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, rp.life * 2.5);
-          ctx.strokeStyle = "#7dd3fc";
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
+        // 自律ドローンの周回＆自動吸引
+        droneMeshes.forEach((dr, idx) => {
+          dr.angle += dt * 1.4;
+          const orbitR = 7 + (idx % 3) * 4;
+          const a = dr.angle + (idx * Math.PI * 2) / Math.max(1, droneMeshes.length);
+          dr.mesh.position.set(
+            playerGroup.position.x + Math.cos(a) * orbitR,
+            groundY + 2.6 + Math.sin(now * 0.005 + idx) * 0.4,
+            playerGroup.position.z + Math.sin(a) * orbitR
+          );
+          dr.mesh.rotation.y += dt * 3;
+        });
+
+        if (st.droneCount > 0 && st.remainingSand > 0) {
+          absorbSand(rate * 0.22 * st.droneCount * dt, null, "none");
         }
 
-        // 水滴パーティクル
-        for (let i = drops.length - 1; i >= 0; i--) {
-          const dr = drops[i];
-          dr.life -= dt;
-          if (dr.life <= 0) { drops.splice(i, 1); continue; }
-          dr.vy += 320 * dt;
-          dr.x += dr.vx * dt;
-          dr.y += dr.vy * dt;
-          ctx.fillStyle = dr.color;
-          ctx.globalAlpha = Math.min(1, dr.life * 2.2);
-          ctx.beginPath();
-          ctx.arc(dr.x, dr.y, 4, 0, Math.PI * 2);
-          ctx.fill();
+        // 吸い込みパーティクル更新
+        for (let i = flyParticles.length - 1; i >= 0; i--) {
+          const fp = flyParticles[i];
+          fp.t += dt * 3.2;
+          if (fp.t >= 1) {
+            scene.remove(fp.mesh);
+            flyParticles.splice(i, 1);
+            continue;
+          }
+          fp.mesh.position.lerp(playerGroup.position, fp.t);
         }
-        ctx.globalAlpha = 1;
 
-        // 浮遊テキスト
-        for (let i = floatNums.length - 1; i >= 0; i--) {
-          const fn = floatNums[i];
-          fn.life -= dt;
-          if (fn.life <= 0) { floatNums.splice(i, 1); continue; }
-          fn.y -= 38 * dt;
-          ctx.font = "900 14px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillStyle = fn.color;
-          ctx.globalAlpha = Math.min(1, fn.life * 1.8);
-          ctx.fillText(fn.text, fn.x, fn.y);
-        }
-        ctx.globalAlpha = 1;
+        // 三人称追従カメラ更新
+        const camDist = 19;
+        const cx = playerGroup.position.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
+        const cy = playerGroup.position.y + Math.sin(camPitch) * camDist + 3;
+        const cz = playerGroup.position.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+        camera.position.lerp(new THREE.Vector3(cx, cy, cz), 0.16);
+        camera.lookAt(playerGroup.position.x, playerGroup.position.y + 1.4, playerGroup.position.z);
 
-        requestAnimationFrame(renderLoop);
+        renderer.render(scene, camera);
+        syncUI();
+        requestAnimationFrame(animate);
       }
 
-      window.addEventListener("resize", resize);
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
       setInterval(save, 4000);
       window.addEventListener("pagehide", save);
 
       load();
-      resize();
+      syncDroneMeshes();
       syncUI();
-      requestAnimationFrame(renderLoop);
+      requestAnimationFrame(animate);
     })();
   </script>
 </body>
