@@ -5,16 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#1c130b" />
-  <title>GRAIN BY GRAIN 3D | 砂漠の砂を一粒ずつ集める</title>
+  <meta name="theme-color" content="#1c1209" />
+  <title>GRAIN BY GRAIN 3D | 黄金砂漠と8本の針</title>
   <style>
     :root {
-      --bg: #1c130b;
-      --panel: rgba(18, 13, 9, 0.82);
-      --border: rgba(251, 191, 36, 0.36);
+      --bg: #1c1209;
+      --panel: rgba(16, 11, 7, 0.84);
+      --border: rgba(251, 191, 36, 0.38);
       --gold: #fde047;
       --amber: #f59e0b;
       --cyan: #38bdf8;
+      --emerald: #34d399;
       --rose: #fb7185;
       --text: #fffbeb;
       --muted: #cbd5e1;
@@ -46,20 +47,20 @@
       touch-action: none;
     }
 
-    /* 中央照準（レティクル） */
+    /* 中央照準 */
     .crosshair {
       position: fixed;
       left: 50%;
-      top: 48%;
-      width: 22px;
-      height: 22px;
-      margin-left: -11px;
-      margin-top: -11px;
-      border: 1.5px solid rgba(254, 240, 138, 0.72);
+      top: 47%;
+      width: 24px;
+      height: 24px;
+      margin-left: -12px;
+      margin-top: -12px;
+      border: 1.5px solid rgba(254, 240, 138, 0.78);
       border-radius: 50%;
       pointer-events: none;
       z-index: 15;
-      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.55);
       transition: transform 0.08s ease-out, border-color 0.1s;
     }
 
@@ -77,7 +78,7 @@
     }
 
     .crosshair.grabbing {
-      transform: scale(0.75);
+      transform: scale(0.72);
       border-color: #38bdf8;
     }
 
@@ -88,11 +89,11 @@
       left: 0;
       right: 0;
       padding: calc(env(safe-area-inset-top) + 8px) 12px 8px;
-      background: linear-gradient(180deg, rgba(12, 8, 5, 0.84) 0%, rgba(12, 8, 5, 0) 100%);
+      background: linear-gradient(180deg, rgba(10, 7, 4, 0.86) 0%, rgba(10, 7, 4, 0) 100%);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 7px;
       pointer-events: none;
       z-index: 20;
     }
@@ -123,7 +124,7 @@
 
     .remain-box {
       flex: 1;
-      max-width: 290px;
+      max-width: 280px;
       background: var(--panel);
       border: 1px solid var(--border);
       backdrop-filter: blur(10px);
@@ -135,7 +136,7 @@
     .remain-head {
       display: flex;
       justify-content: space-between;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       color: var(--text);
       margin-bottom: 3px;
@@ -179,12 +180,12 @@
     .stick-zone {
       position: fixed;
       left: 16px;
-      bottom: calc(env(safe-area-inset-bottom) + 96px);
+      bottom: calc(env(safe-area-inset-bottom) + 98px);
       width: 104px;
       height: 104px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.06);
-      border: 1.5px solid rgba(253, 224, 71, 0.34);
+      border: 1.5px solid rgba(253, 224, 71, 0.36);
       z-index: 25;
       touch-action: none;
     }
@@ -199,22 +200,22 @@
       margin-top: -21px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #fef08a, #d97706);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
       pointer-events: none;
     }
 
-    /* 右下「集める / 長押し連続回収」ボタン */
+    /* 右下集めるボタン */
     .gather-btn {
       position: fixed;
       right: 16px;
       bottom: calc(env(safe-area-inset-bottom) + 98px);
-      width: 96px;
-      height: 96px;
+      width: 98px;
+      height: 98px;
       border-radius: 50%;
       border: 2px solid #fef08a;
       background: radial-gradient(circle at 35% 35%, #f59e0b, #92400e);
       color: #fff;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 900;
       display: flex;
       flex-direction: column;
@@ -240,7 +241,7 @@
       right: 0;
       bottom: 0;
       padding: 7px 8px calc(env(safe-area-inset-bottom) + 8px);
-      background: rgba(12, 8, 5, 0.9);
+      background: rgba(12, 8, 5, 0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
@@ -288,7 +289,7 @@
       top: calc(env(safe-area-inset-top) + 70px);
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(14, 10, 6, 0.94);
+      background: rgba(14, 10, 6, 0.95);
       border: 1px solid var(--gold);
       color: var(--gold);
       padding: 6px 16px;
@@ -307,7 +308,7 @@
     .modal-mask {
       position: fixed;
       inset: 0;
-      background: rgba(6, 4, 2, 0.85);
+      background: rgba(6, 4, 2, 0.86);
       display: none;
       align-items: center;
       justify-content: center;
@@ -319,15 +320,25 @@
 
     .modal-box {
       width: 100%;
-      max-width: 390px;
+      max-width: 400px;
       background: #17110b;
       border: 1px solid var(--gold);
       border-radius: 16px;
       padding: 18px;
+      max-height: 84dvh;
+      overflow-y: auto;
     }
 
     .modal-h { margin: 0 0 10px; font-size: 16px; font-weight: 900; color: var(--gold); }
     .modal-p { font-size: 12px; line-height: 1.58; color: #fefce8; margin-bottom: 14px; }
+    .log-entry {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
+      font-size: 11px;
+      line-height: 1.45;
+    }
     .modal-row { display: flex; gap: 8px; }
     .m-btn {
       flex: 1;
@@ -357,7 +368,7 @@
 
     <div class="remain-box">
       <div class="remain-head">
-        <span id="remainText">砂粒残数: 8,000 / 8,000 粒</span>
+        <span id="remainText">砂粒残数: 24,000 / 24,000 粒</span>
         <span id="pctText">0.0%</span>
       </div>
       <div class="remain-track">
@@ -366,7 +377,8 @@
     </div>
 
     <div class="hud-btns">
-      <button class="h-btn" type="button" id="needleBadge">🪡 0/5</button>
+      <button class="h-btn" type="button" id="needleBadge">🪡 0/8</button>
+      <button class="h-btn" type="button" id="logBtn">記録</button>
       <button class="h-btn" type="button" id="muteBtn">🔊</button>
       <button class="h-btn" type="button" id="helpBtn">?</button>
     </div>
@@ -377,11 +389,11 @@
     <div class="stick-knob" id="stickKnob"></div>
   </div>
 
-  <!-- 右下集めるボタン（タップ／長押し連続回収） -->
+  <!-- 右下集めるボタン -->
   <button class="gather-btn" type="button" id="gatherBtn">
     <span style="font-size:20px;">✋</span>
     <span id="toolLabel">素手で摘む</span>
-    <span id="perGrabLabel" style="font-size:9.5px;opacity:0.9;">1粒ずつ</span>
+    <span id="perGrabLabel" style="font-size:9.5px;opacity:0.92;">1粒ずつ</span>
   </button>
 
   <!-- 下部5アップグレード -->
@@ -393,7 +405,7 @@
     </div>
     <div class="upg-item" id="uRadius">
       <div class="u-n">摘み範囲</div>
-      <div class="u-l" id="lRadius">極小</div>
+      <div class="u-l" id="lRadius">1.5m</div>
       <div class="u-c" id="cRadius">¥30</div>
     </div>
     <div class="upg-item" id="uSpeed">
@@ -413,12 +425,23 @@
     </div>
   </div>
 
+  <!-- 発掘記録モーダル -->
+  <div class="modal-mask" id="logModal">
+    <div class="modal-box">
+      <h3 class="modal-h">📜 砂漠の発掘記録</h3>
+      <div id="logEntries"></div>
+      <div class="modal-row">
+        <button class="m-btn" type="button" id="closeLogBtn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 完全制覇モーダル -->
   <div class="modal-mask" id="clearModal">
     <div class="modal-box">
-      <h3 class="modal-h">🏆 砂漠の砂粒をすべて集めきった！</h3>
+      <h3 class="modal-h">🏆 24,000粒の砂漠をすべて集めきった！</h3>
       <div class="modal-p">
-        広大な砂漠に敷き詰められたすべての砂粒を回収し、埋もれていた古代遺跡と5本の「黄金の針」を完全に掘り起こしました！
+        広大な砂漠に敷き詰められたすべての砂粒を回収し、古代遺跡の床と8本の「黄金の針」を完全に掘り起こしました！
       </div>
       <div class="modal-row">
         <button class="m-btn gold" type="button" id="newCycleBtn">報酬倍率UPで次の砂漠へ</button>
@@ -432,9 +455,9 @@
       <h3 class="modal-h">GRAIN BY GRAIN 3D 遊び方</h3>
       <div class="modal-p">
         ・<strong>画面右側をドラッグ</strong>して視点を動かし、中央の照準を砂粒に合わせます。<br>
-        ・<strong>右下の「✋ 素手で摘む」ボタン（または地面タップ）</strong>で、手元の手が伸びて砂粒を1粒ずつ回収します。<br>
-        ・稼いだ資金で<strong>「手元の道具（素手→スプーン→スコップ→吸引機）」</strong>を進化させると一度に集められる粒数が増えます。<br>
-        ・砂粒の下には<strong>5本の「黄金の針（🪡）」</strong>が埋まっています。すべて見つけて砂漠を空にしましょう！
+        ・<strong>右下の「✋ 素手で摘む」ボタン（または地面タップ）</strong>で、画面手前の手が伸びて砂粒を1粒ずつ回収します。<br>
+        ・<strong>「手元の道具」</strong>を育てると、素手→木スプーン→鉄スコップ→小型吸引機→大型バキューム→黄金竜巻ノズルへと進化します。<br>
+        ・砂粒の下には<strong>8本の「黄金の針（🪡）」</strong>と古代の遺物が埋まっています。
       </div>
       <div class="modal-row">
         <button class="m-btn danger" type="button" id="resetBtn">データ初期化</button>
@@ -454,18 +477,29 @@
         return;
       }
 
-      const SAVE_KEY = "grain_by_grain_fps_v1";
-      const GRAIN_COUNT = 8000;
-      const FIELD_RADIUS = 38;
-      const NEEDLE_TOTAL = 5;
+      const SAVE_KEY = "grain_by_grain_grand_v1";
+      const GRAIN_COUNT = 24000;
+      const FIELD_RADIUS = 56;
+      const NEEDLE_TOTAL = 8;
 
       const TOOL_TIERS = [
-        { name: "素手", grab: 1, reach: 1.4 },
-        { name: "木スプーン", grab: 4, reach: 2.0 },
-        { name: "鉄スコップ", grab: 14, reach: 2.8 },
-        { name: "小型吸引機", grab: 42, reach: 3.8 },
-        { name: "大型バキューム", grab: 120, reach: 5.2 },
-        { name: "黄金竜巻ノズル", grab: 350, reach: 7.2 }
+        { name: "素手", grab: 1, reach: 1.5 },
+        { name: "木スプーン", grab: 5, reach: 2.1 },
+        { name: "鉄スコップ", grab: 18, reach: 2.9 },
+        { name: "小型吸引機", grab: 55, reach: 4.0 },
+        { name: "大型バキューム", grab: 160, reach: 5.5 },
+        { name: "黄金竜巻ノズル", grab: 480, reach: 7.6 }
+      ];
+
+      const RELIC_NOTES = [
+        "第1の針：風紋の奥に眠っていた細身の黄金針。",
+        "第2の針：古びた旅人の水筒の脇から出た針。",
+        "第3の針：崩れた石畳の隙間から光る針。",
+        "第4の針：黄金砂が厚く積もった谷底の針。",
+        "第5の針：遠いアーチ影の砂の下に埋もれた針。",
+        "第6の針：乾いた河床の砂粒に混ざる針。",
+        "第7の針：太陽を反射する鋭い純金の針。",
+        "第8の針：砂漠の最深部に隠された最後の針。"
       ];
 
       function numSafe(v, fb, min = 0) {
@@ -490,6 +524,7 @@
           helperCount: 0,
           valueLv: 1,
           needlesFound: 0,
+          foundIndices: [],
           muted
         };
       }
@@ -497,7 +532,6 @@
       let st = initialState();
       let toastTimer = null;
 
-      /* Web Audio 繊細な砂粒音 */
       const SFX = (function () {
         let ctx = null;
         function ac() {
@@ -529,10 +563,10 @@
         return {
           pick() {
             const j = 0.9 + Math.random() * 0.2;
-            tone(520 * j, 820 * j, 0.04, "sine", 0.05);
+            tone(520 * j, 840 * j, 0.04, "sine", 0.048);
           },
           goldGrain() {
-            tone(880, 1480, 0.1, "triangle", 0.08);
+            tone(880, 1520, 0.1, "triangle", 0.08);
           },
           needle() {
             tone(660, 1320, 0.2, "triangle", 0.12);
@@ -578,36 +612,28 @@
         toastTimer = setTimeout(() => el.classList.remove("show"), 1900);
       }
 
-      function currentTool() {
-        return TOOL_TIERS[Math.min(TOOL_TIERS.length - 1, st.toolLv)];
-      }
-      function grabCount() {
-        return currentTool().grab;
-      }
-      function grabRadius() {
-        return currentTool().reach + (st.radiusLv - 1) * 0.45;
-      }
-      function walkSpeed() {
-        return 8.5 + (st.speedLv - 1) * 1.4;
-      }
+      function currentTool() { return TOOL_TIERS[Math.min(TOOL_TIERS.length - 1, st.toolLv)]; }
+      function grabCount() { return currentTool().grab; }
+      function grabRadius() { return currentTool().reach + (st.radiusLv - 1) * 0.45; }
+      function walkSpeed() { return 9.0 + (st.speedLv - 1) * 1.45; }
       function grainPrice() {
         const needleBoost = 1 + st.needlesFound * 0.3;
         return Math.max(1, Math.floor((1 + (st.valueLv - 1) * 1.2) * st.permMult * needleBoost));
       }
 
-      function costTool() { return st.toolLv >= TOOL_TIERS.length - 1 ? Infinity : Math.floor(15 * Math.pow(3.6, st.toolLv)); }
+      function costTool() { return st.toolLv >= TOOL_TIERS.length - 1 ? Infinity : Math.floor(15 * Math.pow(3.5, st.toolLv)); }
       function costRadius() { return Math.floor(30 * Math.pow(1.45, st.radiusLv - 1)); }
       function costSpeed() { return Math.floor(25 * Math.pow(1.4, st.speedLv - 1)); }
       function costHelper() { return Math.floor(60 * Math.pow(1.55, st.helperCount)); }
       function costValue() { return Math.floor(20 * Math.pow(1.42, st.valueLv - 1)); }
 
-      /* Three.js シーン構築（一人称視点 FPS + 太陽と砂漠の陰影） */
+      /* Three.js 壮大な砂漠ワールド＋一人称視点手元構築 */
       const container = document.getElementById("viewport");
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0xd99b52);
-      scene.fog = new THREE.FogExp2(0xd99b52, 0.014);
+      scene.fog = new THREE.FogExp2(0xd99b52, 0.011);
 
-      const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.05, 180);
+      const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.05, 220);
       camera.rotation.order = "YXZ";
       scene.add(camera);
 
@@ -620,7 +646,7 @@
       renderer.toneMappingExposure = 1.08;
       container.appendChild(renderer.domElement);
 
-      // 砂漠の空グラデーションドーム
+      // 砂漠の空ドーム
       (function buildSky() {
         const c = document.createElement("canvas");
         c.width = 16;
@@ -637,31 +663,45 @@
         const tex = new THREE.CanvasTexture(c);
         tex.colorSpace = THREE.SRGBColorSpace;
         const sky = new THREE.Mesh(
-          new THREE.SphereGeometry(140, 24, 16),
+          new THREE.SphereGeometry(180, 24, 16),
           new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, depthWrite: false, fog: false })
         );
         scene.add(sky);
       })();
 
-      // ライティング
-      const hemi = new THREE.HemisphereLight(0xfff7ed, 0x78350f, 1.05);
+      const hemi = new THREE.HemisphereLight(0xfff7ed, 0x78350f, 1.08);
       scene.add(hemi);
 
-      const sun = new THREE.DirectionalLight(0xfffbeb, 1.85);
-      sun.position.set(28, 46, 22);
+      const sun = new THREE.DirectionalLight(0xfffbeb, 1.9);
+      sun.position.set(36, 54, 28);
       sun.castShadow = true;
       sun.shadow.mapSize.width = 1024;
       sun.shadow.mapSize.height = 1024;
-      sun.shadow.camera.near = 5;
-      sun.shadow.camera.far = 110;
-      const d = 42;
+      sun.shadow.camera.near = 6;
+      sun.shadow.camera.far = 140;
+      const d = 56;
       sun.shadow.camera.left = -d;
       sun.shadow.camera.right = d;
       sun.shadow.camera.top = d;
       sun.shadow.camera.bottom = -d;
       scene.add(sun);
 
-      // 砂漠の岩盤地面（砂粒を拾い切ったあとに露出する古代石床）
+      // 遠景の古代巨石アーチ・風化柱（広大な砂漠のランドマーク）
+      const ruinMat = new THREE.MeshStandardMaterial({ color: 0x8c6d4f, roughness: 0.88 });
+      const archGroup = new THREE.Group();
+      const leftCol = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.1, 14, 10), ruinMat);
+      leftCol.position.set(-6, 7, -48);
+      leftCol.castShadow = true;
+      const rightCol = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.1, 14, 10), ruinMat);
+      rightCol.position.set(6, 7, -48);
+      rightCol.castShadow = true;
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(16, 1.8, 3.2), ruinMat);
+      lintel.position.set(0, 14.5, -48);
+      lintel.castShadow = true;
+      archGroup.add(leftCol, rightCol, lintel);
+      scene.add(archGroup);
+
+      // 砂粒の下に広がる古代石床
       function createBedrockTexture() {
         const sz = 256;
         const cv = document.createElement("canvas");
@@ -670,54 +710,53 @@
         const cx = cv.getContext("2d");
         cx.fillStyle = "#5c432c";
         cx.fillRect(0, 0, sz, sz);
-        for (let i = 0; i < 3000; i++) {
-          cx.fillStyle = Math.random() > 0.5 ? "rgba(255,240,210,0.08)" : "rgba(25,15,8,0.12)";
+        for (let i = 0; i < 3200; i++) {
+          cx.fillStyle = Math.random() > 0.5 ? "rgba(255,240,210,0.08)" : "rgba(25,15,8,0.13)";
           cx.fillRect(Math.random() * sz, Math.random() * sz, 2, 2);
         }
-        // 古代の幾何学ライン
-        cx.strokeStyle = "rgba(251, 191, 36, 0.22)";
+        cx.strokeStyle = "rgba(251, 191, 36, 0.24)";
         cx.lineWidth = 2;
         cx.strokeRect(16, 16, sz - 32, sz - 32);
         const t = new THREE.CanvasTexture(cv);
         t.wrapS = t.wrapT = THREE.RepeatWrapping;
-        t.repeat.set(14, 14);
+        t.repeat.set(18, 18);
         t.colorSpace = THREE.SRGBColorSpace;
         return t;
       }
 
       const groundTex = createBedrockTexture();
       const groundMesh = new THREE.Mesh(
-        new THREE.CircleGeometry(FIELD_RADIUS + 8, 48),
+        new THREE.CircleGeometry(FIELD_RADIUS + 26, 64),
         new THREE.MeshStandardMaterial({ map: groundTex, bumpMap: groundTex, bumpScale: 0.08, roughness: 0.9 })
       );
       groundMesh.rotation.x = -Math.PI / 2;
       groundMesh.receiveShadow = true;
       scene.add(groundMesh);
 
-      // 埋もれている5本の「黄金の針」（砂粒が削れると姿を現す）
+      // 8本の「黄金の針」
       const needles = [];
-      const needleGeo = new THREE.CylinderGeometry(0.03, 0.004, 1.35, 10);
+      const needleGeo = new THREE.CylinderGeometry(0.035, 0.005, 1.5, 10);
       const needleMat = new THREE.MeshStandardMaterial({
         color: 0xfef08a,
         emissive: 0xf59e0b,
-        emissiveIntensity: 0.85,
+        emissiveIntensity: 0.9,
         metalness: 0.95,
         roughness: 0.1
       });
 
       for (let i = 0; i < NEEDLE_TOTAL; i++) {
-        const ang = (i / NEEDLE_TOTAL) * Math.PI * 2 + 0.5;
-        const dist = 7 + (i * 5.2);
+        const ang = (i / NEEDLE_TOTAL) * Math.PI * 2 + 0.35;
+        const dist = 8 + (i * 5.4);
         const m = new THREE.Mesh(needleGeo, needleMat);
         m.position.set(Math.cos(ang) * dist, 0.35, Math.sin(ang) * dist);
         m.rotation.z = 0.28;
         m.rotation.y = ang;
         m.castShadow = true;
         scene.add(m);
-        needles.push({ mesh: m, found: false });
+        needles.push({ mesh: m, found: false, note: RELIC_NOTES[i] });
       }
 
-      /* 8,000粒の細やかな粒子状3D砂粒（InstancedMesh） */
+      /* 24,000粒の細やかな粒子状3D砂粒（InstancedMesh） */
       const grainGeo = new THREE.DodecahedronGeometry(0.16, 0);
       const grainMat = new THREE.MeshStandardMaterial({
         color: 0xffffff,
@@ -725,7 +764,6 @@
         metalness: 0.08
       });
       const grainInstanced = new THREE.InstancedMesh(grainGeo, grainMat, GRAIN_COUNT);
-      grainInstanced.castShadow = false;
       grainInstanced.receiveShadow = true;
       scene.add(grainInstanced);
 
@@ -737,20 +775,18 @@
       function initGrains() {
         remainingGrains = GRAIN_COUNT;
         for (let i = 0; i < GRAIN_COUNT; i++) {
-          // 中心付近〜広範囲に自然な砂丘密度で配置
           const r = Math.sqrt(Math.random()) * FIELD_RADIUS;
           const theta = Math.random() * Math.PI * 2;
           const x = Math.cos(theta) * r;
           const z = Math.sin(theta) * r;
 
-          // 砂丘の起伏に合わせて重なり合う層を作る
           const moundHeight =
-            Math.max(0, Math.sin(x * 0.14) * Math.cos(z * 0.14)) * 0.55 +
-            Math.random() * 0.22;
+            Math.max(0, Math.sin(x * 0.11) * Math.cos(z * 0.11)) * 0.65 +
+            Math.random() * 0.24;
           const y = 0.1 + moundHeight;
 
-          const isGoldGrain = Math.random() < 0.06;
-          const scale = isGoldGrain ? 1.15 : (0.75 + Math.random() * 0.55);
+          const isGoldGrain = Math.random() < 0.07;
+          const scale = isGoldGrain ? 1.18 : (0.72 + Math.random() * 0.58);
 
           grainData[i] = {
             active: true,
@@ -771,8 +807,7 @@
           if (isGoldGrain) {
             tmpColor.setHex(0xffe047);
           } else {
-            // 1粒ごとに微妙に異なるリアルな砂色のゆらぎ
-            const shade = 0.86 + Math.random() * 0.22;
+            const shade = 0.85 + Math.random() * 0.24;
             tmpColor.setRGB(0.89 * shade, 0.62 * shade, 0.30 * shade);
           }
           grainInstanced.setColorAt(i, tmpColor);
@@ -783,7 +818,23 @@
 
       initGrains();
 
-      /* 一人称視点（FPS）：画面手前の「主人公の右手＆道具」モデル */
+      // 空中に舞う微細な砂塵パーティクル
+      const dustCount = 260;
+      const dustPos = new Float32Array(dustCount * 3);
+      for (let i = 0; i < dustCount; i++) {
+        dustPos[i * 3] = (Math.random() - 0.5) * 90;
+        dustPos[i * 3 + 1] = 0.5 + Math.random() * 14;
+        dustPos[i * 3 + 2] = (Math.random() - 0.5) * 90;
+      }
+      const dustGeo = new THREE.BufferGeometry();
+      dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+      const dustPoints = new THREE.Points(
+        dustGeo,
+        new THREE.PointsMaterial({ color: 0xfde68a, size: 0.18, transparent: true, opacity: 0.45 })
+      );
+      scene.add(dustPoints);
+
+      /* 一人称視点（FPS）：画面手前の「主人公の右手＆道具＆手元の砂溜まり」 */
       const handRig = new THREE.Group();
       handRig.position.set(0.32, -0.28, -0.58);
       camera.add(handRig);
@@ -791,35 +842,40 @@
       const skinMat = new THREE.MeshStandardMaterial({ color: 0xd99b72, roughness: 0.65 });
       const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.9 });
       const woodMat = new THREE.MeshStandardMaterial({ color: 0x854d0e, roughness: 0.75 });
-      const ironMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.28 });
-      const goldToolMat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xd97706, emissiveIntensity: 0.5, metalness: 0.9, roughness: 0.15 });
+      const ironMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.82, roughness: 0.26 });
+      const goldToolMat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xd97706, emissiveIntensity: 0.55, metalness: 0.92, roughness: 0.14 });
 
-      // 前腕・袖
-      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.072, 0.42, 12), sleeveMat);
+      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.074, 0.44, 12), sleeveMat);
       forearm.rotation.x = Math.PI * 0.42;
       forearm.position.set(0.04, -0.08, 0.16);
       handRig.add(forearm);
 
-      // 手のひら
-      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.042, 0.12), skinMat);
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.044, 0.125), skinMat);
       palm.position.set(0, 0, -0.04);
       handRig.add(palm);
 
-      // 5本の指（つまむ動きをする）
+      // 手のひら・道具に乗る砂の塊（回収するたびに少し膨らむ）
+      const heldSandMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.032, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.85 })
+      );
+      heldSandMesh.position.set(-0.01, 0.02, -0.08);
+      heldSandMesh.scale.setScalar(0.2);
+      handRig.add(heldSandMesh);
+
       const fingers = [];
       for (let f = 0; f < 4; f++) {
-        const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.013, 0.075, 8), skinMat);
+        const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.013, 0.078, 8), skinMat);
         finger.rotation.x = Math.PI * 0.36;
-        finger.position.set(-0.033 + f * 0.022, -0.012, -0.11);
+        finger.position.set(-0.034 + f * 0.022, -0.012, -0.11);
         handRig.add(finger);
         fingers.push(finger);
       }
-      const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.015, 0.065, 8), skinMat);
+      const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.015, 0.066, 8), skinMat);
       thumb.rotation.set(Math.PI * 0.3, 0, -0.5);
-      thumb.position.set(-0.052, -0.018, -0.06);
+      thumb.position.set(-0.053, -0.018, -0.06);
       handRig.add(thumb);
 
-      // 道具メッシュ（レベルに応じて切り替え）
       const toolMeshGroup = new THREE.Group();
       toolMeshGroup.position.set(-0.01, -0.01, -0.14);
       handRig.add(toolMeshGroup);
@@ -828,27 +884,24 @@
         while (toolMeshGroup.children.length > 0) {
           toolMeshGroup.remove(toolMeshGroup.children[0]);
         }
-        if (st.toolLv === 0) return; // 素手
+        if (st.toolLv === 0) return;
         if (st.toolLv === 1) {
-          // 木のスプーン
-          const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.012, 0.24, 8), woodMat);
+          const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.012, 0.25, 8), woodMat);
           handle.rotation.x = Math.PI / 2;
-          const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 8, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), woodMat);
-          bowl.position.z = -0.13;
+          const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), woodMat);
+          bowl.position.z = -0.135;
           toolMeshGroup.add(handle, bowl);
         } else if (st.toolLv === 2) {
-          // 鉄のスコップ
           const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.28, 8), woodMat);
           handle.rotation.x = Math.PI / 2;
-          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.015, 0.14), ironMat);
-          blade.position.z = -0.16;
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.016, 0.145), ironMat);
+          blade.position.z = -0.165;
           toolMeshGroup.add(handle, blade);
         } else {
-          // 吸引ノズル／黄金竜巻ノズル
           const mat = st.toolLv >= 5 ? goldToolMat : ironMat;
-          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.048, 0.28, 12), mat);
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.28, 12), mat);
           body.rotation.x = Math.PI / 2;
-          const mouth = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.1, 14, 1, true), mat);
+          const mouth = new THREE.Mesh(new THREE.ConeGeometry(0.078, 0.1, 14, 1, true), mat);
           mouth.rotation.x = -Math.PI / 2;
           mouth.position.z = -0.18;
           toolMeshGroup.add(body, mouth);
@@ -857,24 +910,23 @@
 
       rebuildHandTool();
 
-      // 手元へ吸い込まれる砂粒エフェクト
       const flyingGrains = [];
       const flyGeo = new THREE.DodecahedronGeometry(0.08, 0);
       const flyMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
 
       function spawnFlyingGrain(worldStart) {
-        if (flyingGrains.length > 45) return;
+        if (flyingGrains.length > 50) return;
         const m = new THREE.Mesh(flyGeo, flyMat);
         m.position.copy(worldStart);
         scene.add(m);
         flyingGrains.push({ mesh: m, t: 0 });
       }
 
-      /* 照準先の地面座標を取得して砂粒を回収 */
       const raycaster = new THREE.Raycaster();
       const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.15);
       const hitPoint = new THREE.Vector3();
       let handReachAnim = 0;
+      let heldSandScale = 0.2;
 
       function harvestAtScreenPoint(ndcX, ndcY) {
         if (remainingGrains <= 0) return;
@@ -883,20 +935,18 @@
         const hit = raycaster.ray.intersectPlane(groundPlane, hitPoint);
         if (!hit) return;
 
-        // プレイヤーの目の前付近までにクランプ（遠すぎる空をクリックしたとき用）
         const dxPlayer = hitPoint.x - playerPos.x;
         const dzPlayer = hitPoint.z - playerPos.z;
         const distFromPlayer = Math.hypot(dxPlayer, dzPlayer);
-        if (distFromPlayer > 14) {
-          hitPoint.x = playerPos.x + (dxPlayer / distFromPlayer) * 10;
-          hitPoint.z = playerPos.z + (dzPlayer / distFromPlayer) * 10;
+        if (distFromPlayer > 16) {
+          hitPoint.x = playerPos.x + (dxPlayer / distFromPlayer) * 11;
+          hitPoint.z = playerPos.z + (dzPlayer / distFromPlayer) * 11;
         }
 
         const maxTake = grabCount();
         const radius = grabRadius();
         const radiusSq = radius * radius;
 
-        // 照準付近の砂粒を近い順に収集
         const candidates = [];
         for (let i = 0; i < GRAIN_COUNT; i++) {
           const g = grainData[i];
@@ -945,20 +995,21 @@
           }
         }
 
+        heldSandScale = Math.min(1.45, heldSandScale + 0.08 * Math.min(4, takeNum));
         grainInstanced.instanceMatrix.needsUpdate = true;
         st.money += earned;
 
         if (gotGold) SFX.goldGrain();
         else SFX.pick();
 
-        // 近くの「黄金の針」が露出していれば回収
-        needles.forEach((nd) => {
+        needles.forEach((nd, nIdx) => {
           if (nd.found) return;
           const distN = Math.hypot(nd.mesh.position.x - hitPoint.x, nd.mesh.position.z - hitPoint.z);
-          if (distN <= radius + 0.8) {
+          if (distN <= radius + 0.9) {
             nd.found = true;
             nd.mesh.visible = false;
             st.needlesFound += 1;
+            if (!st.foundIndices.includes(nIdx)) st.foundIndices.push(nIdx);
             const bonus = Math.floor(150 * st.needlesFound * st.permMult);
             st.money += bonus;
             SFX.needle();
@@ -974,8 +1025,7 @@
         syncUI();
       }
 
-      /* 一人称視点の移動＆カメラ操作 */
-      const playerPos = new THREE.Vector3(0, 1.65, 8);
+      const playerPos = new THREE.Vector3(0, 1.65, 10);
       let yaw = 0;
       let pitch = -0.32;
       let moveVec = { x: 0, y: 0 };
@@ -983,11 +1033,10 @@
 
       window.addEventListener("keydown", (e) => {
         keys[e.code] = true;
-        if (e.code === "Space") harvestAtScreenPoint(0, 0.04);
+        if (e.code === "Space") harvestAtScreenPoint(0, 0.06);
       });
       window.addEventListener("keyup", (e) => { keys[e.code] = false; });
 
-      // 左下スティック
       const stickZone = document.getElementById("stickZone");
       const stickKnob = document.getElementById("stickKnob");
       let stickId = null;
@@ -1029,7 +1078,6 @@
       stickZone.addEventListener("pointerup", clearStick);
       stickZone.addEventListener("pointercancel", clearStick);
 
-      // 画面ドラッグで首振り視点回転 ＋ 短いタップで直接砂粒回収
       let lookId = null;
       let startLookX = 0;
       let startLookY = 0;
@@ -1067,7 +1115,6 @@
         }
       });
 
-      // 右下「✋ 摘む」ボタン（タップ＆長押し連続回収）
       const gatherBtn = document.getElementById("gatherBtn");
       let isHoldingGather = false;
       let holdTimer = 0;
@@ -1078,7 +1125,7 @@
         isHoldingGather = true;
         holdTimer = 0;
         gatherBtn.classList.add("holding");
-        harvestAtScreenPoint(0, 0.04);
+        harvestAtScreenPoint(0, 0.06);
       });
 
       function stopGather() {
@@ -1089,7 +1136,6 @@
       gatherBtn.addEventListener("pointercancel", stopGather);
       gatherBtn.addEventListener("pointerleave", stopGather);
 
-      /* アップグレード購入 */
       function buy(costFn, applyFn) {
         const c = costFn();
         if (!Number.isFinite(c) || st.money < c) return;
@@ -1109,6 +1155,19 @@
       document.getElementById("uSpeed").addEventListener("click", () => buy(costSpeed, () => { st.speedLv += 1; }));
       document.getElementById("uHelper").addEventListener("click", () => buy(costHelper, () => { st.helperCount += 1; }));
       document.getElementById("uValue").addEventListener("click", () => buy(costValue, () => { st.valueLv += 1; }));
+
+      document.getElementById("logBtn").addEventListener("click", () => {
+        const box = document.getElementById("logEntries");
+        box.innerHTML = "";
+        for (let i = 0; i < NEEDLE_TOTAL; i++) {
+          const found = st.foundIndices.includes(i);
+          box.innerHTML += `<div class="log-entry"><strong>${found ? "✅ " : "❓ "}針 #${i + 1}</strong><br>${found ? RELIC_NOTES[i] : "まだ砂粒の下に埋もれている。"}</div>`;
+        }
+        document.getElementById("logModal").classList.add("open");
+      });
+      document.getElementById("closeLogBtn").addEventListener("click", () => {
+        document.getElementById("logModal").classList.remove("open");
+      });
 
       document.getElementById("newCycleBtn").addEventListener("click", () => {
         st = initialState(st.cycle + 1, +(st.permMult * 1.8).toFixed(2), st.muted);
@@ -1172,7 +1231,6 @@
         setBox("uValue", "lValue", "cValue", `¥${grainPrice()}/粒`, costValue());
       }
 
-      /* 60fps メインループ */
       let prevNow = performance.now();
       let helperAcc = 0;
 
@@ -1180,16 +1238,14 @@
         const dt = Math.min(0.05, (now - prevNow) / 1000);
         prevNow = now;
 
-        // 長押し連続回収
         if (isHoldingGather) {
           holdTimer += dt;
           if (holdTimer >= 0.13) {
             holdTimer = 0;
-            harvestAtScreenPoint(0, 0.04);
+            harvestAtScreenPoint(0, 0.06);
           }
         }
 
-        // 自動回収助手
         if (st.helperCount > 0 && remainingGrains > 0) {
           helperAcc += dt;
           if (helperAcc >= 0.45) {
@@ -1219,7 +1275,6 @@
           }
         }
 
-        // 一人称歩行移動
         let ix = moveVec.x;
         let iy = moveVec.y;
         if (keys["KeyW"] || keys["ArrowUp"]) iy -= 1;
@@ -1249,15 +1304,27 @@
         camera.rotation.y = yaw;
         camera.rotation.x = pitch;
 
-        // 手元モデルのアニメーション（伸ばして摘む＋歩行揺れ）
+        // 砂塵を風に流す
+        const dAttr = dustGeo.attributes.position;
+        for (let i = 0; i < dustCount; i++) {
+          let dx = dAttr.getX(i) + dt * 1.6;
+          if (dx > 45) dx = -45;
+          dAttr.setX(i, dx);
+        }
+        dAttr.needsUpdate = true;
+
+        // 手元のアニメーション＆持った砂の量
         if (handReachAnim > 0) {
           handReachAnim = Math.max(0, handReachAnim - dt * 6.5);
         }
+        heldSandScale = Math.max(0.2, heldSandScale - dt * 0.45);
+        heldSandMesh.scale.setScalar(heldSandScale);
+
         const reachCurve = Math.sin(handReachAnim * Math.PI);
         handRig.position.set(
-          0.31 - reachCurve * 0.14 + Math.cos(now * 0.006) * 0.006,
-          -0.27 - reachCurve * 0.08 + walkBob * 0.5,
-          -0.56 - reachCurve * 0.24
+          0.32 - reachCurve * 0.15 + Math.cos(now * 0.006) * 0.006,
+          -0.28 - reachCurve * 0.08 + walkBob * 0.5,
+          -0.58 - reachCurve * 0.25
         );
         handRig.rotation.x = -reachCurve * 0.38;
 
@@ -1265,7 +1332,6 @@
           fg.rotation.x = Math.PI * (0.36 + reachCurve * 0.28 + idx * 0.02);
         });
 
-        // 吸い込まれる砂粒エフェクト更新
         const handWorldPos = new THREE.Vector3();
         handRig.getWorldPosition(handWorldPos);
         for (let i = flyingGrains.length - 1; i >= 0; i--) {
@@ -1279,7 +1345,6 @@
           fg.mesh.position.lerp(handWorldPos, fg.t);
         }
 
-        // 黄金の針の微細なきらめき
         needles.forEach((nd) => {
           if (!nd.found) nd.mesh.rotation.y += dt * 1.4;
         });
