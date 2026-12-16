@@ -5,23 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#090b10" />
-  <title>AETHER DISTILLERY | 禁忌の蒸留契約</title>
+  <meta name="theme-color" content="#07090e" />
+  <title>ABYSSAL DRILL | 連鎖爆破採掘</title>
   <style>
     :root {
-      --bg-deep: #090b10;
-      --bg-panel: #121622;
-      --bg-slot: #181e2e;
-      --border-brass: rgba(245, 158, 11, 0.38);
-      --border-subtle: rgba(255, 255, 255, 0.08);
+      --bg: #07090e;
+      --panel: #10141f;
+      --panel-2: #171d2c;
+      --border: rgba(245, 158, 11, 0.35);
       --gold: #fbbf24;
       --amber: #f59e0b;
       --cyan: #38bdf8;
       --emerald: #34d399;
-      --crimson: #fb7185;
+      --rose: #fb7185;
       --violet: #c084fc;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
 
     * {
@@ -37,611 +36,302 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: var(--bg-deep);
-      color: var(--text-main);
+      background: var(--bg);
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Segoe UI", sans-serif;
     }
 
-    .app-shell {
+    .shell {
       width: 100%;
       max-width: 500px;
       height: 100dvh;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      background: radial-gradient(circle at 50% 18%, #1d253a 0%, #090b10 74%);
+      background: var(--bg);
       position: relative;
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
-      border-left: 1px solid var(--border-subtle);
-      border-right: 1px solid var(--border-subtle);
+      border-left: 1px solid rgba(255, 255, 255, 0.07);
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
     }
 
-    .app-shell.overheat {
-      background: radial-gradient(circle at 50% 18%, #381d0e 0%, #0a0b10 76%);
-      box-shadow: inset 0 0 45px rgba(245, 158, 11, 0.38);
-    }
-
-    .app-shell.shake {
-      animation: shakeAnim 0.22s ease-out;
-    }
-
-    @keyframes shakeAnim {
-      0%, 100% { transform: translate(0, 0); }
-      25% { transform: translate(-5px, 3px); }
-      50% { transform: translate(5px, -3px); }
-      75% { transform: translate(-3px, -2px); }
-    }
-
-    /* ヘッダー */
-    .top-bar {
-      height: 48px;
-      padding: 0 10px;
+    /* 上部HUD */
+    .hud {
+      height: 52px;
+      padding: 0 12px;
+      background: rgba(16, 20, 31, 0.96);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(18, 22, 34, 0.96);
-      border-bottom: 1px solid var(--border-brass);
-      gap: 6px;
+      gap: 8px;
       flex-shrink: 0;
-      z-index: 25;
+      z-index: 10;
     }
 
-    .ae-group {
+    .hud-left {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
-    .ae-val {
-      font-size: 19px;
+    .coin-box {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .coin-lbl {
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--amber);
+      letter-spacing: 0.06em;
+    }
+
+    .coin-val {
+      font-size: 20px;
       font-weight: 900;
       color: var(--gold);
       font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
     }
 
-    .crys-pill {
-      font-size: 10px;
+    .depth-pill {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: var(--cyan);
+      font-size: 11px;
       font-weight: 900;
-      color: #f3e8ff;
-      background: rgba(168, 85, 247, 0.22);
-      border: 1px solid rgba(192, 132, 252, 0.45);
-      padding: 2px 7px;
+      padding: 3px 9px;
       border-radius: 999px;
-      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
-    .top-right {
+    .hud-right {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
 
-    .stat-chip {
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--cyan);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+    .relic-chip {
+      background: rgba(192, 132, 252, 0.16);
+      border: 1px solid rgba(192, 132, 252, 0.42);
+      color: #f3e8ff;
+      font-size: 10.5px;
+      font-weight: 900;
       padding: 3px 8px;
       border-radius: 999px;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
     }
 
-    .small-btn {
-      height: 28px;
-      padding: 0 8px;
-      border-radius: 7px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-slot);
-      color: var(--text-main);
-      font-size: 10.5px;
+    .hud-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    /* 契約ミッションバー（明確な目標） */
-    .contract-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-      padding: 6px 10px;
-      background: rgba(10, 13, 21, 0.85);
-      border-bottom: 1px solid var(--border-subtle);
+    /* 目標ミッション・マイルストーンバー */
+    .goal-bar {
+      padding: 6px 12px;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.12), rgba(56, 189, 248, 0.08));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       flex-shrink: 0;
-      z-index: 20;
     }
 
-    .contract-card {
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 9px;
-      padding: 5px 7px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 3px;
-      cursor: pointer;
-      transition: transform 0.1s, border-color 0.15s;
-    }
-
-    .contract-card.claimable {
-      background: rgba(52, 211, 153, 0.14);
-      border-color: var(--emerald);
-      box-shadow: 0 0 12px rgba(52, 211, 153, 0.3);
-      animation: pulseCard 1.1s infinite;
-    }
-
-    @keyframes pulseCard {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.02); }
-    }
-
-    .contract-title {
-      font-size: 9.5px;
+    .goal-text {
+      font-size: 11px;
       font-weight: 800;
-      color: #e2e8f0;
-      line-height: 1.2;
-    }
-
-    .contract-bottom {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 9.5px;
-      font-weight: 900;
-    }
-
-    .contract-prog {
-      color: var(--cyan);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .contract-rew {
-      color: var(--gold);
-    }
-
-    .contract-card.claimable .contract-prog {
-      color: var(--emerald);
-    }
-
-    /* 上段ステージ */
-    .stage-box {
-      flex: 0 0 36%;
-      padding: 6px 12px 8px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .stage-header {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      z-index: 5;
-    }
-
-    .stage-title-wrap {
-      min-width: 0;
-    }
-
-    .stage-sub {
-      font-size: 9.5px;
-      font-weight: 800;
-      color: var(--cyan);
+      color: #f1f5f9;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .stage-name {
-      font-size: 13.5px;
+    .goal-reward {
+      font-size: 10.5px;
       font-weight: 900;
-    }
-
-    .stage-btns {
-      display: flex;
-      gap: 5px;
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
       flex-shrink: 0;
     }
 
-    .pill-action {
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 900;
-      border: 1px solid var(--border-subtle);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text-muted);
-      cursor: pointer;
+    /* メイン採掘キャンバス */
+    .canvas-wrap {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      min-height: 0;
+      overflow: hidden;
+      touch-action: none;
     }
 
-    .pill-action.ready-gold {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 特殊スキル・オーバーチャージバー */
+    .skill-strip {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      right: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .sk-btn {
+      padding: 7px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(16, 20, 31, 0.88);
+      backdrop-filter: blur(6px);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      transition: transform 0.08s;
+    }
+
+    .sk-btn:active {
+      transform: scale(0.95);
+    }
+
+    .sk-btn.ready-bomb {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.92), rgba(225, 29, 72, 0.92));
       border-color: #fde68a;
       color: #fff;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
     }
 
-    .pill-action.ready-purple {
-      background: linear-gradient(135deg, #a855f7, #ec4899);
+    .sk-btn.ready-beam {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.92), rgba(99, 102, 241, 0.92));
+      border-color: #bae6fd;
+      color: #fff;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
+    }
+
+    .sk-btn.ready-ascend {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.92), rgba(236, 72, 153, 0.92));
       border-color: #fbcfe8;
       color: #fff;
     }
 
-    .relic-tap-zone {
-      flex: 1;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      cursor: pointer;
-      touch-action: manipulation;
-      min-height: 0;
-    }
-
-    .relic-core {
-      width: 100px;
-      height: 100px;
-      border-radius: 22px;
-      background: linear-gradient(145deg, #2b1d12, #141824);
-      border: 2px solid var(--amber);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65), inset 0 0 14px rgba(251, 191, 36, 0.22);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.05s ease-out;
-      position: relative;
-    }
-
-    .relic-core.hit {
-      transform: scale(0.89) rotate(-2deg);
-    }
-
-    .relic-icon {
-      font-size: 38px;
-      line-height: 1;
-    }
-
-    .relic-drop-lbl {
-      margin-top: 4px;
-      font-size: 9.5px;
-      font-weight: 800;
-      color: var(--gold);
-      background: rgba(0, 0, 0, 0.6);
-      padding: 1px 7px;
-      border-radius: 999px;
-    }
-
-    .meters-block {
-      width: 100%;
-      max-width: 350px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      z-index: 5;
-    }
-
-    .hp-bar-bg {
-      width: 100%;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .hp-bar-fill {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, #f59e0b, #fbbf24);
-      transition: width 0.06s linear;
-    }
-
-    .hp-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 9.5px;
+    .sk-sub {
+      font-size: 9px;
       font-weight: 700;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
+      opacity: 0.9;
     }
 
-    .skill-row {
+    /* 下部強化ドック */
+    .upgrade-dock {
+      background: var(--panel);
+      border-top: 1.5px solid var(--border);
+      padding: 8px 10px 10px;
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 5px;
-    }
-
-    .skill-btn {
-      padding: 4px 6px;
-      border-radius: 7px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text-muted);
-      font-size: 9.5px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .skill-btn.hot {
-      background: linear-gradient(135deg, #fb7185, #f59e0b);
-      border-color: #fef08a;
-      color: #fff;
-    }
-
-    .skill-btn.ready {
-      background: linear-gradient(135deg, #0284c7, #4f46e5);
-      border-color: #bae6fd;
-      color: #fff;
-    }
-
-    .skill-btn.clean-ready {
-      background: rgba(52, 211, 153, 0.22);
-      border-color: var(--emerald);
-      color: var(--emerald);
-    }
-
-    .float-txt {
-      position: absolute;
-      font-weight: 900;
-      pointer-events: none;
-      z-index: 35;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
-      animation: floatUp 0.56s ease-out forwards;
-    }
-
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translate(-50%, 0) scale(0.95); }
-      30% { transform: translate(-50%, -20px) scale(1.14); }
-      100% { opacity: 0; transform: translate(-50%, -52px) scale(1); }
-    }
-
-    /* 下段ボード */
-    .lower-box {
-      flex: 1;
-      background: linear-gradient(180deg, #121725 0%, #0c0f17 100%);
-      border-top: 1.5px solid var(--border-brass);
-      border-radius: 18px 18px 0 0;
-      padding: 7px 12px 9px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 0;
-    }
-
-    .info-strip {
-      min-height: 28px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      padding: 4px 9px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      font-size: 10px;
-    }
-
-    .info-msg {
-      color: #e2e8f0;
-      font-weight: 600;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .info-mult {
-      color: var(--cyan);
-      font-weight: 900;
       flex-shrink: 0;
+      z-index: 10;
     }
 
-    .board-wrap {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 0;
-      padding: 4px 0;
-    }
-
-    .grid-3x3 {
-      position: relative;
-      width: min(100%, 248px);
-      aspect-ratio: 1 / 1;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-      gap: 7px;
-      padding: 8px;
-      background: #090c13;
-      border-radius: 15px;
-      border: 1.5px solid var(--border-brass);
-    }
-
-    .link-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 4;
-    }
-
-    .slot {
-      position: relative;
-      background: var(--bg-slot);
-      border: 1.5px solid rgba(255, 255, 255, 0.08);
+    .upg-card {
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 11px;
+      padding: 7px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      gap: 2px;
       cursor: pointer;
-      z-index: 2;
-      transition: transform 0.08s, border-color 0.14s;
+      transition: transform 0.08s, border-color 0.15s;
     }
 
-    .slot.corner::after {
-      content: "角";
-      position: absolute;
-      top: 2px;
-      left: 5px;
-      font-size: 7.5px;
-      color: rgba(148, 163, 184, 0.45);
-      font-weight: 800;
+    .upg-card:active:not(.disabled) {
+      transform: scale(0.95);
     }
 
-    .slot.sludge {
-      background: radial-gradient(circle, #2a1829 0%, #110c14 100%);
-      border-color: rgba(251, 113, 133, 0.55);
-    }
-
-    .slot.selected {
+    .upg-card.affordable {
       border-color: var(--gold);
-      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.45), 0 0 14px rgba(251, 191, 36, 0.35);
-      transform: scale(1.04);
-      z-index: 6;
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.16), var(--panel-2));
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.22);
     }
 
-    .slot.can-merge {
-      border-color: var(--emerald);
-      box-shadow: 0 0 12px rgba(52, 211, 153, 0.42);
-    }
-
-    .slot-emoji {
-      font-size: 24px;
-      line-height: 1;
-    }
-
-    .slot-lv {
-      margin-top: 2px;
-      font-size: 9.5px;
-      font-weight: 900;
-      padding: 1px 5px;
-      border-radius: 4px;
-      background: rgba(0, 0, 0, 0.55);
-    }
-
-    .slot-badge {
-      position: absolute;
-      top: 2px;
-      right: 3px;
-      font-size: 8.5px;
-      font-weight: 900;
-      color: var(--cyan);
-      background: rgba(8, 14, 26, 0.85);
-      padding: 0 3px;
-      border-radius: 3px;
-    }
-
-    /* 調合指定セレクタ */
-    .focus-bar {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-bottom: 5px;
-      flex-shrink: 0;
-    }
-
-    .focus-lbl {
-      font-size: 9.5px;
-      font-weight: 800;
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-
-    .focus-pill {
-      flex: 1;
-      padding: 3px 4px;
-      border-radius: 6px;
-      border: 1px solid var(--border-subtle);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text-muted);
-      font-size: 9.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .focus-pill.active {
-      background: rgba(245, 158, 11, 0.22);
-      border-color: var(--gold);
-      color: var(--gold);
-    }
-
-    /* ドック3ボタン */
-    .dock-3 {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr 0.9fr;
-      gap: 7px;
-      flex-shrink: 0;
-    }
-
-    .act-btn {
-      border: none;
-      border-radius: 11px;
-      padding: 8px 6px;
-      font-family: inherit;
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 1px;
-    }
-
-    .act-btn:disabled {
-      opacity: 0.4;
+    .upg-card.disabled {
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
-    .act-craft {
-      background: linear-gradient(135deg, #f59e0b, #b45309);
-      color: #fff;
+    .upg-ico {
+      font-size: 18px;
+      line-height: 1;
     }
 
-    .act-merge {
-      background: rgba(52, 211, 153, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.42);
-      color: var(--emerald);
+    .upg-name {
+      font-size: 9.5px;
+      font-weight: 900;
+      color: var(--text);
+      text-align: center;
     }
 
-    .act-scrap {
-      background: rgba(251, 113, 133, 0.14);
-      border: 1px solid rgba(251, 113, 133, 0.35);
-      color: var(--crimson);
+    .upg-lv {
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--cyan);
     }
 
-    .act-t { font-size: 11px; }
-    .act-s { font-size: 9.5px; font-weight: 700; opacity: 0.92; }
+    .upg-cost {
+      margin-top: 2px;
+      font-size: 9.5px;
+      font-weight: 900;
+      color: var(--gold);
+      background: rgba(0, 0, 0, 0.45);
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
 
     .toast {
       position: absolute;
-      top: 54px;
+      top: 92px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.96);
-      border: 1px solid var(--border-brass);
+      background: rgba(12, 16, 26, 0.94);
+      border: 1px solid var(--border);
       color: var(--gold);
-      padding: 5px 13px;
+      padding: 5px 14px;
       border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 800;
-      z-index: 55;
-      opacity: 0;
+      font-size: 11px;
+      font-weight: 900;
       pointer-events: none;
+      opacity: 0;
       transition: opacity 0.18s;
+      z-index: 40;
       white-space: nowrap;
     }
 
@@ -654,198 +344,163 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      z-index: 70;
+      padding: 18px;
+      z-index: 50;
     }
 
     .modal-bg.open { display: flex; }
 
-    .modal-box {
+    .modal-card {
       width: 100%;
-      max-width: 390px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-brass);
+      max-width: 380px;
+      background: var(--panel);
+      border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 15px;
-      max-height: 84dvh;
-      overflow-y: auto;
+      padding: 16px;
     }
 
-    .modal-h {
-      font-size: 14px;
+    .modal-title {
+      margin: 0 0 10px;
+      font-size: 15px;
       font-weight: 900;
       color: var(--gold);
-      margin: 0 0 9px;
     }
 
-    .m-card {
-      background: rgba(255, 255, 255, 0.04);
-      border-radius: 9px;
-      padding: 8px 10px;
-      margin-bottom: 7px;
-      font-size: 11px;
-      line-height: 1.45;
+    .modal-body {
+      font-size: 12px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      margin-bottom: 12px;
     }
 
-    .m-btns {
+    .modal-row {
       display: flex;
       gap: 8px;
-      margin-top: 10px;
     }
 
     .m-btn {
       flex: 1;
-      padding: 9px;
-      border-radius: 9px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-slot);
-      color: var(--text-main);
-      font-size: 11.5px;
-      font-weight: 800;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 900;
       cursor: pointer;
     }
 
-    .m-btn.purple {
+    .m-btn.primary {
       background: linear-gradient(135deg, #a855f7, #ec4899);
-      color: #fff;
+      border-color: #fbcfe8;
     }
 
-    .m-btn.red {
+    .m-btn.danger {
+      color: var(--rose);
       border-color: rgba(251, 113, 133, 0.45);
-      color: var(--crimson);
     }
   </style>
 </head>
 <body>
-  <div class="app-shell" id="appShell">
+  <div class="shell">
     <div class="toast" id="toastEl">通知</div>
 
-    <!-- ヘッダー -->
-    <header class="top-bar">
-      <div class="ae-group">
-        <span class="ae-val" id="aeVal">0</span>
-        <span class="crys-pill" id="crysPill">💎 0 (×1.0)</span>
+    <!-- 最上部HUD -->
+    <header class="hud">
+      <div class="hud-left">
+        <div class="coin-box">
+          <span class="coin-lbl">ORE</span>
+          <span class="coin-val" id="coinVal">0</span>
+        </div>
+        <div class="depth-pill" id="depthPill">深度 1m</div>
       </div>
-      <div class="top-right">
-        <span class="stat-chip" id="dpsChip">TAP 1 / AUTO 0/s</span>
-        <button class="small-btn" type="button" id="loreOpenBtn">日誌</button>
-        <button class="small-btn" type="button" id="muteBtn">🔊</button>
-        <button class="small-btn" type="button" id="helpOpenBtn">?</button>
+      <div class="hud-right">
+        <div class="relic-chip" id="relicChip">💎 0 (×1.0)</div>
+        <button class="hud-btn" type="button" id="muteBtn">🔊</button>
+        <button class="hud-btn" type="button" id="helpBtn">?</button>
       </div>
     </header>
 
-    <!-- 3つの常時契約ミッション -->
-    <section class="contract-strip" id="contractStrip"></section>
+    <!-- 明確な目標バー -->
+    <div class="goal-bar">
+      <div class="goal-text" id="goalText">目標：深度 25m 到達で古代炉心を解放</div>
+      <div class="goal-reward" id="goalReward">+250 ORE</div>
+    </div>
 
-    <!-- 上段ステージ -->
-    <section class="stage-box">
-      <div class="stage-header">
-        <div class="stage-title-wrap">
-          <div class="stage-sub" id="stageSub">LAYER 1 ・ 蒸留室入口</div>
-          <div class="stage-name" id="stageName">封蝋の琥珀塊</div>
-        </div>
-        <div class="stage-btns">
-          <button class="pill-action" type="button" id="nextLayerBtn">次層へ</button>
-          <button class="pill-action" type="button" id="ascendBtn">大蒸留</button>
-        </div>
-      </div>
+    <!-- メイン60fps採掘フィールド -->
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="gameCanvas"></canvas>
 
-      <div class="relic-tap-zone" id="relicTapZone">
-        <div class="relic-core" id="relicCore">
-          <div class="relic-icon" id="relicIcon">🍯</div>
-          <div class="relic-drop-lbl" id="relicDropLbl">+8 AE</div>
-        </div>
-      </div>
-
-      <div class="meters-block">
-        <div class="hp-bar-bg">
-          <div class="hp-bar-fill" id="hpBarFill"></div>
-        </div>
-        <div class="hp-meta">
-          <span id="hpMetaText">12 / 12</span>
-          <span id="comboMetaText">COMBO 0</span>
-        </div>
-        <div class="skill-row">
-          <button class="skill-btn" type="button" id="heatSkillBtn">🔥 過熱 0%</button>
-          <button class="skill-btn" type="button" id="pulseSkillBtn">⚡ パルス可</button>
-          <button class="skill-btn" type="button" id="purifySkillBtn">🧼 浄化 0</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 下段ボード＆調合 -->
-    <section class="lower-box">
-      <div class="info-strip">
-        <span class="info-msg" id="infoMsg">契約達成で報酬受取！黒枠「☣️不純物」はタップで浄化可能</span>
-        <span class="info-mult" id="infoMult"></span>
-      </div>
-
-      <div class="board-wrap">
-        <div class="grid-3x3" id="grid3x3">
-          <svg class="link-svg" id="linkSvg" viewBox="0 0 300 300"></svg>
-        </div>
-      </div>
-
-      <!-- 調合指定（狙い撃ち生成） -->
-      <div class="focus-bar">
-        <span class="focus-lbl">調合指定:</span>
-        <button class="focus-pill active" type="button" data-focus="any">🎲 ランダム</button>
-        <button class="focus-pill" type="button" data-focus="hammer">🔨 槌</button>
-        <button class="focus-pill" type="button" data-focus="gear">⚙️ 歯</button>
-        <button class="focus-pill" type="button" data-focus="prism">💠 鏡</button>
-        <button class="focus-pill" type="button" data-focus="boiler">🔥 炉</button>
-      </div>
-
-      <div class="dock-3">
-        <button class="act-btn act-craft" type="button" id="craftBtn">
-          <span class="act-t" id="craftBtnTitle">⚗️ 調合生成</span>
-          <span class="act-s" id="craftBtnSub">15 AE</span>
+      <div class="skill-strip">
+        <button class="sk-btn" type="button" id="bombSkillBtn">
+          <span>💥 連鎖爆破弾</span>
+          <span class="sk-sub" id="bombSub">READY</span>
         </button>
-        <button class="act-btn act-merge" type="button" id="mergeBtn">
-          <span class="act-t">✨ 同種合成</span>
-          <span class="act-s" id="mergeBtnSub">ペアなし</span>
+        <button class="sk-btn" type="button" id="beamSkillBtn">
+          <span>⚡ 貫通レーザー</span>
+          <span class="sk-sub" id="beamSub">READY</span>
         </button>
-        <button class="act-btn act-scrap" type="button" id="scrapBtn" disabled>
-          <span class="act-t">♻️ 分解</span>
-          <span class="act-s" id="scrapBtnSub">選択時</span>
+        <button class="sk-btn" type="button" id="ascendSkillBtn">
+          <span>🔮 深度還元</span>
+          <span class="sk-sub" id="ascendSub">50m~</span>
         </button>
       </div>
-    </section>
+    </div>
 
-    <!-- 大蒸留モーダル -->
+    <!-- 下部4種強化ドック -->
+    <footer class="upgrade-dock">
+      <div class="upg-card" id="upgPower">
+        <div class="upg-ico">⛏️</div>
+        <div class="upg-name">破砕威力</div>
+        <div class="upg-lv" id="lvPower">Lv.1</div>
+        <div class="upg-cost" id="costPower">15</div>
+      </div>
+      <div class="upg-card" id="upgArea">
+        <div class="upg-ico">💥</div>
+        <div class="upg-name">爆風範囲</div>
+        <div class="upg-lv" id="lvArea">1×1</div>
+        <div class="upg-cost" id="costArea">80</div>
+      </div>
+      <div class="upg-card" id="upgDrone">
+        <div class="upg-ico">🛸</div>
+        <div class="upg-name">自動ドリル</div>
+        <div class="upg-lv" id="lvDrone">Lv.0</div>
+        <div class="upg-cost" id="costDrone">40</div>
+      </div>
+      <div class="upg-card" id="upgGreed">
+        <div class="upg-ico">👑</div>
+        <div class="upg-name">鉱脈純度</div>
+        <div class="upg-lv" id="lvGreed">Lv.1</div>
+        <div class="upg-cost" id="costGreed">50</div>
+      </div>
+    </footer>
+
+    <!-- 深度還元モーダル -->
     <div class="modal-bg" id="ascendModal">
-      <div class="modal-box">
-        <h3 class="modal-h">🔮 大蒸留（転生）</h3>
-        <div class="m-card" id="ascendDetail">LAYER 3 到達で解放されます。</div>
-        <div class="m-btns">
+      <div class="modal-card">
+        <h3 class="modal-title">🔮 深度還元（プレステージ）</h3>
+        <div class="modal-body" id="ascendBody"></div>
+        <div class="modal-row">
           <button class="m-btn" type="button" id="ascendCancel">戻る</button>
-          <button class="m-btn purple" type="button" id="ascendExec">実行する</button>
+          <button class="m-btn primary" type="button" id="ascendConfirm">還元して再潜行</button>
         </div>
       </div>
     </div>
 
-    <!-- 日誌モーダル -->
-    <div class="modal-bg" id="loreModal">
-      <div class="modal-box">
-        <h3 class="modal-h">蒸留日誌</h3>
-        <div id="loreBodyList"></div>
-        <div class="m-btns">
-          <button class="m-btn" type="button" id="loreCloseBtn">閉じる</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ヘルプモーダル -->
+    <!-- ルールモーダル -->
     <div class="modal-bg" id="helpModal">
-      <div class="modal-box">
-        <h3 class="modal-h">遊び方とギミック</h3>
-        <div class="m-card"><strong>上部の3つの契約</strong>：タップ/破壊/合成などの目標を達成すると報酬を受け取れます。</div>
-        <div class="m-card"><strong>☣️ 不純物</strong>：深層や時間経過で出現。タップで浄化するか、合成・浄化スキルで消去できます。</div>
-        <div class="m-card"><strong>調合指定</strong>：種類を指定して調合するとコストが1.45倍になりますが、狙ったシナジーを組めます。</div>
-        <div class="m-card"><strong>🔨/⚙️/💠/🔥</strong>：槌（タップ）、歯（角で×1.8自動）、鏡（隣接×2.0倍）、炉（横3列共鳴）。</div>
-        <div class="m-btns">
-          <button class="m-btn red" type="button" id="resetSaveBtn">初期化</button>
-          <button class="m-btn" type="button" id="helpCloseBtn">閉じる</button>
+      <div class="modal-card">
+        <h3 class="modal-title">ABYSSAL DRILL 攻略ガイド</h3>
+        <div class="modal-body">
+          ・<strong>タップ＆なぞりスワイプ</strong>で岩盤を削り、下層へ掘り進みます。<br>
+          ・<strong>💣 爆薬岩</strong>：壊すと周囲8マスを巻き込む大爆発＆連鎖誘爆！<br>
+          ・<strong>⚡ 光脈結晶</strong>：壊すと縦横一列を貫通ビームで一掃！<br>
+          ・<strong>👑 黄金鉱脈 / 🎁 遺跡箱</strong>：大量のOREやボーナスが噴出！<br>
+          ・<strong>爆風範囲を強化</strong>すると1タップで3×3マスをまとめて粉砕できます。
+        </div>
+        <div class="modal-row">
+          <button class="m-btn danger" type="button" id="resetBtn">初期化</button>
+          <button class="m-btn" type="button" id="closeHelpBtn">閉じる</button>
         </div>
       </div>
     </div>
@@ -855,781 +510,495 @@
     (function () {
       "use strict";
 
-      const STORAGE_KEY = "aether_distillery_save_v1";
-      const SCHEMA_VERSION = 4;
-      const SIZE = 3;
-      const COUNT = SIZE * SIZE;
+      const SAVE_KEY = "abyssal_drill_v1";
+      const COLS = 6;
+      const VISIBLE_ROWS = 8;
 
-      const PARTS = {
-        hammer: { name: "破砕ハンマー", icon: "🔨", desc: "タップ基礎威力 / 隣接鏡で増幅" },
-        gear: { name: "自動撹拌ギア", icon: "⚙️", desc: "毎秒自動DPS / 四隅で×1.8倍" },
-        prism: { name: "増幅プリズム", icon: "💠", desc: "上下左右のパーツを×2.0倍強化" },
-        boiler: { name: "共鳴ボイラー", icon: "🔥", desc: "会心強化 / 横3列で列×1.6倍" }
-      };
-
-      const LAYERS = [
-        { sub: "蒸留室入口", name: "封蝋の琥珀塊", icon: "🍯", border: "#f59e0b", quote: "「琥珀を割れば、消えた師の記憶が雫となって溢れる」" },
-        { sub: "第一貯蔵庫", name: "翠玉の結晶瓶", icon: "🧪", border: "#34d399", quote: "「純度が高まるほど、ガラスは過去の声を歌い始める」" },
-        { sub: "古書回廊", name: "星霜の気象球", icon: "🔮", border: "#38bdf8", quote: "「凍てついた星図の破片。叩くたび時計塔の鐘が鳴る」" },
-        { sub: "深層炉心", name: "紅蓮の賢者石", icon: "♦️", border: "#fb7185", quote: "「工房が地下に封じられた理由は、この核の中にある」" },
-        { sub: "禁忌の最奥", name: "虚空のエーテル核", icon: "💎", border: "#c084fc", quote: "「すべての管が繋がるとき、失われた季節が戻る」" }
-      ];
-
-      function numOr(v, fb, min = 0) {
+      function safeNum(v, fb, min = 0) {
         return typeof v === "number" && Number.isFinite(v) ? Math.max(min, v) : fb;
       }
 
       function fmt(n) {
-        const x = numOr(n, 0, 0);
-        if (x < 1000) return Math.floor(x).toLocaleString();
-        const suf = ["K", "M", "B", "T", "Qa"];
+        const x = safeNum(v => v, 0);
+        const val = safeNum(n, 0, 0);
+        if (val < 1000) return Math.floor(val).toLocaleString();
+        const u = ["K", "M", "B", "T", "Qa"];
         let i = -1;
-        let s = x;
-        while (s >= 1000 && i < suf.length - 1) { s /= 1000; i++; }
-        return s.toFixed(s >= 100 ? 1 : 2).replace(/\.0+$/, "") + suf[i];
+        let s = val;
+        while (s >= 1000 && i < u.length - 1) { s /= 1000; i++; }
+        return s.toFixed(s >= 100 ? 1 : 2).replace(/\.0+$/, "") + u[i];
       }
 
-      function layerInfo(lv) {
-        const l = Math.max(1, Math.floor(lv));
-        const t = LAYERS[(l - 1) % LAYERS.length];
-        const maxHp = Math.floor(14 * Math.pow(2.25, l - 1));
-        const bounty = Math.max(5, Math.floor(maxHp * 0.45));
-        const unlock = Math.floor(55 * Math.pow(2.4, l - 1));
-        return { lv: l, sub: `LAYER ${l} ・ ${t.sub}`, name: l > 5 ? `極純・${t.name}` : t.name, icon: t.icon, border: t.border, quote: t.quote, maxHp, bounty, unlock };
-      }
-
-      const CONTRACT_TEMPLATES = [
-        { kind: "shatter", label: "結晶粉砕", baseTarget: 3, step: 2, rewMult: 1.6 },
-        { kind: "merge", label: "同種合成", baseTarget: 2, step: 1, rewMult: 1.8 },
-        { kind: "combo", label: "連続コンボ", baseTarget: 18, step: 10, rewMult: 1.7 },
-        { kind: "clean", label: "不純物浄化", baseTarget: 2, step: 1, rewMult: 1.9 }
-      ];
-
-      function makeContract(slotIdx, tier = 1) {
-        const tpl = CONTRACT_TEMPLATES[(slotIdx + tier - 1) % CONTRACT_TEMPLATES.length];
-        const target = tpl.baseTarget + (tier - 1) * tpl.step;
-        const rewardAe = Math.floor(24 * Math.pow(1.9, tier - 1) * tpl.rewMult);
+      function initialState(relics = 0, muted = false) {
         return {
-          id: `${slotIdx}_${tier}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-          kind: tpl.kind,
-          label: tpl.label,
-          tier,
-          progress: 0,
-          target,
-          rewardAe
+          coins: 20,
+          relics,
+          maxDepth: 1,
+          powerLv: 1,
+          areaLv: 1,
+          droneLv: 0,
+          greedLv: 1,
+          nextGoalDepth: 25,
+          muted
         };
       }
 
-      function freshState(crystals = 0, maxLayer = 1, muted = false) {
-        const board = new Array(COUNT).fill(null);
-        board[4] = { kind: "part", type: "hammer", lv: 1 };
-        const l1 = layerInfo(1);
-        return {
-          schemaVersion: SCHEMA_VERSION,
-          ae: 15,
-          crystals,
-          layer: 1,
-          maxUnlockedLayer: maxLayer,
-          currentHp: l1.maxHp,
-          heat: 0,
-          board,
-          buyCount: 0,
-          contracts: [makeContract(0, 1), makeContract(1, 1), makeContract(2, 1)],
-          settings: { muted }
-        };
-      }
+      let st = initialState();
 
-      let st = freshState();
-      let ui = {
-        sel: null,
-        focus: "any",
-        overheatSec: 0,
-        pulseSec: 0,
-        combo: 0,
-        comboTimer: 0,
-        sludgeTimer: 10
-      };
+      /* ブロック種類定義 */
+      // normal, hard, gold, bomb, beam, chest
+      let rows = []; // 各要素: { depth, cells: [null | { type, hp, maxHp, flash }] }
+      let deepestGenerated = 0;
 
-      const AudioFX = (function () {
+      /* エフェクト配列 */
+      let particles = [];
+      let orbs = [];
+      let floatTexts = [];
+      let shockwaves = [];
+      let beams = [];
+      let shakeTime = 0;
+      let shakeIntensity = 0;
+
+      /* スキル＆操作状態 */
+      let bombCd = 0;
+      let beamCd = 0;
+      let isPointerDown = false;
+      let lastSweepKey = "";
+      let droneAcc = 0;
+      let toastTimer = null;
+
+      /* サウンドエンジン */
+      const SFX = (function () {
         let ctx = null;
         function ac() {
-          if (st.settings.muted) return null;
+          if (st.muted) return null;
           const C = window.AudioContext || window.webkitAudioContext;
           if (!C) return null;
           if (!ctx) ctx = new C();
           if (ctx.state === "suspended") ctx.resume().catch(() => {});
           return ctx;
         }
-        function tone(f1, f2, dur, type, vol) {
+        function play(f1, f2, dur, type, vol) {
           try {
             const c = ac();
             if (!c) return;
-            const now = c.currentTime;
+            const t = c.currentTime;
             const o = c.createOscillator();
             const g = c.createGain();
             o.type = type;
-            o.frequency.setValueAtTime(f1, now);
-            if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
-            g.gain.setValueAtTime(vol, now);
-            g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            o.frequency.setValueAtTime(f1, t);
+            if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
+            g.gain.setValueAtTime(vol, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + dur);
             o.connect(g);
             g.connect(c.destination);
-            o.start(now);
-            o.stop(now + dur);
+            o.start(t);
+            o.stop(t + dur);
           } catch (_) {}
         }
         return {
-          hit(crit, cmb) {
-            const p = 1 + Math.min(0.45, cmb * 0.006);
-            if (crit) {
-              tone(190 * p, 70, 0.15, "sawtooth", 0.12);
-              tone(900 * p, 1380, 0.15, "sine", 0.08);
+          dig() {
+            const j = 0.92 + Math.random() * 0.16;
+            play(320 * j, 140, 0.05, "triangle", 0.06);
+          },
+          breakBlock(isRich) {
+            if (isRich) {
+              play(580, 1180, 0.16, "sine", 0.09);
             } else {
-              tone(500 * p, 240, 0.055, "triangle", 0.07);
+              play(220, 85, 0.09, "sawtooth", 0.07);
             }
           },
-          shatter() {
-            tone(270, 65, 0.24, "sawtooth", 0.12);
-            tone(700, 1250, 0.2, "sine", 0.09);
+          boom() {
+            play(140, 36, 0.32, "sawtooth", 0.16);
+            play(420, 90, 0.24, "triangle", 0.11);
           },
-          merge() {
-            tone(440, 660, 0.11, "sine", 0.09);
-            setTimeout(() => tone(660, 990, 0.16, "triangle", 0.09), 60);
+          laser() {
+            play(960, 260, 0.26, "sawtooth", 0.12);
+            play(1440, 720, 0.22, "sine", 0.09);
           },
-          reward() {
-            tone(587, 880, 0.12, "sine", 0.1);
-            setTimeout(() => tone(880, 1174, 0.18, "triangle", 0.1), 70);
-          },
-          click() {
-            tone(620, 520, 0.035, "sine", 0.045);
+          upgrade() {
+            play(440, 660, 0.1, "sine", 0.08);
+            setTimeout(() => play(660, 880, 0.14, "triangle", 0.08), 55);
           }
         };
       })();
 
       function save() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (_) {}
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(st)); } catch (_) {}
       }
 
       function load() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(SAVE_KEY);
           if (!raw) return;
           const p = JSON.parse(raw);
           if (!p || typeof p !== "object") return;
-          const base = freshState();
-          base.ae = numOr(p.ae, 15, 0);
-          base.crystals = Math.floor(numOr(p.crystals, 0, 0));
-          base.layer = Math.max(1, Math.floor(numOr(p.layer, 1, 1)));
-          base.maxUnlockedLayer = Math.max(base.layer, Math.floor(numOr(p.maxUnlockedLayer, base.layer, 1)));
-          const info = layerInfo(base.layer);
-          base.currentHp = Math.min(info.maxHp, numOr(p.currentHp, info.maxHp, 1));
-          base.heat = Math.min(100, numOr(p.heat, 0, 0));
-          base.buyCount = Math.floor(numOr(p.buyCount, 0, 0));
-          if (Array.isArray(p.board)) {
-            const nb = new Array(COUNT).fill(null);
-            for (let i = 0; i < COUNT; i++) {
-              const item = p.board[i];
-              if (item && item.kind === "sludge") {
-                nb[i] = { kind: "sludge", hp: Math.max(1, Math.floor(numOr(item.hp, 2, 1))) };
-              } else if (item && PARTS[item.type]) {
-                nb[i] = { kind: "part", type: item.type, lv: Math.max(1, Math.floor(numOr(item.lv, 1, 1))) };
-              }
-            }
-            base.board = nb;
-          }
-          if (Array.isArray(p.contracts) && p.contracts.length === 3) {
-            base.contracts = p.contracts.map((c, idx) => {
-              const fb = makeContract(idx, 1);
-              return c && typeof c === "object" ? {
-                id: String(c.id || fb.id),
-                kind: c.kind || fb.kind,
-                label: String(c.label || fb.label),
-                tier: Math.max(1, Math.floor(numOr(c.tier, 1, 1))),
-                progress: Math.max(0, Math.floor(numOr(c.progress, 0, 0))),
-                target: Math.max(1, Math.floor(numOr(c.target, fb.target, 1))),
-                rewardAe: Math.max(10, Math.floor(numOr(c.rewardAe, fb.rewardAe, 10)))
-              } : fb;
-            });
-          }
-          if (p.settings && typeof p.settings === "object") base.settings.muted = Boolean(p.settings.muted);
-          st = base;
+          const b = initialState();
+          b.coins = safeNum(p.coins, 20, 0);
+          b.relics = Math.floor(safeNum(p.relics, 0, 0));
+          b.maxDepth = Math.max(1, Math.floor(safeNum(p.maxDepth, 1, 1)));
+          b.powerLv = Math.max(1, Math.floor(safeNum(p.powerLv, 1, 1)));
+          b.areaLv = Math.max(1, Math.floor(safeNum(p.areaLv, 1, 1)));
+          b.droneLv = Math.max(0, Math.floor(safeNum(p.droneLv, 0, 0)));
+          b.greedLv = Math.max(1, Math.floor(safeNum(p.greedLv, 1, 1)));
+          b.nextGoalDepth = Math.max(25, Math.floor(safeNum(p.nextGoalDepth, 25, 25)));
+          b.muted = Boolean(p.muted);
+          st = b;
         } catch (_) {
-          st = freshState();
+          st = initialState();
         }
       }
 
-      function advanceContracts(kind, amount) {
-        st.contracts.forEach((c) => {
-          if (c.kind === kind && c.progress < c.target) {
-            c.progress = Math.min(c.target, c.progress + amount);
-          }
-        });
-      }
-
-      function syncComboContract() {
-        st.contracts.forEach((c) => {
-          if (c.kind === "combo" && c.progress < c.target && ui.combo >= c.progress) {
-            c.progress = Math.min(c.target, ui.combo);
-          }
-        });
-      }
-
-      function crysMult() { return 1 + st.crystals * 0.45; }
-      function comboMult() { return 1 + Math.min(2.5, ui.combo * 0.025); }
-      function heatMult() { return ui.overheatSec > 0 ? 2.2 : 1.0; }
-
-      function pendingCrystals() {
-        if (st.layer < 3) return 0;
-        return Math.max(1, Math.floor(Math.pow(st.layer - 2, 1.45) + Math.log10(Math.max(10, st.ae)) * 1.5));
-      }
-
-      function evalBoard() {
-        const mults = new Array(COUNT).fill(1);
-        const links = [];
-        const rowBoost = [false, false, false];
-
-        for (let r = 0; r < SIZE; r++) {
-          let bCount = 0;
-          for (let c = 0; c < SIZE; c++) {
-            const cell = st.board[r * SIZE + c];
-            if (cell && cell.kind === "part" && cell.type === "boiler") bCount++;
-          }
-          if (bCount === SIZE) {
-            rowBoost[r] = true;
-            links.push({ a: r * SIZE, b: r * SIZE + 2, t: "row" });
-          }
-        }
-
-        let tap = 1;
-        let dps = 0;
-        let critChance = 0.06;
-        let critMult = 5.0;
-
-        for (let i = 0; i < COUNT; i++) {
-          const cell = st.board[i];
-          if (!cell || cell.kind !== "part") continue;
-          const r = Math.floor(i / SIZE);
-          const c = i % SIZE;
-          let m = 1;
-
-          const adj = [];
-          if (r > 0) adj.push((r - 1) * SIZE + c);
-          if (r < SIZE - 1) adj.push((r + 1) * SIZE + c);
-          if (c > 0) adj.push(r * SIZE + (c - 1));
-          if (c < SIZE - 1) adj.push(r * SIZE + (c + 1));
-
-          adj.forEach((nIdx) => {
-            const nb = st.board[nIdx];
-            if (nb && nb.kind === "part" && nb.type === "prism" && cell.type !== "prism") {
-              m *= (2 + (nb.lv - 1) * 0.25);
-              links.push({ a: nIdx, b: i, t: "prism" });
-            }
-          });
-
-          const isCorner = (r === 0 || r === SIZE - 1) && (c === 0 || c === SIZE - 1);
-          if (cell.type === "gear" && isCorner) m *= 1.8;
-          if (rowBoost[r]) m *= 1.6;
-
-          mults[i] = m;
-          const lvScale = Math.pow(2.45, cell.lv - 1);
-
-          if (cell.type === "hammer") tap += 2.2 * lvScale * m;
-          else if (cell.type === "gear") dps += 2.6 * lvScale * m;
-          else if (cell.type === "boiler") {
-            critChance += 0.045 * cell.lv * m;
-            critMult += 1.25 * cell.lv * m;
-          }
-        }
-
-        const totalBoost = crysMult() * comboMult() * heatMult();
-        return {
-          tap: Math.max(1, tap * totalBoost),
-          dps: Math.max(0, dps * totalBoost),
-          critChance: Math.min(0.85, critChance),
-          critMult,
-          mults,
-          links
-        };
-      }
-
-      function craftCost() {
-        const base = Math.floor(15 * Math.pow(1.23, st.buyCount));
-        return ui.focus !== "any" ? Math.floor(base * 1.45) : base;
-      }
-
-      function scrapValue(cell) {
-        if (!cell || cell.kind !== "part") return 0;
-        return Math.floor(Math.max(6, craftCost() * 0.45) * Math.pow(1.8, cell.lv - 1));
-      }
-
-      function mergePairs() {
-        const out = [];
-        for (let i = 0; i < COUNT; i++) {
-          const a = st.board[i];
-          if (!a || a.kind !== "part") continue;
-          for (let j = i + 1; j < COUNT; j++) {
-            const b = st.board[j];
-            if (b && b.kind === "part" && a.type === b.type && a.lv === b.lv) out.push([i, j]);
-          }
-        }
-        return out;
-      }
-
-      function countSludge() {
-        return st.board.filter((x) => x && x.kind === "sludge").length;
-      }
-
-      function spawnSludgeIfPossible() {
-        if (countSludge() >= 3) return;
-        const empties = [];
-        st.board.forEach((x, i) => { if (x === null) empties.push(i); });
-        if (!empties.length) return;
-        const idx = empties[Math.floor(Math.random() * empties.length)];
-        st.board[idx] = { kind: "sludge", hp: 2 + Math.floor(st.layer * 0.7) };
-        toast("☣️ 不純物が混入！タップで浄化するか合成で消去");
-      }
-
-      let toastTimer = null;
       function toast(msg) {
         const el = document.getElementById("toastEl");
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove("show"), 1750);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
       }
 
-      function floatDmg(amt, crit, x, y, prefix = "") {
-        const zone = document.getElementById("relicTapZone");
-        const r = zone.getBoundingClientRect();
-        const cx = r.width / 2 + x;
-        const cy = r.height / 2 + y;
-        const d = document.createElement("div");
-        d.className = "float-txt";
-        d.textContent = prefix + (crit ? "CRIT! " : "") + fmt(amt);
-        d.style.left = cx + "px";
-        d.style.top = cy + "px";
-        d.style.color = prefix ? "#38bdf8" : (crit ? "#fbbf24" : "#f8fafc");
-        d.style.fontSize = crit || prefix ? "21px" : "15px";
-        zone.appendChild(d);
-        setTimeout(() => d.remove(), 560);
+      /* 計算式 */
+      function relicMult() { return 1 + st.relics * 0.5; }
+      function tapDamage() { return Math.floor((3 + st.powerLv * 4) * Math.pow(1.22, st.powerLv - 1) * relicMult()); }
+      function droneDps() { return st.droneLv <= 0 ? 0 : Math.floor(st.droneLv * 6 * Math.pow(1.24, st.droneLv - 1) * relicMult()); }
+      function greedMult() { return (1 + (st.greedLv - 1) * 0.35) * relicMult(); }
+
+      function costPower() { return Math.floor(15 * Math.pow(1.32, st.powerLv - 1)); }
+      function costArea() { return st.areaLv >= 4 ? Infinity : Math.floor(90 * Math.pow(4.2, st.areaLv - 1)); }
+      function costDrone() { return Math.floor(35 * Math.pow(1.36, st.droneLv)); }
+      function costGreed() { return Math.floor(45 * Math.pow(1.38, st.greedLv - 1)); }
+
+      function pendingRelics() {
+        if (st.maxDepth < 50) return 0;
+        return Math.max(1, Math.floor(Math.pow((st.maxDepth - 30) / 15, 1.35)));
       }
 
-      function damageRelic(dmg, isTap, cx, cy, prefix = "") {
-        if (dmg <= 0) return;
-        let rem = dmg;
-        let shatters = 0;
-        let gained = 0;
-        const ev = evalBoard();
-        const isCrit = isTap && dmg > ev.tap * 1.5;
+      /* 地層行の生成 */
+      function createRow(depth) {
+        const cells = new Array(COLS).fill(null);
+        const isBossRow = depth % 25 === 0;
+        const baseHp = Math.max(4, Math.floor(5 * Math.pow(1.068, depth - 1)));
 
-        if (isTap) {
-          ui.combo += 1;
-          ui.comboTimer = 3.2;
-          syncComboContract();
-          if (ui.overheatSec <= 0) st.heat = Math.min(100, st.heat + 6);
+        for (let c = 0; c < COLS; c++) {
+          if (isBossRow) {
+            cells[c] = {
+              type: c === 2 || c === 3 ? "chest" : "hard",
+              hp: baseHp * 3,
+              maxHp: baseHp * 3,
+              flash: 0
+            };
+            continue;
+          }
 
-          const core = document.getElementById("relicCore");
-          core.classList.remove("hit");
-          void core.offsetWidth;
-          core.classList.add("hit");
-
-          const z = document.getElementById("relicTapZone").getBoundingClientRect();
-          const ox = cx ? cx - (z.left + z.width / 2) : (Math.random() * 40 - 20);
-          const oy = cy ? cy - (z.top + z.height / 2) - 14 : -18;
-          AudioFX.hit(isCrit, ui.combo);
-          floatDmg(dmg, isCrit, ox, oy, prefix);
-        }
-
-        let guard = 0;
-        while (rem > 0 && guard < 8) {
-          guard++;
-          const info = layerInfo(st.layer);
-          if (rem >= st.currentHp) {
-            rem -= st.currentHp;
-            const rwd = info.bounty * heatMult() * crysMult();
-            st.ae += rwd;
-            gained += rwd;
-            shatters++;
-            st.currentHp = info.maxHp;
-            if (ui.overheatSec <= 0) st.heat = Math.min(100, st.heat + 16);
+          const r = Math.random();
+          if (r < 0.085) {
+            cells[c] = { type: "bomb", hp: Math.max(2, Math.floor(baseHp * 0.6)), maxHp: Math.max(2, Math.floor(baseHp * 0.6)), flash: 0 };
+          } else if (r < 0.145) {
+            cells[c] = { type: "beam", hp: Math.max(2, Math.floor(baseHp * 0.7)), maxHp: Math.max(2, Math.floor(baseHp * 0.7)), flash: 0 };
+          } else if (r < 0.28) {
+            cells[c] = { type: "gold", hp: Math.floor(baseHp * 1.2), maxHp: Math.floor(baseHp * 1.2), flash: 0 };
+          } else if (r < 0.315) {
+            cells[c] = { type: "chest", hp: Math.floor(baseHp * 1.6), maxHp: Math.floor(baseHp * 1.6), flash: 0 };
+          } else if (r < 0.52 && depth > 4) {
+            cells[c] = { type: "hard", hp: Math.floor(baseHp * 1.8), maxHp: Math.floor(baseHp * 1.8), flash: 0 };
           } else {
-            st.currentHp -= rem;
-            rem = 0;
+            cells[c] = { type: "normal", hp: baseHp, maxHp: baseHp, flash: 0 };
           }
         }
+        return { depth, cells };
+      }
 
-        if (shatters > 0) {
-          advanceContracts("shatter", shatters);
-          AudioFX.shatter();
-          const shell = document.getElementById("appShell");
-          shell.classList.remove("shake");
-          void shell.offsetWidth;
-          shell.classList.add("shake");
-          toast(shatters > 1 ? `⚡ ${shatters}連貫通粉砕！ +${fmt(gained)} AE` : `結晶粉砕！ +${fmt(gained)} AE`);
+      function initField() {
+        rows = [];
+        deepestGenerated = 0;
+        for (let i = 0; i < VISIBLE_ROWS + 4; i++) {
+          deepestGenerated++;
+          rows.push(createRow(deepestGenerated));
         }
-
-        render();
       }
 
-      function renderLines(links) {
-        const svg = document.getElementById("linkSvg");
-        if (!links.length) { svg.innerHTML = ""; return; }
-        const center = (i) => ({ x: 47 + (i % SIZE) * 92, y: 47 + Math.floor(i / SIZE) * 92 });
-        svg.innerHTML = links.map((l) => {
-          const p1 = center(l.a);
-          const p2 = center(l.b);
-          const col = l.t === "row" ? "rgba(251,113,133,0.68)" : "rgba(56,189,248,0.75)";
-          return `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/>`;
-        }).join("");
-      }
-
-      function renderContracts() {
-        const strip = document.getElementById("contractStrip");
-        strip.innerHTML = "";
-        st.contracts.forEach((c, idx) => {
-          const done = c.progress >= c.target;
-          const card = document.createElement("div");
-          card.className = "contract-card" + (done ? " claimable" : "");
-          card.innerHTML = `
-            <div class="contract-title">${c.label}</div>
-            <div class="contract-bottom">
-              <span class="contract-prog">${done ? "受取タップ！" : `${c.progress}/${c.target}`}</span>
-              <span class="contract-rew">+${fmt(c.rewardAe)}</span>
-            </div>
-          `;
-          card.addEventListener("click", () => {
-            if (!done) {
-              toast(`依頼「${c.label}」達成で +${fmt(c.rewardAe)} AE`);
-              return;
+      function ensureRows() {
+        // 最上段が空になったら掘り進める
+        while (rows.length > 0 && rows[0].cells.every((c) => c === null)) {
+          rows.shift();
+          if (rows.length > 0) {
+            const topDepth = rows[0].depth;
+            if (topDepth > st.maxDepth) {
+              st.maxDepth = topDepth;
+              checkMilestone();
             }
-            st.ae += c.rewardAe;
-            AudioFX.reward();
-            toast(`契約達成！ +${fmt(c.rewardAe)} AE 獲得`);
-            st.contracts[idx] = makeContract(idx, c.tier + 1);
-            save();
-            render();
-          });
-          strip.appendChild(card);
-        });
+          }
+        }
+        while (rows.length < VISIBLE_ROWS + 4) {
+          deepestGenerated++;
+          rows.push(createRow(deepestGenerated));
+        }
       }
 
-      function render() {
-        const info = layerInfo(st.layer);
-        const ev = evalBoard();
-        const pairs = mergePairs();
-        const sludgeCnt = countSludge();
+      function checkMilestone() {
+        if (st.maxDepth >= st.nextGoalDepth) {
+          const bonus = Math.floor(180 * Math.pow(1.65, (st.nextGoalDepth / 25) - 1) * greedMult());
+          st.coins += bonus;
+          SFX.upgrade();
+          toast(`🎯 深度 ${st.nextGoalDepth}m 突破！ボーナス +${fmt(bonus)} ORE`);
+          st.nextGoalDepth += 25;
+        }
+      }
 
-        document.getElementById("appShell").classList.toggle("overheat", ui.overheatSec > 0);
-        document.getElementById("aeVal").textContent = fmt(st.ae);
-        document.getElementById("crysPill").textContent = `💎 ${st.crystals} (×${crysMult().toFixed(1)})`;
-        document.getElementById("dpsChip").textContent = `TAP ${fmt(ev.tap)} / AUTO ${fmt(ev.dps)}/s`;
-        document.getElementById("muteBtn").textContent = st.settings.muted ? "🔇" : "🔊";
+      /* キャンバス座標ヘルパー */
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
 
-        renderContracts();
+      function resizeCanvas() {
+        const wrap = document.getElementById("canvasWrap");
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = wrap.clientWidth * dpr;
+        canvas.height = wrap.clientHeight * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
 
-        document.getElementById("stageSub").textContent = `${info.sub} ・ ${info.quote}`;
-        document.getElementById("stageName").textContent = info.name;
-        document.getElementById("relicIcon").textContent = info.icon;
-        document.getElementById("relicDropLbl").textContent = `+${fmt(info.bounty * heatMult() * crysMult())} AE`;
-        document.getElementById("relicCore").style.borderColor = info.border;
+      function getLayout() {
+        const wrap = document.getElementById("canvasWrap");
+        const w = wrap.clientWidth;
+        const h = wrap.clientHeight - 52; // 下部スキルバー余白
+        const padX = 10;
+        const padTop = 8;
+        const gap = 5;
+        const cellW = (w - padX * 2 - gap * (COLS - 1)) / COLS;
+        const cellH = Math.min(cellW * 1.05, (h - padTop - gap * (VISIBLE_ROWS - 1)) / VISIBLE_ROWS);
+        return { w, h, padX, padTop, gap, cellW, cellH };
+      }
 
-        const ratio = Math.max(0, Math.min(1, st.currentHp / info.maxHp));
-        document.getElementById("hpBarFill").style.width = (ratio * 100) + "%";
-        document.getElementById("hpMetaText").textContent = `${fmt(Math.ceil(st.currentHp))} / ${fmt(info.maxHp)}`;
-        document.getElementById("comboMetaText").textContent =
-          ui.combo >= 2 ? `🔥 ${ui.combo} COMBO (×${comboMult().toFixed(2)})` : `CRIT ${Math.round(ev.critChance * 100)}%`;
+      function cellCenter(rIdx, cIdx) {
+        const L = getLayout();
+        return {
+          x: L.padX + cIdx * (L.cellW + L.gap) + L.cellW / 2,
+          y: L.padTop + rIdx * (L.cellH + L.gap) + L.cellH / 2
+        };
+      }
 
-        const nextBtn = document.getElementById("nextLayerBtn");
-        nextBtn.textContent = `次層 ${fmt(info.unlock)}`;
-        nextBtn.classList.toggle("ready-gold", st.ae >= info.unlock);
+      function spawnParticles(x, y, color, count = 8) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 60 + Math.random() * 190;
+          particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 40,
+            size: 3 + Math.random() * 4,
+            color,
+            life: 0.45 + Math.random() * 0.25
+          });
+        }
+      }
 
-        const ascBtn = document.getElementById("ascendBtn");
-        const pCrys = pendingCrystals();
-        ascBtn.textContent = st.layer >= 3 ? `大蒸留 +${pCrys}` : "大蒸留(L3~)";
-        ascBtn.classList.toggle("ready-purple", st.layer >= 3);
+      function spawnOrbs(x, y, count = 4) {
+        for (let i = 0; i < count; i++) {
+          orbs.push({
+            x: x + (Math.random() - 0.5) * 20,
+            y: y + (Math.random() - 0.5) * 20,
+            vx: (Math.random() - 0.5) * 140,
+            vy: -80 - Math.random() * 90,
+            t: 0
+          });
+        }
+      }
 
-        const heatBtn = document.getElementById("heatSkillBtn");
-        heatBtn.className = "skill-btn";
-        if (ui.overheatSec > 0) {
-          heatBtn.textContent = `🔥 過熱中 ${Math.ceil(ui.overheatSec)}s`;
-          heatBtn.classList.add("hot");
-        } else if (st.heat >= 100) {
-          heatBtn.textContent = "🔥 過熱発動！";
-          heatBtn.classList.add("hot");
-        } else {
-          heatBtn.textContent = `🔥 過熱 ${Math.floor(st.heat)}%`;
+      function addFloat(x, y, text, color = "#fff", size = 14) {
+        floatTexts.push({ x, y, text, color, size, life: 0.65 });
+      }
+
+      /* ブロックへのダメージ＆連鎖起爆 */
+      function hitCell(rIdx, cIdx, dmg, chainDepth = 0) {
+        if (rIdx < 0 || rIdx >= rows.length || cIdx < 0 || cIdx >= COLS) return;
+        const row = rows[rIdx];
+        const cell = row.cells[cIdx];
+        if (!cell) return;
+
+        cell.hp -= dmg;
+        cell.flash = 1.0;
+
+        const pos = cellCenter(rIdx, cIdx);
+
+        if (cell.hp > 0) {
+          if (chainDepth === 0 && Math.random() < 0.45) {
+            spawnParticles(pos.x, pos.y, "#94a3b8", 3);
+          }
+          return;
         }
 
-        const pulseBtn = document.getElementById("pulseSkillBtn");
-        pulseBtn.className = "skill-btn";
-        if (ui.pulseSec <= 0) {
-          pulseBtn.textContent = "⚡ パルス発動！";
-          pulseBtn.classList.add("ready");
-        } else {
-          pulseBtn.textContent = `⚡ ${Math.ceil(ui.pulseSec)}s`;
-        }
+        // ブロック破壊処理
+        row.cells[cIdx] = null;
+        const baseReward = Math.max(2, Math.floor(2.2 * Math.pow(1.065, row.depth - 1) * greedMult()));
 
-        const purifyBtn = document.getElementById("purifySkillBtn");
-        purifyBtn.className = "skill-btn";
-        purifyBtn.textContent = `🧼 浄化 (${sludgeCnt})`;
-        if (sludgeCnt > 0) purifyBtn.classList.add("clean-ready");
+        if (cell.type === "gold") {
+          const gain = baseReward * 6;
+          st.coins += gain;
+          SFX.breakBlock(true);
+          spawnParticles(pos.x, pos.y, "#fbbf24", 14);
+          spawnOrbs(pos.x, pos.y, 6);
+          addFloat(pos.x, pos.y, `+${fmt(gain)}`, "#fbbf24", 16);
+        } else if (cell.type === "chest") {
+          const gain = baseReward * 15;
+          st.coins += gain;
+          SFX.breakBlock(true);
+          spawnParticles(pos.x, pos.y, "#c084fc", 18);
+          spawnOrbs(pos.x, pos.y, 9);
+          addFloat(pos.x, pos.y, `宝箱 +${fmt(gain)}!`, "#e879f9", 17);
+          shakeTime = 0.22;
+          shakeIntensity = 6;
+        } else if (cell.type === "bomb") {
+          // 周囲8マス連鎖爆発
+          st.coins += baseReward * 2;
+          SFX.boom();
+          shockwaves.push({ x: pos.x, y: pos.y, r: 10, maxR: 135, color: "#fb7185", life: 0.35 });
+          spawnParticles(pos.x, pos.y, "#fb7185", 20);
+          addFloat(pos.x, pos.y, "CHAIN BOOM!", "#fb7185", 16);
+          shakeTime = 0.28;
+          shakeIntensity = 8;
 
-        // インスペクター
-        const msgEl = document.getElementById("infoMsg");
-        const multEl = document.getElementById("infoMult");
-        const scrapBtn = document.getElementById("scrapBtn");
-        const scrapSub = document.getElementById("scrapBtnSub");
-
-        if (ui.sel !== null && st.board[ui.sel] && st.board[ui.sel].kind === "part") {
-          const p = st.board[ui.sel];
-          const def = PARTS[p.type];
-          const m = ev.mults[ui.sel];
-          msgEl.textContent = `${def.icon} ${def.name} Lv.${p.lv}：${def.desc}`;
-          multEl.textContent = m > 1 ? `×${m.toFixed(2)}` : "";
-          scrapBtn.disabled = false;
-          scrapSub.textContent = `+${fmt(scrapValue(p))} AE`;
-        } else {
-          msgEl.textContent = pairs.length > 0
-            ? "緑枠の同種パーツを重ねてLvアップ！"
-            : "上部の契約達成を狙おう！黒枠「☣️」はタップで削れる";
-          multEl.textContent = "";
-          scrapBtn.disabled = true;
-          scrapSub.textContent = "選択時";
-        }
-
-        // 盤面
-        const grid = document.getElementById("grid3x3");
-        const svg = document.getElementById("linkSvg");
-        grid.innerHTML = "";
-        grid.appendChild(svg);
-
-        const selItem = ui.sel !== null ? st.board[ui.sel] : null;
-        const mergeSet = new Set();
-        if (selItem && selItem.kind === "part") {
-          st.board.forEach((c, idx) => {
-            if (idx !== ui.sel && c && c.kind === "part" && c.type === selItem.type && c.lv === selItem.lv) {
-              mergeSet.add(idx);
+          if (chainDepth < 5) {
+            const blastDmg = tapDamage() * 2.5;
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                hitCell(rIdx + dr, cIdx + dc, blastDmg, chainDepth + 1);
+              }
             }
-          });
+          }
+        } else if (cell.type === "beam") {
+          // 横一列＆縦貫通レーザー
+          st.coins += baseReward * 3;
+          SFX.laser();
+          beams.push({ x: pos.x, y: pos.y, life: 0.32 });
+          spawnParticles(pos.x, pos.y, "#38bdf8", 18);
+          addFloat(pos.x, pos.y, "AETHER BEAM!", "#38bdf8", 16);
+          shakeTime = 0.24;
+          shakeIntensity = 7;
+
+          if (chainDepth < 5) {
+            const beamDmg = tapDamage() * 3.0;
+            for (let cc = 0; cc < COLS; cc++) {
+              if (cc !== cIdx) hitCell(rIdx, cc, beamDmg, chainDepth + 1);
+            }
+            for (let rr = rIdx + 1; rr < Math.min(rows.length, rIdx + 4); rr++) {
+              hitCell(rr, cIdx, beamDmg, chainDepth + 1);
+            }
+          }
         } else {
-          pairs.forEach(([a, b]) => { mergeSet.add(a); mergeSet.add(b); });
-        }
-
-        for (let i = 0; i < COUNT; i++) {
-          const el = document.createElement("div");
-          el.className = "slot";
-          const r = Math.floor(i / SIZE);
-          const c = i % SIZE;
-          if ((r === 0 || r === SIZE - 1) && (c === 0 || c === SIZE - 1)) el.classList.add("corner");
-          if (i === ui.sel) el.classList.add("selected");
-          if (mergeSet.has(i)) el.classList.add("can-merge");
-
-          const cell = st.board[i];
-          if (cell && cell.kind === "sludge") {
-            el.classList.add("sludge");
-            el.innerHTML = `<div class="slot-emoji">☣️</div><div class="slot-lv">HP ${cell.hp}</div>`;
-          } else if (cell && cell.kind === "part") {
-            const def = PARTS[cell.type];
-            const m = ev.mults[i];
-            el.innerHTML = `
-              ${m > 1.01 ? `<span class="slot-badge">×${m.toFixed(1)}</span>` : ""}
-              <div class="slot-emoji">${def.icon}</div>
-              <div class="slot-lv">Lv.${cell.lv}</div>
-            `;
-          }
-
-          el.addEventListener("click", () => onSlotTap(i));
-          grid.appendChild(el);
-        }
-
-        renderLines(ev.links);
-
-        // 調合指定アクティブ表示
-        document.querySelectorAll(".focus-pill").forEach((b) => {
-          b.classList.toggle("active", b.dataset.focus === ui.focus);
-        });
-
-        const cost = craftCost();
-        const emptyExists = st.board.some((x) => x === null);
-        const craftBtn = document.getElementById("craftBtn");
-        craftBtn.disabled = st.ae < cost || !emptyExists;
-        document.getElementById("craftBtnSub").textContent = emptyExists ? `${fmt(cost)} AE` : "盤面満杯";
-
-        const mergeBtn = document.getElementById("mergeBtn");
-        mergeBtn.disabled = pairs.length === 0;
-        document.getElementById("mergeBtnSub").textContent = pairs.length > 0 ? `${pairs.length}組 可` : "ペアなし";
-      }
-
-      function onSlotTap(idx) {
-        const cell = st.board[idx];
-
-        // 不純物タップ時は浄化ダメージを与える
-        if (cell && cell.kind === "sludge") {
-          const cleanPower = Math.max(1, Math.floor(1 + st.layer * 0.6));
-          cell.hp -= cleanPower;
-          AudioFX.click();
-          if (cell.hp <= 0) {
-            st.board[idx] = null;
-            st.ae += Math.floor(8 * Math.pow(1.5, st.layer - 1));
-            advanceContracts("clean", 1);
-            toast("☣️ 不純物を浄化！ボーナスAE獲得");
-          } else {
-            toast(`不純物を浄化中（残HP ${cell.hp}）`);
-          }
-          save();
-          render();
-          return;
-        }
-
-        if (ui.sel === null) {
-          if (cell && cell.kind === "part") { ui.sel = idx; AudioFX.click(); }
-          render();
-          return;
-        }
-
-        if (ui.sel === idx) { ui.sel = null; AudioFX.click(); render(); return; }
-
-        const src = st.board[ui.sel];
-        if (!src || src.kind !== "part") { ui.sel = null; render(); return; }
-
-        if (cell && cell.kind === "part" && cell.type === src.type && cell.lv === src.lv) {
-          st.board[idx] = { kind: "part", type: cell.type, lv: cell.lv + 1 };
-          st.board[ui.sel] = null;
-          ui.sel = idx;
-          advanceContracts("merge", 1);
-          AudioFX.merge();
-          toast(`${PARTS[cell.type].name} Lv.${cell.lv + 1} に合成！`);
-          save();
-          render();
-          return;
-        }
-
-        if (!cell || cell.kind === "part") {
-          st.board[idx] = src;
-          st.board[ui.sel] = cell || null;
-          ui.sel = idx;
-          AudioFX.click();
-          save();
-          render();
+          // normal / hard
+          const mult = cell.type === "hard" ? 2 : 1;
+          const gain = baseReward * mult;
+          st.coins += gain;
+          if (chainDepth === 0) SFX.breakBlock(false);
+          spawnParticles(pos.x, pos.y, cell.type === "hard" ? "#64748b" : "#d97706", 7);
+          if (Math.random() < 0.45) spawnOrbs(pos.x, pos.y, 2);
+          addFloat(pos.x, pos.y, `+${fmt(gain)}`, "#fde68a", 13);
         }
       }
 
-      document.getElementById("relicTapZone").addEventListener("pointerdown", (e) => {
+      /* プレイヤー操作（タップ＆スワイプ採掘） */
+      function excavateAt(clientX, clientY, isSwipe) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        const L = getLayout();
+
+        const cIdx = Math.floor((x - L.padX) / (L.cellW + L.gap));
+        const rIdx = Math.floor((y - L.padTop) / (L.cellH + L.gap));
+
+        if (cIdx < 0 || cIdx >= COLS || rIdx < 0 || rIdx >= VISIBLE_ROWS) return;
+        const key = `${rIdx}_${cIdx}`;
+        if (isSwipe && key === lastSweepKey) return;
+        lastSweepKey = key;
+
+        const dmg = tapDamage();
+        SFX.dig();
+
+        // 爆風範囲レベルに応じた範囲採掘
+        const radius = st.areaLv >= 4 ? 2 : st.areaLv >= 2 ? 1 : 0;
+        if (radius === 0) {
+          hitCell(rIdx, cIdx, dmg, 0);
+        } else {
+          for (let dr = -radius; dr <= radius; dr++) {
+            for (let dc = -radius; dc <= radius; dc++) {
+              if (st.areaLv === 2 && Math.abs(dr) + Math.abs(dc) > 1) continue; // Lv2は十字5マス
+              const falloff = dr === 0 && dc === 0 ? 1.0 : 0.65;
+              hitCell(rIdx + dr, cIdx + dc, dmg * falloff, 0);
+            }
+          }
+          const cPos = cellCenter(rIdx, cIdx);
+          shockwaves.push({ x: cPos.x, y: cPos.y, r: 6, maxR: radius * 52 + 24, color: "rgba(251,191,36,0.55)", life: 0.2 });
+        }
+
+        ensureRows();
+        updateUI();
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
         e.preventDefault();
-        const ev = evalBoard();
-        const crit = Math.random() < ev.critChance;
-        damageRelic(ev.tap * (crit ? ev.critMult : 1), true, e.clientX, e.clientY, "");
+        isPointerDown = true;
+        lastSweepKey = "";
+        excavateAt(e.clientX, e.clientY, false);
       });
 
-      document.querySelectorAll(".focus-pill").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          ui.focus = btn.dataset.focus;
-          AudioFX.click();
-          render();
-        });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!isPointerDown) return;
+        excavateAt(e.clientX, e.clientY, true);
       });
 
-      document.getElementById("craftBtn").addEventListener("click", () => {
-        const cost = craftCost();
-        const empties = [];
-        st.board.forEach((x, i) => { if (x === null) empties.push(i); });
-        if (!empties.length) { toast("盤面が満杯です（合成か分解をしてください）"); return; }
-        if (st.ae < cost) { toast("AEが足りません"); return; }
-
-        st.ae -= cost;
-        st.buyCount += 1;
-        const keys = Object.keys(PARTS);
-        const type = ui.focus !== "any" && PARTS[ui.focus] ? ui.focus : keys[Math.floor(Math.random() * keys.length)];
-        const slot = empties[Math.floor(Math.random() * empties.length)];
-        st.board[slot] = { kind: "part", type, lv: 1 };
-        ui.sel = slot;
-        AudioFX.click();
-        save();
-        render();
+      window.addEventListener("pointerup", () => {
+        isPointerDown = false;
+        lastSweepKey = "";
       });
 
-      document.getElementById("mergeBtn").addEventListener("click", () => {
-        const pairs = mergePairs();
-        if (!pairs.length) return;
-        const [a, b] = pairs[0];
-        const part = st.board[a];
-        st.board[a] = { kind: "part", type: part.type, lv: part.lv + 1 };
-        st.board[b] = null;
-        ui.sel = a;
-        advanceContracts("merge", 1);
-        AudioFX.merge();
-        toast(`${PARTS[part.type].name} Lv.${part.lv + 1} に合成！`);
-        save();
-        render();
-      });
-
-      document.getElementById("scrapBtn").addEventListener("click", () => {
-        if (ui.sel === null || !st.board[ui.sel] || st.board[ui.sel].kind !== "part") return;
-        const val = scrapValue(st.board[ui.sel]);
-        st.ae += val;
-        st.board[ui.sel] = null;
-        ui.sel = null;
-        AudioFX.click();
-        toast(`+${fmt(val)} AE 還元`);
-        save();
-        render();
-      });
-
-      document.getElementById("nextLayerBtn").addEventListener("click", () => {
-        const info = layerInfo(st.layer);
-        if (st.ae < info.unlock) { toast(`次層には ${fmt(info.unlock)} AE 必要`); return; }
-        st.ae -= info.unlock;
-        st.layer += 1;
-        st.maxUnlockedLayer = Math.max(st.maxUnlockedLayer, st.layer);
-        st.currentHp = layerInfo(st.layer).maxHp;
-        if (st.layer >= 2 && Math.random() < 0.65) spawnSludgeIfPossible();
-        AudioFX.shatter();
-        toast(`LAYER ${st.layer} へ突入！`);
-        save();
-        render();
-      });
-
-      document.getElementById("heatSkillBtn").addEventListener("click", () => {
-        if (ui.overheatSec > 0) return;
-        if (st.heat < 100) { toast("叩いて過熱ゲージを100%にしよう"); return; }
-        st.heat = 0;
-        ui.overheatSec = 12;
-        AudioFX.shatter();
-        toast("🔥 蒸留過熱！12秒間 全出力＆獲得AE 2.2倍");
-        render();
-      });
-
-      document.getElementById("pulseSkillBtn").addEventListener("click", () => {
-        if (ui.pulseSec > 0) { toast(`再充填まであと ${Math.ceil(ui.pulseSec)}s`); return; }
-        ui.pulseSec = 8;
-        AudioFX.shatter();
-        const dmg = evalBoard().tap * 12;
-        damageRelic(dmg, false, 0, 0, "⚡PULSE ");
-        toast(`⚡ 蒸留パルス！ ${fmt(dmg)} ダメージ`);
-      });
-
-      document.getElementById("purifySkillBtn").addEventListener("click", () => {
-        let cleaned = 0;
-        for (let i = 0; i < COUNT; i++) {
-          if (st.board[i] && st.board[i].kind === "sludge") {
-            st.board[i] = null;
-            cleaned++;
+      /* 特殊スキルボタン */
+      document.getElementById("bombSkillBtn").addEventListener("click", () => {
+        if (bombCd > 0) { toast(`再充填まで ${Math.ceil(bombCd)} 秒`); return; }
+        bombCd = 9;
+        SFX.boom();
+        shakeTime = 0.35;
+        shakeIntensity = 10;
+        const dmg = tapDamage() * 4.5;
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < COLS; c++) {
+            hitCell(r, c, dmg, 1);
           }
         }
-        if (!cleaned) { toast("浄化すべき不純物はありません"); return; }
-        advanceContracts("clean", cleaned);
-        st.ae += cleaned * Math.floor(12 * Math.pow(1.45, st.layer - 1));
-        AudioFX.reward();
-        toast(`🧼 不純物 ${cleaned}個を一斉浄化！`);
-        save();
-        render();
+        const mid = cellCenter(1, 2);
+        shockwaves.push({ x: mid.x, y: mid.y, r: 15, maxR: 220, color: "#f59e0b", life: 0.42 });
+        toast("💥 連鎖爆破弾！上層3段を一斉粉砕！");
+        ensureRows();
+        updateUI();
       });
 
-      document.getElementById("ascendBtn").addEventListener("click", () => {
-        if (st.layer < 3) { toast("大蒸留は LAYER 3 到達で解放"); return; }
-        const gain = pendingCrystals();
-        document.getElementById("ascendDetail").innerHTML =
-          `現在の盤面・AE・階層を還元し、<strong>+${gain} 結晶</strong>を獲得します。<br>累計 ${st.crystals + gain} 結晶 → 永続倍率 <strong>×${(1 + (st.crystals + gain) * 0.45).toFixed(2)}</strong>`;
+      document.getElementById("beamSkillBtn").addEventListener("click", () => {
+        if (beamCd > 0) { toast(`再充填まで ${Math.ceil(beamCd)} 秒`); return; }
+        beamCd = 12;
+        SFX.laser();
+        shakeTime = 0.3;
+        shakeIntensity = 8;
+        const dmg = tapDamage() * 5.0;
+        for (let r = 0; r < VISIBLE_ROWS; r++) {
+          hitCell(r, 2, dmg, 1);
+          hitCell(r, 3, dmg, 1);
+        }
+        const cPos = cellCenter(3, 2);
+        beams.push({ x: cPos.x + 20, y: cPos.y, life: 0.4 });
+        toast("⚡ 貫通レーザー！縦2列を最深部まで撃ち抜いた！");
+        ensureRows();
+        updateUI();
+      });
+
+      document.getElementById("ascendSkillBtn").addEventListener("click", () => {
+        if (st.maxDepth < 50) {
+          toast("深度 50m 到達で「深度還元」が解放されます");
+          return;
+        }
+        const gain = pendingRelics();
+        document.getElementById("ascendBody").innerHTML =
+          `現在到達深度 <strong>${st.maxDepth}m</strong> を還元し、永続遺物 <strong>+${gain} 💎</strong> を獲得します。<br>` +
+          `累計 <strong>${st.relics + gain} 💎</strong>（全威力＆獲得ORE <strong>×${(1 + (st.relics + gain) * 0.5).toFixed(1)}倍</strong>）で1mから無双スタート！`;
         document.getElementById("ascendModal").classList.add("open");
       });
 
@@ -1637,92 +1006,352 @@
         document.getElementById("ascendModal").classList.remove("open");
       });
 
-      document.getElementById("ascendExec").addEventListener("click", () => {
-        if (st.layer < 3) return;
-        const gain = pendingCrystals();
-        st = freshState(st.crystals + gain, Math.max(st.layer, st.maxUnlockedLayer), st.settings.muted);
-        ui.sel = null; ui.overheatSec = 0; ui.pulseSec = 0; ui.combo = 0;
+      document.getElementById("ascendConfirm").addEventListener("click", () => {
+        if (st.maxDepth < 50) return;
+        const gain = pendingRelics();
+        st = initialState(st.relics + gain, st.muted);
+        bombCd = 0;
+        beamCd = 0;
+        initField();
         document.getElementById("ascendModal").classList.remove("open");
-        AudioFX.reward();
-        toast(`🔮 大蒸留完了！+${gain} 結晶獲得`);
+        SFX.upgrade();
+        toast(`🔮 深度還元完了！永続倍率 ×${relicMult().toFixed(1)} で再潜行！`);
         save();
-        render();
+        updateUI();
       });
 
-      document.getElementById("loreOpenBtn").addEventListener("click", () => {
-        const box = document.getElementById("loreBodyList");
-        box.innerHTML = "";
-        for (let l = 1; l <= st.maxUnlockedLayer; l++) {
-          const inf = layerInfo(l);
-          box.innerHTML += `<div class="m-card"><strong>LAYER ${l}・${inf.name}</strong><br><em>${inf.quote}</em></div>`;
-        }
-        document.getElementById("loreModal").classList.add("open");
+      /* 下部強化ボタン */
+      document.getElementById("upgPower").addEventListener("click", () => {
+        const c = costPower();
+        if (st.coins < c) return;
+        st.coins -= c;
+        st.powerLv += 1;
+        SFX.upgrade();
+        save();
+        updateUI();
       });
-      document.getElementById("loreCloseBtn").addEventListener("click", () => {
-        document.getElementById("loreModal").classList.remove("open");
+
+      document.getElementById("upgArea").addEventListener("click", () => {
+        const c = costArea();
+        if (!Number.isFinite(c) || st.coins < c) return;
+        st.coins -= c;
+        st.areaLv += 1;
+        SFX.upgrade();
+        toast(st.areaLv === 2 ? "爆風範囲が「十字5マス」に拡大！" : st.areaLv === 3 ? "爆風範囲が「3×3マス」に拡大！" : "爆風範囲が「5×5最大範囲」に到達！");
+        save();
+        updateUI();
+      });
+
+      document.getElementById("upgDrone").addEventListener("click", () => {
+        const c = costDrone();
+        if (st.coins < c) return;
+        st.coins -= c;
+        st.droneLv += 1;
+        SFX.upgrade();
+        save();
+        updateUI();
+      });
+
+      document.getElementById("upgGreed").addEventListener("click", () => {
+        const c = costGreed();
+        if (st.coins < c) return;
+        st.coins -= c;
+        st.greedLv += 1;
+        SFX.upgrade();
+        save();
+        updateUI();
       });
 
       document.getElementById("muteBtn").addEventListener("click", () => {
-        st.settings.muted = !st.settings.muted;
+        st.muted = !st.muted;
         save();
-        render();
+        updateUI();
       });
 
-      document.getElementById("helpOpenBtn").addEventListener("click", () => {
+      document.getElementById("helpBtn").addEventListener("click", () => {
         document.getElementById("helpModal").classList.add("open");
       });
-      document.getElementById("helpCloseBtn").addEventListener("click", () => {
+
+      document.getElementById("closeHelpBtn").addEventListener("click", () => {
         document.getElementById("helpModal").classList.remove("open");
       });
-      document.getElementById("resetSaveBtn").addEventListener("click", () => {
-        if (!confirm("データを初期化しますか？")) return;
-        try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
-        st = freshState();
-        ui.sel = null; ui.overheatSec = 0; ui.pulseSec = 0; ui.combo = 0;
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        if (!confirm("進行データをリセットしますか？")) return;
+        try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+        st = initialState();
+        initField();
         document.getElementById("helpModal").classList.remove("open");
-        render();
+        updateUI();
       });
 
-      setInterval(() => {
-        let dirty = false;
-        if (ui.comboTimer > 0) {
-          ui.comboTimer = Math.max(0, ui.comboTimer - 0.2);
-          if (ui.comboTimer === 0 && ui.combo > 0) {
-            ui.combo = Math.floor(ui.combo * 0.5);
-            if (ui.combo >= 2) ui.comboTimer = 1.5;
-          }
-          dirty = true;
-        }
-        if (ui.overheatSec > 0) {
-          ui.overheatSec = Math.max(0, ui.overheatSec - 0.2);
-          dirty = true;
-        }
-        if (ui.pulseSec > 0) {
-          ui.pulseSec = Math.max(0, ui.pulseSec - 0.2);
-          dirty = true;
-        }
-        ui.sludgeTimer -= 0.2;
-        if (ui.sludgeTimer <= 0) {
-          ui.sludgeTimer = Math.max(10, 22 - st.layer * 1.5);
-          if (st.layer >= 2 && Math.random() < 0.45) {
-            spawnSludgeIfPossible();
-            dirty = true;
-          }
-        }
-        const ev = evalBoard();
-        if (ev.dps > 0) {
-          damageRelic(ev.dps / 5, false);
-        } else if (dirty) {
-          render();
-        }
-      }, 200);
+      function updateUI() {
+        document.getElementById("coinVal").textContent = fmt(st.coins);
+        document.getElementById("depthPill").textContent = `深度 ${st.maxDepth}m`;
+        document.getElementById("relicChip").textContent = `💎 ${st.relics} (×${relicMult().toFixed(1)})`;
+        document.getElementById("muteBtn").textContent = st.muted ? "🔇" : "🔊";
 
+        const nextBonus = Math.floor(180 * Math.pow(1.65, (st.nextGoalDepth / 25) - 1) * greedMult());
+        document.getElementById("goalText").textContent = `目標：深度 ${st.nextGoalDepth}m 到達ボーナス`;
+        document.getElementById("goalReward").textContent = `+${fmt(nextBonus)} ORE`;
+
+        // スキル表示
+        const bBtn = document.getElementById("bombSkillBtn");
+        bBtn.classList.toggle("ready-bomb", bombCd <= 0);
+        document.getElementById("bombSub").textContent = bombCd <= 0 ? "発動可！" : `${Math.ceil(bombCd)}s`;
+
+        const lBtn = document.getElementById("beamSkillBtn");
+        lBtn.classList.toggle("ready-beam", beamCd <= 0);
+        document.getElementById("beamSub").textContent = beamCd <= 0 ? "発動可！" : `${Math.ceil(beamCd)}s`;
+
+        const aBtn = document.getElementById("ascendSkillBtn");
+        aBtn.classList.toggle("ready-ascend", st.maxDepth >= 50);
+        document.getElementById("ascendSub").textContent = st.maxDepth >= 50 ? `+${pendingRelics()} 💎` : "50m解放";
+
+        // 強化カード
+        const cp = costPower();
+        document.getElementById("lvPower").textContent = `Lv.${st.powerLv} (${fmt(tapDamage())})`;
+        document.getElementById("costPower").textContent = fmt(cp);
+        const upgP = document.getElementById("upgPower");
+        upgP.classList.toggle("affordable", st.coins >= cp);
+        upgP.classList.toggle("disabled", st.coins < cp);
+
+        const ca = costArea();
+        const areaNames = ["1×1", "十字5", "3×3", "5×5 MAX"];
+        document.getElementById("lvArea").textContent = areaNames[Math.min(3, st.areaLv - 1)];
+        document.getElementById("costArea").textContent = Number.isFinite(ca) ? fmt(ca) : "MAX";
+        const upgA = document.getElementById("upgArea");
+        upgA.classList.toggle("affordable", Number.isFinite(ca) && st.coins >= ca);
+        upgA.classList.toggle("disabled", !Number.isFinite(ca) || st.coins < ca);
+
+        const cd = costDrone();
+        document.getElementById("lvDrone").textContent = `Lv.${st.droneLv} (${fmt(droneDps())}/s)`;
+        document.getElementById("costDrone").textContent = fmt(cd);
+        const upgD = document.getElementById("upgDrone");
+        upgD.classList.toggle("affordable", st.coins >= cd);
+        upgD.classList.toggle("disabled", st.coins < cd);
+
+        const cg = costGreed();
+        document.getElementById("lvGreed").textContent = `Lv.${st.greedLv} (×${greedMult().toFixed(1)})`;
+        document.getElementById("costGreed").textContent = fmt(cg);
+        const upgG = document.getElementById("upgGreed");
+        upgG.classList.toggle("affordable", st.coins >= cg);
+        upgG.classList.toggle("disabled", st.coins < cg);
+      }
+
+      /* 60fps メインゲーム＆描画ループ */
+      let lastTime = performance.now();
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        // クールダウン更新
+        if (bombCd > 0) bombCd = Math.max(0, bombCd - dt);
+        if (beamCd > 0) beamCd = Math.max(0, beamCd - dt);
+
+        // 自動ドリル攻撃
+        const dps = droneDps();
+        if (dps > 0) {
+          droneAcc += dt;
+          if (droneAcc >= 0.25) {
+            droneAcc = 0;
+            const targets = [];
+            for (let r = 0; r < Math.min(3, rows.length); r++) {
+              for (let c = 0; c < COLS; c++) {
+                if (rows[r].cells[c]) targets.push([r, c]);
+              }
+            }
+            if (targets.length > 0) {
+              const [tr, tc] = targets[Math.floor(Math.random() * targets.length)];
+              hitCell(tr, tc, dps * 0.25, 0);
+              ensureRows();
+            }
+          }
+        }
+
+        // シェイク減衰
+        if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+
+        // 描画開始
+        const L = getLayout();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.save();
+        if (shakeTime > 0) {
+          const sx = (Math.random() - 0.5) * shakeIntensity * 2;
+          const sy = (Math.random() - 0.5) * shakeIntensity * 2;
+          ctx.translate(sx, sy);
+        }
+
+        // 地層ブロック描画
+        for (let r = 0; r < Math.min(VISIBLE_ROWS, rows.length); r++) {
+          const row = rows[r];
+          const y = L.padTop + r * (L.cellH + L.gap);
+
+          for (let c = 0; c < COLS; c++) {
+            const cell = row.cells[c];
+            const x = L.padX + c * (L.cellW + L.gap);
+
+            if (!cell) {
+              ctx.fillStyle = "rgba(255,255,255,0.02)";
+              ctx.beginPath();
+              ctx.roundRect(x, y, L.cellW, L.cellH, 9);
+              ctx.fill();
+              continue;
+            }
+
+            if (cell.flash > 0) cell.flash = Math.max(0, cell.flash - dt * 6);
+
+            let bg = "#1c2333";
+            let stroke = "rgba(255,255,255,0.12)";
+            let icon = "";
+
+            if (cell.type === "hard") {
+              bg = "#262f45";
+              stroke = "#64748b";
+              icon = "🪨";
+            } else if (cell.type === "gold") {
+              bg = "#332610";
+              stroke = "#fbbf24";
+              icon = "✨";
+            } else if (cell.type === "bomb") {
+              bg = "#381522";
+              stroke = "#fb7185";
+              icon = "💣";
+            } else if (cell.type === "beam") {
+              bg = "#102b3f";
+              stroke = "#38bdf8";
+              icon = "⚡";
+            } else if (cell.type === "chest") {
+              bg = "#2e1642";
+              stroke = "#c084fc";
+              icon = "🎁";
+            }
+
+            ctx.fillStyle = cell.flash > 0.2 ? "#475569" : bg;
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(x, y, L.cellW, L.cellH, 9);
+            ctx.fill();
+            ctx.stroke();
+
+            // 深度ラベル（左端のみ）
+            if (c === 0) {
+              ctx.fillStyle = "rgba(148,163,184,0.55)";
+              ctx.font = "bold 8px sans-serif";
+              ctx.textAlign = "left";
+              ctx.fillText(`${row.depth}m`, x + 4, y + 10);
+            }
+
+            // アイコン描画
+            if (icon) {
+              ctx.font = `${Math.floor(L.cellW * 0.44)}px sans-serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(icon, x + L.cellW / 2, y + L.cellH / 2 - 2);
+            }
+
+            // HPバー（削れているブロックのみ）
+            if (cell.hp < cell.maxHp) {
+              const ratio = Math.max(0, cell.hp / cell.maxHp);
+              const bw = L.cellW - 10;
+              ctx.fillStyle = "rgba(0,0,0,0.6)";
+              ctx.fillRect(x + 5, y + L.cellH - 7, bw, 3.5);
+              ctx.fillStyle = stroke;
+              ctx.fillRect(x + 5, y + L.cellH - 7, bw * ratio, 3.5);
+            }
+          }
+        }
+
+        // レーザー描画
+        for (let i = beams.length - 1; i >= 0; i--) {
+          const b = beams[i];
+          b.life -= dt;
+          if (b.life <= 0) { beams.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = b.life / 0.32;
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(0, b.y - 10, L.w, 20);
+          ctx.fillRect(b.x - 10, 0, 20, L.h);
+          ctx.restore();
+        }
+
+        // 衝撃波描画
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.life -= dt;
+          if (sw.life <= 0) { shockwaves.splice(i, 1); continue; }
+          sw.r += (sw.maxR - sw.r) * 12 * dt;
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, sw.life * 3);
+          ctx.strokeStyle = sw.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // パーティクル描画
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          if (p.life <= 0) { particles.splice(i, 1); continue; }
+          p.vy += 420 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = Math.min(1, p.life * 2);
+          ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        }
+        ctx.globalAlpha = 1;
+
+        // 吸引オーブ描画
+        for (let i = orbs.length - 1; i >= 0; i--) {
+          const o = orbs[i];
+          o.t += dt;
+          if (o.t > 0.55) { orbs.splice(i, 1); continue; }
+          const tx = 36;
+          const ty = 6;
+          o.x += (tx - o.x) * 9 * dt + o.vx * dt * (1 - o.t);
+          o.y += (ty - o.y) * 9 * dt + o.vy * dt * (1 - o.t);
+          ctx.fillStyle = "#fbbf24";
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 浮遊テキスト描画
+        for (let i = floatTexts.length - 1; i >= 0; i--) {
+          const ft = floatTexts[i];
+          ft.life -= dt;
+          if (ft.life <= 0) { floatTexts.splice(i, 1); continue; }
+          ft.y -= 44 * dt;
+          ctx.font = `900 ${ft.size}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.fillStyle = ft.color;
+          ctx.globalAlpha = Math.min(1, ft.life * 2);
+          ctx.fillText(ft.text, ft.x, ft.y);
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.restore();
+
+        updateUI();
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
       setInterval(save, 4000);
       window.addEventListener("pagehide", save);
-      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
 
       load();
-      render();
+      initField();
+      resizeCanvas();
+      updateUI();
+      requestAnimationFrame(tick);
     })();
   </script>
 </body>
