@@ -48,12 +48,18 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      background: radial-gradient(circle at 50% 22%, #1a2133 0%, #0b0d12 72%);
+      background: radial-gradient(circle at 50% 22%, #1c2336 0%, #0b0d12 72%);
       position: relative;
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
       border-left: 1px solid var(--border-subtle);
       border-right: 1px solid var(--border-subtle);
+      transition: box-shadow 0.25s ease;
+    }
+
+    .app-shell.overheat {
+      box-shadow: inset 0 0 42px rgba(245, 158, 11, 0.35);
+      background: radial-gradient(circle at 50% 22%, #2e1d12 0%, #0d0c12 75%);
     }
 
     .app-shell.shake {
@@ -69,12 +75,12 @@
 
     /* 1. 最上部ステータスバー */
     .top-bar {
-      height: 54px;
-      padding: 0 14px;
+      height: 52px;
+      padding: 0 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(19, 23, 34, 0.92);
+      background: rgba(19, 23, 34, 0.94);
       border-bottom: 1px solid var(--border-brass);
       z-index: 20;
       flex-shrink: 0;
@@ -87,14 +93,14 @@
     }
 
     .ae-tag {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.08em;
       color: var(--amber);
     }
 
     .ae-value {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 900;
       color: var(--gold);
       font-variant-numeric: tabular-nums;
@@ -104,42 +110,44 @@
     .top-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .power-pill {
       background: rgba(56, 189, 248, 0.12);
       border: 1px solid rgba(56, 189, 248, 0.32);
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11px;
+      padding: 3px 9px;
+      font-size: 10px;
       font-weight: 800;
       color: var(--cyan);
       font-variant-numeric: tabular-nums;
     }
 
     .icon-btn {
-      width: 32px;
-      height: 32px;
+      height: 30px;
+      min-width: 30px;
+      padding: 0 8px;
       border-radius: 8px;
       background: var(--bg-slot);
       border: 1px solid var(--border-subtle);
       color: var(--text-main);
-      font-size: 14px;
+      font-size: 11px;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
     }
 
-    /* 2. 上段：破壊ステージ */
+    /* 2. 上段：破壊ステージ＋物語断片 */
     .stage-area {
-      flex: 0 0 38%;
+      flex: 0 0 40%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 16px 12px;
+      padding: 8px 14px 10px;
       position: relative;
       overflow: hidden;
     }
@@ -149,29 +157,34 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       z-index: 5;
     }
 
     .layer-info {
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
 
     .layer-sub {
       font-size: 10px;
       font-weight: 800;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.06em;
       color: var(--cyan);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .layer-name {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
       color: var(--text-main);
     }
 
     .next-layer-btn {
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
@@ -179,6 +192,7 @@
       background: rgba(255, 255, 255, 0.06);
       color: var(--text-muted);
       cursor: pointer;
+      flex-shrink: 0;
       transition: all 0.15s;
     }
 
@@ -195,6 +209,20 @@
       50% { transform: scale(1.04); }
     }
 
+    .lore-banner {
+      width: 100%;
+      background: rgba(15, 20, 32, 0.72);
+      border-left: 2.5px solid var(--amber);
+      border-radius: 0 8px 8px 0;
+      padding: 4px 9px;
+      font-size: 10.5px;
+      line-height: 1.35;
+      color: #e2e8f0;
+      font-style: italic;
+      z-index: 5;
+      margin-top: 3px;
+    }
+
     .relic-zone {
       flex: 1;
       width: 100%;
@@ -204,24 +232,25 @@
       position: relative;
       cursor: pointer;
       touch-action: manipulation;
+      min-height: 0;
     }
 
     .relic-aura {
       position: absolute;
-      width: 156px;
-      height: 156px;
+      width: 144px;
+      height: 144px;
       border-radius: 50%;
       background: radial-gradient(circle, rgba(245, 158, 11, 0.24) 0%, rgba(56, 189, 248, 0.08) 50%, transparent 72%);
       pointer-events: none;
     }
 
     .relic-body {
-      width: 124px;
-      height: 124px;
-      border-radius: 26px;
+      width: 112px;
+      height: 112px;
+      border-radius: 24px;
       background: linear-gradient(145deg, #2b1d12, #151824);
       border: 2.5px solid var(--amber);
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65), inset 0 0 18px rgba(251, 191, 36, 0.25);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65), inset 0 0 16px rgba(251, 191, 36, 0.25);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -235,19 +264,19 @@
     }
 
     .relic-emoji {
-      font-size: 48px;
+      font-size: 42px;
       line-height: 1;
       z-index: 2;
       filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
     }
 
     .relic-bounty {
-      margin-top: 6px;
-      font-size: 11px;
+      margin-top: 5px;
+      font-size: 10.5px;
       font-weight: 800;
       color: var(--gold);
-      background: rgba(0, 0, 0, 0.55);
-      padding: 2px 9px;
+      background: rgba(0, 0, 0, 0.58);
+      padding: 2px 8px;
       border-radius: 999px;
       z-index: 2;
     }
@@ -261,15 +290,18 @@
       z-index: 3;
     }
 
-    .hp-wrap {
+    .status-meters {
       width: 100%;
-      max-width: 300px;
+      max-width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
       z-index: 5;
     }
 
     .hp-track {
       width: 100%;
-      height: 11px;
+      height: 10px;
       background: rgba(255, 255, 255, 0.09);
       border-radius: 999px;
       overflow: hidden;
@@ -286,11 +318,58 @@
     .hp-caption {
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--text-muted);
-      margin-top: 4px;
       font-variant-numeric: tabular-nums;
+    }
+
+    /* 蒸留過熱（オーバークロック）バー＆ボタン */
+    .overheat-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .heat-track {
+      flex: 1;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .heat-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fb7185, #f59e0b, #fde047);
+      transition: width 0.12s linear;
+    }
+
+    .overheat-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .overheat-btn.ready {
+      background: linear-gradient(135deg, #fb7185, #f59e0b);
+      border-color: #fef08a;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(251, 113, 133, 0.55);
+      animation: pulseGlow 1.1s infinite;
+    }
+
+    .overheat-btn.active {
+      background: #fbbf24;
+      color: #0b0d12;
+      border-color: #fff;
     }
 
     /* 浮遊ダメージ＆破片 */
@@ -329,8 +408,8 @@
       flex: 1;
       background: linear-gradient(180deg, #121622 0%, #0d1018 100%);
       border-top: 1.5px solid var(--border-brass);
-      border-radius: 22px 22px 0 0;
-      padding: 10px 14px 12px;
+      border-radius: 20px 20px 0 0;
+      padding: 9px 14px 11px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -339,22 +418,21 @@
     }
 
     .inspector-bar {
-      min-height: 34px;
+      min-height: 32px;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 6px 10px;
+      border-radius: 9px;
+      padding: 5px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 11px;
+      font-size: 10.5px;
     }
 
     .inspector-text {
       color: #e2e8f0;
       font-weight: 600;
-      line-height: 1.3;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -372,20 +450,20 @@
       align-items: center;
       justify-content: center;
       min-height: 0;
-      padding: 6px 0;
+      padding: 5px 0;
     }
 
     .circuit-board {
       position: relative;
-      width: min(100%, 276px);
+      width: min(100%, 268px);
       aspect-ratio: 1 / 1;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
-      gap: 9px;
-      padding: 10px;
+      gap: 8px;
+      padding: 9px;
       background: #0c0f17;
-      border-radius: 18px;
+      border-radius: 17px;
       border: 1.5px solid var(--border-brass);
       box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.75);
     }
@@ -403,7 +481,7 @@
       position: relative;
       background: var(--bg-slot);
       border: 1.5px solid rgba(255, 255, 255, 0.08);
-      border-radius: 13px;
+      border-radius: 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -452,7 +530,7 @@
     }
 
     .part-icon {
-      font-size: 27px;
+      font-size: 26px;
       line-height: 1;
     }
 
@@ -487,14 +565,14 @@
       display: grid;
       grid-template-columns: 1.45fr 1fr 0.95fr;
       gap: 8px;
-      padding-top: 4px;
+      padding-top: 3px;
       flex-shrink: 0;
     }
 
     .dock-btn {
       border: none;
       border-radius: 12px;
-      padding: 10px 8px;
+      padding: 9px 8px;
       font-family: inherit;
       font-weight: 900;
       cursor: pointer;
@@ -534,7 +612,7 @@
     }
 
     .dock-main-lbl {
-      font-size: 12px;
+      font-size: 11.5px;
     }
 
     .dock-sub-lbl {
@@ -547,10 +625,10 @@
     /* トースト＆モーダル */
     .toast {
       position: absolute;
-      top: 62px;
+      top: 58px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(15, 23, 42, 0.95);
       border: 1px solid var(--border-brass);
       color: var(--gold);
       padding: 6px 14px;
@@ -571,11 +649,11 @@
     .modal-backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(5, 7, 12, 0.82);
+      background: rgba(5, 7, 12, 0.84);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
       z-index: 60;
     }
 
@@ -585,39 +663,51 @@
 
     .modal-card {
       width: 100%;
-      max-width: 380px;
+      max-width: 390px;
       background: var(--bg-panel);
       border: 1px solid var(--border-brass);
       border-radius: 18px;
-      padding: 18px;
-      max-height: 82dvh;
+      padding: 16px;
+      max-height: 84dvh;
       overflow-y: auto;
     }
 
     .modal-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 900;
       color: var(--gold);
       margin: 0 0 10px;
     }
 
-    .guide-item {
+    .guide-item, .lore-entry {
       background: rgba(255, 255, 255, 0.04);
       border-radius: 10px;
       padding: 9px 11px;
       margin-bottom: 8px;
-      font-size: 12px;
-      line-height: 1.45;
+      font-size: 11.5px;
+      line-height: 1.48;
     }
 
     .guide-item strong {
       color: var(--cyan);
     }
 
+    .lore-entry-head {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--amber);
+      margin-bottom: 3px;
+    }
+
+    .lore-entry-body {
+      color: #f1f5f9;
+      font-style: italic;
+    }
+
     .modal-actions {
       display: flex;
       gap: 8px;
-      margin-top: 14px;
+      margin-top: 12px;
     }
 
     .modal-btn {
@@ -650,20 +740,23 @@
       </div>
       <div class="top-right">
         <div class="power-pill" id="powerSummary">TAP 1 / AUTO 0/s</div>
+        <button class="icon-btn" type="button" id="loreBtn">日誌</button>
         <button class="icon-btn" type="button" id="soundBtn" aria-label="サウンド切替">🔊</button>
-        <button class="icon-btn" type="button" id="helpBtn" aria-label="ルール説明">?</button>
+        <button class="icon-btn" type="button" id="helpBtn" aria-label="調合指針">?</button>
       </div>
     </header>
 
-    <!-- 上段：破壊ステージ -->
+    <!-- 上段：破壊ステージ＋物語断片 -->
     <section class="stage-area" id="stageArea">
       <div class="layer-bar">
         <div class="layer-info">
           <span class="layer-sub" id="layerSub">LAYER 1 ・ 蒸留室入口</span>
           <span class="layer-name" id="relicName">封蝋の琥珀塊</span>
         </div>
-        <button class="next-layer-btn" type="button" id="nextLayerBtn">次層解放 60 AE</button>
+        <button class="next-layer-btn" type="button" id="nextLayerBtn">次層へ (60 AE)</button>
       </div>
+
+      <div class="lore-banner" id="loreBanner">「――深夜の地下蒸留所。古い琥珀を砕けば、消えた師の記憶が雫となって溢れる」</div>
 
       <div class="relic-zone" id="relicZone">
         <div class="relic-aura"></div>
@@ -674,13 +767,19 @@
         </div>
       </div>
 
-      <div class="hp-wrap">
+      <div class="status-meters">
         <div class="hp-track">
           <div class="hp-fill" id="hpFill"></div>
         </div>
         <div class="hp-caption">
           <span id="hpText">12 / 12</span>
-          <span id="critText">会心率 5% (×5)</span>
+          <span id="critText">会心率 5% (×5.0)</span>
+        </div>
+        <div class="overheat-row">
+          <div class="heat-track">
+            <div class="heat-fill" id="heatFill"></div>
+          </div>
+          <button class="overheat-btn" type="button" id="overheatBtn">過熱 0%</button>
         </div>
       </div>
     </section>
@@ -688,7 +787,7 @@
     <!-- 下段：真鍮回路ボード -->
     <section class="board-area">
       <div class="inspector-bar">
-        <span class="inspector-text" id="inspectorText">ボードのパーツをタップして移動・同種合成</span>
+        <span class="inspector-text" id="inspectorText">パーツをタップして移動・同種合成</span>
         <span class="inspector-mult" id="inspectorMult"></span>
       </div>
 
@@ -714,12 +813,23 @@
       </div>
     </section>
 
-    <!-- ヘルプ＆設定モーダル -->
+    <!-- 蒸留日誌モーダル -->
+    <div class="modal-backdrop" id="loreModal">
+      <div class="modal-card">
+        <h2 class="modal-title">蒸留日誌 ― 封入された記憶の断片</h2>
+        <div id="loreListContainer"></div>
+        <div class="modal-actions">
+          <button class="modal-btn" type="button" id="closeLoreBtn">閉じる</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 調合指針＆設定モーダル -->
     <div class="modal-backdrop" id="helpModal">
       <div class="modal-card">
         <h2 class="modal-title">AETHER DISTILLERY 調合指針</h2>
         <div class="guide-item">
-          <strong>🔨 破砕ハンマー</strong>：タップ威力の核。上下左右に隣接する「増幅プリズム」1個につき威力 <strong>×2.0倍</strong>。
+          <strong>🔨 破砕ハンマー</strong>：タップ基礎威力。上下左右の「増幅プリズム」1個につき威力大幅上昇。
         </div>
         <div class="guide-item">
           <strong>⚙️ 自動撹拌ギア</strong>：毎秒自動ダメージ。盤面の<strong>四隅（角マス）</strong>に置くと出力 <strong>×1.8倍</strong>。
@@ -728,10 +838,10 @@
           <strong>💠 増幅プリズム</strong>：自身は攻撃しない触媒。上下左右のパーツの出力を <strong>×2.0倍</strong> に引き上げる。
         </div>
         <div class="guide-item">
-          <strong>🔥 共鳴ボイラー</strong>：会心率と倍率を上昇。横一列に3つ揃えると<strong>列全体が ×1.6倍</strong>に共鳴。
+          <strong>🔥 共鳴ボイラー</strong>：会心率と倍率を強化。横一列に3つ揃えると<strong>列全体が ×1.6倍</strong>に共鳴。
         </div>
         <div class="guide-item">
-          <strong>合成と整理</strong>：同じ種類・同じLvのパーツを重ねると進化。満杯のときは選択して「分解還元」で空きを作れます。
+          <strong>🔥 蒸留過熱（OVERHEAT）</strong>：ゲージ100%で発動。12秒間、全ダメージと獲得AEが<strong>2.2倍</strong>になる。
         </div>
         <div class="modal-actions">
           <button class="modal-btn danger" type="button" id="resetDataBtn">セーブ初期化</button>
@@ -746,7 +856,7 @@
       "use strict";
 
       const STORAGE_KEY = "aether_distillery_save_v1";
-      const SCHEMA_VERSION = 1;
+      const SCHEMA_VERSION = 2;
       const GRID_SIZE = 3;
       const TOTAL_CELLS = GRID_SIZE * GRID_SIZE;
 
@@ -774,11 +884,51 @@
       };
 
       const LAYER_THEMES = [
-        { sub: "蒸留室入口", name: "封蝋の琥珀塊", emoji: "🍯", border: "#f59e0b" },
-        { sub: "第一貯蔵庫", name: "翠玉の結晶瓶", emoji: "🧪", border: "#34d399" },
-        { sub: "古書回廊", name: "星霜の気象球", emoji: "🔮", border: "#38bdf8" },
-        { sub: "深層炉心", name: "紅蓮の賢者石", emoji: "♦️", border: "#fb7185" },
-        { sub: "禁忌の最奥", name: "虚空のエーテル核", emoji: "💎", border: "#c084fc" }
+        {
+          sub: "蒸留室入口",
+          name: "封蝋の琥珀塊",
+          emoji: "🍯",
+          border: "#f59e0b",
+          modType: "normal",
+          modLabel: "標準環境",
+          quote: "「深夜の地下蒸留所。古い琥珀を砕けば、消えた師の記憶が雫となって溢れる」"
+        },
+        {
+          sub: "第一貯蔵庫",
+          name: "翠玉の結晶瓶",
+          emoji: "🧪",
+          border: "#34d399",
+          modType: "synergy",
+          modLabel: "共鳴の気流（シナジー+25%）",
+          quote: "「『純度が高まるほど、ガラスの器は過去の声を歌い始める』――調合師の走り書き」"
+        },
+        {
+          sub: "古書回廊",
+          name: "星霜の気象球",
+          emoji: "🔮",
+          border: "#38bdf8",
+          modType: "crit",
+          modLabel: "静寂の炉心（会心率+12%）",
+          quote: "「凍てついた星図の破片。叩くたび、街が夜を忘れた日の時計塔の鐘が鳴る」"
+        },
+        {
+          sub: "深層炉心",
+          name: "紅蓮の賢者石",
+          emoji: "♦️",
+          border: "#fb7185",
+          modType: "bounty",
+          modLabel: "過熱精製（獲得AE×1.45倍）",
+          quote: "「なぜこの工房は地下へ封じられたのか。答えは最も熱く、最も脆い核の中にある」"
+        },
+        {
+          sub: "禁忌の最奥",
+          name: "虚空のエーテル核",
+          emoji: "💎",
+          border: "#c084fc",
+          modType: "synergy",
+          modLabel: "深淵共鳴（シナジー+40%）",
+          quote: "「すべての蒸留管がひとつに繋がるとき、失われた季節は再び琥珀から解き放たれる」"
+        }
       ];
 
       function safeNum(val, fallback, min = 0) {
@@ -804,14 +954,17 @@
         const lv = Math.max(1, Math.floor(layer));
         const theme = LAYER_THEMES[(lv - 1) % LAYER_THEMES.length];
         const maxHp = Math.floor(12 * Math.pow(2.35, lv - 1));
-        const reward = Math.max(4, Math.floor(maxHp * 0.42));
+        const bountyMult = theme.modType === "bounty" ? 1.45 : 1;
+        const reward = Math.max(4, Math.floor(maxHp * 0.42 * bountyMult));
         const unlockCost = Math.floor(60 * Math.pow(2.55, lv - 1));
         return {
           layer: lv,
-          sub: `LAYER ${lv} ・ ${theme.sub}`,
+          sub: `LAYER ${lv} ・ ${theme.sub}［${theme.modLabel}］`,
           name: lv > 5 ? `極純・${theme.name}` : theme.name,
           emoji: theme.emoji,
           border: theme.border,
+          modType: theme.modType,
+          quote: theme.quote,
           maxHp,
           reward,
           unlockCost
@@ -828,6 +981,7 @@
           layer: 1,
           maxUnlockedLayer: 1,
           currentHp: firstLayer.maxHp,
+          heatCharge: 0,
           board,
           buyCount: 0,
           settings: { muted: false },
@@ -838,10 +992,10 @@
       let gameState = createInitialState();
       let uiState = {
         selectedIndex: null,
-        justMergedIndex: null
+        justMergedIndex: null,
+        overheatRemainingSec: 0
       };
 
-      /* Web Audio API 内蔵シンセ効果音 */
       const SoundEngine = (function () {
         let ctx = null;
         function ensureCtx() {
@@ -894,6 +1048,10 @@
             playTone(440, 660, 0.12, "sine", 0.09);
             setTimeout(() => playTone(660, 990, 0.18, "triangle", 0.09), 65);
           },
+          overheat() {
+            playTone(260, 780, 0.28, "sawtooth", 0.12);
+            setTimeout(() => playTone(520, 1040, 0.3, "sine", 0.1), 90);
+          },
           click() {
             playTone(620, 520, 0.04, "sine", 0.05);
           }
@@ -920,6 +1078,7 @@
           const spec = getLayerSpec(base.layer);
           const hp = safeNum(parsed.currentHp, spec.maxHp, 1);
           base.currentHp = hp > spec.maxHp ? spec.maxHp : hp;
+          base.heatCharge = Math.min(100, safeNum(parsed.heatCharge, 0, 0));
           base.buyCount = Math.floor(safeNum(parsed.buyCount, 0, 0));
 
           if (Array.isArray(parsed.board)) {
@@ -949,14 +1108,21 @@
         }
       }
 
-      /* 盤面シナジー・出力計算エンジン */
+      function getOverheatMultiplier() {
+        return uiState.overheatRemainingSec > 0 ? 2.2 : 1.0;
+      }
+
       function evaluateBoard() {
         const board = gameState.board;
+        const spec = getLayerSpec(gameState.layer);
         const cellMults = new Array(TOTAL_CELLS).fill(1);
         const cellOutputs = new Array(TOTAL_CELLS).fill(0);
         const links = [];
 
-        // 横一列ボイラー共鳴判定
+        const synergyBoost =
+          spec.modType === "synergy" ? (gameState.layer >= 5 ? 1.4 : 1.25) : 1.0;
+        const heatMult = getOverheatMultiplier();
+
         const rowResonance = [false, false, false];
         for (let r = 0; r < GRID_SIZE; r++) {
           let boilerCount = 0;
@@ -972,7 +1138,7 @@
 
         let totalTap = 1;
         let totalDps = 0;
-        let critChance = 0.05;
+        let critChance = spec.modType === "crit" ? 0.17 : 0.05;
         let critMult = 5;
 
         for (let i = 0; i < TOTAL_CELLS; i++) {
@@ -983,7 +1149,6 @@
           const c = i % GRID_SIZE;
           let mult = 1;
 
-          // 上下左右隣接チェック
           const neighbors = [];
           if (r > 0) neighbors.push((r - 1) * GRID_SIZE + c);
           if (r < GRID_SIZE - 1) neighbors.push((r + 1) * GRID_SIZE + c);
@@ -993,21 +1158,19 @@
           neighbors.forEach((nIdx) => {
             const nb = board[nIdx];
             if (nb && nb.type === "prism" && part.type !== "prism") {
-              const prismFactor = 2 + (nb.lv - 1) * 0.25;
+              const prismFactor = (2 + (nb.lv - 1) * 0.25) * synergyBoost;
               mult *= prismFactor;
               links.push({ from: nIdx, to: i, kind: "prism" });
             }
           });
 
-          // 四隅ボーナス（自動撹拌ギア）
           const isCorner = (r === 0 || r === GRID_SIZE - 1) && (c === 0 || c === GRID_SIZE - 1);
           if (part.type === "gear" && isCorner) {
-            mult *= 1.8;
+            mult *= 1.8 * synergyBoost;
           }
 
-          // 横列共鳴ボーナス
           if (rowResonance[r]) {
-            mult *= 1.6;
+            mult *= 1.6 * synergyBoost;
           }
 
           cellMults[i] = mult;
@@ -1033,8 +1196,8 @@
         critChance = Math.min(0.85, critChance);
 
         return {
-          totalTap: Math.max(1, totalTap),
-          totalDps: Math.max(0, totalDps),
+          totalTap: Math.max(1, totalTap * heatMult),
+          totalDps: Math.max(0, totalDps * heatMult),
           critChance,
           critMult,
           cellMults,
@@ -1109,12 +1272,18 @@
         }
       }
 
+      function addHeatCharge(delta) {
+        if (uiState.overheatRemainingSec > 0) return;
+        gameState.heatCharge = Math.min(100, Math.max(0, gameState.heatCharge + delta));
+      }
+
       function dealDamage(amount, isTap, clientX, clientY) {
         if (amount <= 0) return;
         const spec = getLayerSpec(gameState.layer);
         gameState.currentHp -= amount;
 
         if (isTap) {
+          addHeatCharge(4.5);
           const body = document.getElementById("relicBody");
           body.classList.remove("hit");
           void body.offsetWidth;
@@ -1129,8 +1298,10 @@
         }
 
         if (gameState.currentHp <= 0) {
-          gameState.ae += spec.reward;
+          const gain = spec.reward * getOverheatMultiplier();
+          gameState.ae += gain;
           gameState.currentHp = spec.maxHp;
+          addHeatCharge(14);
           SoundEngine.shatter();
 
           const shell = document.getElementById("appShell");
@@ -1138,7 +1309,7 @@
           void shell.offsetWidth;
           shell.classList.add("shake");
 
-          showToast(`結晶粉砕！ +${formatNum(spec.reward)} AE`);
+          showToast(`結晶粉砕！ +${formatNum(gain)} AE`);
         }
 
         render();
@@ -1170,8 +1341,8 @@
           const r = Math.floor(idx / GRID_SIZE);
           const c = idx % GRID_SIZE;
           return {
-            x: 52 + c * 98,
-            y: 52 + r * 98
+            x: 50 + c * 98,
+            y: 50 + r * 98
           };
         };
 
@@ -1183,22 +1354,39 @@
         }).join("");
       }
 
+      function renderLoreList() {
+        const container = document.getElementById("loreListContainer");
+        const maxLv = Math.max(gameState.layer, gameState.maxUnlockedLayer);
+        let html = "";
+        for (let lv = 1; lv <= maxLv; lv++) {
+          const sp = getLayerSpec(lv);
+          html += `
+            <div class="lore-entry">
+              <div class="lore-entry-head">LAYER ${lv} ・ ${sp.name}</div>
+              <div class="lore-entry-body">${sp.quote}</div>
+            </div>
+          `;
+        }
+        container.innerHTML = html;
+      }
+
       function render() {
         const spec = getLayerSpec(gameState.layer);
         const evalRes = evaluateBoard();
         const pairs = findMergePairs();
+        const isOverheated = uiState.overheatRemainingSec > 0;
 
-        // 上部ステータス
+        document.getElementById("appShell").classList.toggle("overheat", isOverheated);
         document.getElementById("aeValue").textContent = formatNum(gameState.ae);
         document.getElementById("powerSummary").textContent =
           `TAP ${formatNum(evalRes.totalTap)} / AUTO ${formatNum(evalRes.totalDps)}/s`;
         document.getElementById("soundBtn").textContent = gameState.settings.muted ? "🔇" : "🔊";
 
-        // 破壊ステージ
         document.getElementById("layerSub").textContent = spec.sub;
         document.getElementById("relicName").textContent = spec.name;
+        document.getElementById("loreBanner").textContent = spec.quote;
         document.getElementById("relicEmoji").textContent = spec.emoji;
-        document.getElementById("relicBounty").textContent = `+${formatNum(spec.reward)} AE`;
+        document.getElementById("relicBounty").textContent = `+${formatNum(spec.reward * getOverheatMultiplier())} AE`;
         document.getElementById("relicBody").style.borderColor = spec.border;
 
         const hpRatio = Math.max(0, Math.min(1, gameState.currentHp / spec.maxHp));
@@ -1209,12 +1397,30 @@
           `会心率 ${Math.round(evalRes.critChance * 100)}% (×${evalRes.critMult.toFixed(1)})`;
         updateCrackVisual(hpRatio);
 
-        // 次層解放ボタン
+        // 蒸留過熱メーター
+        const heatBtn = document.getElementById("overheatBtn");
+        const heatFill = document.getElementById("heatFill");
+        heatBtn.classList.remove("ready", "active");
+        if (isOverheated) {
+          const secCeil = Math.ceil(uiState.overheatRemainingSec);
+          heatFill.style.width = `${Math.min(100, (uiState.overheatRemainingSec / 12) * 100)}%`;
+          heatBtn.textContent = `過熱中 ${secCeil}s`;
+          heatBtn.classList.add("active");
+        } else {
+          const pct = Math.floor(gameState.heatCharge);
+          heatFill.style.width = `${pct}%`;
+          if (pct >= 100) {
+            heatBtn.textContent = "過熱発動！";
+            heatBtn.classList.add("ready");
+          } else {
+            heatBtn.textContent = `過熱 ${pct}%`;
+          }
+        }
+
         const nextBtn = document.getElementById("nextLayerBtn");
         nextBtn.textContent = `次層へ (${formatNum(spec.unlockCost)} AE)`;
         nextBtn.classList.toggle("ready", gameState.ae >= spec.unlockCost);
 
-        // インスペクターバー
         const selIdx = uiState.selectedIndex;
         const inspText = document.getElementById("inspectorText");
         const inspMult = document.getElementById("inspectorMult");
@@ -1238,7 +1444,6 @@
           scrapLbl.textContent = "選択時";
         }
 
-        // 回路ボード描画
         const boardEl = document.getElementById("circuitBoard");
         const svgEl = document.getElementById("synergySvg");
         boardEl.innerHTML = "";
@@ -1290,7 +1495,6 @@
         uiState.justMergedIndex = null;
         renderSynergyLines(evalRes.links);
 
-        // 下部ドックボタン
         const craftCost = getCraftCost();
         const hasEmpty = gameState.board.some((c) => c === null);
         const craftBtn = document.getElementById("craftBtn");
@@ -1333,7 +1537,6 @@
           return;
         }
 
-        // 同種・同レベルなら合成（マージ）
         if (target && target.type === source.type && target.lv === source.lv) {
           gameState.board[index] = { type: target.type, lv: target.lv + 1 };
           gameState.board[selIdx] = null;
@@ -1346,7 +1549,6 @@
           return;
         }
 
-        // 空きマスへ移動、または別パーツと位置入れ替え
         gameState.board[index] = source;
         gameState.board[selIdx] = target;
         uiState.selectedIndex = index;
@@ -1355,13 +1557,25 @@
         render();
       }
 
-      /* イベント登録 */
       document.getElementById("relicZone").addEventListener("pointerdown", (e) => {
         e.preventDefault();
         const evalRes = evaluateBoard();
         const isCrit = Math.random() < evalRes.critChance;
         const dmg = evalRes.totalTap * (isCrit ? evalRes.critMult : 1);
         dealDamage(dmg, true, e.clientX, e.clientY);
+      });
+
+      document.getElementById("overheatBtn").addEventListener("click", () => {
+        if (uiState.overheatRemainingSec > 0) return;
+        if (gameState.heatCharge < 100) {
+          showToast("結晶を叩いて過熱ゲージを100%に溜めてください");
+          return;
+        }
+        gameState.heatCharge = 0;
+        uiState.overheatRemainingSec = 12;
+        SoundEngine.overheat();
+        showToast("蒸留過熱！12秒間 全出力＆AE獲得 2.2倍！");
+        render();
       });
 
       document.getElementById("craftBtn").addEventListener("click", () => {
@@ -1437,9 +1651,18 @@
         const nextSpec = getLayerSpec(gameState.layer);
         gameState.currentHp = nextSpec.maxHp;
         SoundEngine.shatter();
-        showToast(`LAYER ${gameState.layer}「${nextSpec.name}」へ突入！`);
+        showToast(`LAYER ${gameState.layer}「${nextSpec.name}」へ突入！新記録解放`);
         saveGame();
         render();
+      });
+
+      document.getElementById("loreBtn").addEventListener("click", () => {
+        renderLoreList();
+        document.getElementById("loreModal").classList.add("open");
+      });
+
+      document.getElementById("closeLoreBtn").addEventListener("click", () => {
+        document.getElementById("loreModal").classList.remove("open");
       });
 
       document.getElementById("soundBtn").addEventListener("click", () => {
@@ -1463,20 +1686,27 @@
         } catch (_) {}
         gameState = createInitialState();
         uiState.selectedIndex = null;
+        uiState.overheatRemainingSec = 0;
         document.getElementById("helpModal").classList.remove("open");
         showToast("データを初期化しました");
         render();
       });
 
-      /* 自動採掘ループ（0.2秒刻み） */
+      /* 自動採掘＆過熱タイマー（0.2秒刻み） */
       setInterval(() => {
+        if (uiState.overheatRemainingSec > 0) {
+          uiState.overheatRemainingSec = Math.max(0, uiState.overheatRemainingSec - 0.2);
+          if (uiState.overheatRemainingSec === 0) {
+            showToast("蒸留過熱が終了しました");
+          }
+          render();
+        }
         const evalRes = evaluateBoard();
         if (evalRes.totalDps > 0) {
           dealDamage(evalRes.totalDps / 5, false);
         }
       }, 200);
 
-      /* 定期自動セーブ＆ページ離脱時セーブ */
       setInterval(saveGame, 4000);
       window.addEventListener("pagehide", saveGame);
       document.addEventListener("visibilitychange", () => {
