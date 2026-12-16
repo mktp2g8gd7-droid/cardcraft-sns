@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#1c1209" />
-  <title>GRAIN BY GRAIN 3D | 黄金砂漠と8本の針</title>
+  <meta name="theme-color" content="#1e140a" />
+  <title>SAND GRAIN 3D | 砂漠の砂を一粒ずつ集める</title>
   <style>
     :root {
-      --bg: #1c1209;
-      --panel: rgba(16, 11, 7, 0.84);
-      --border: rgba(251, 191, 36, 0.38);
+      --bg: #1e140a;
+      --panel: rgba(20, 14, 8, 0.82);
+      --panel-border: rgba(251, 191, 36, 0.36);
       --gold: #fde047;
       --amber: #f59e0b;
       --cyan: #38bdf8;
       --emerald: #34d399;
       --rose: #fb7185;
       --text: #fffbeb;
-      --muted: #cbd5e1;
+      --muted: #d6c7b2;
     }
 
     * {
@@ -36,7 +36,7 @@
       overflow: hidden;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Segoe UI", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
     }
 
     #viewport {
@@ -48,23 +48,23 @@
     }
 
     /* 中央照準 */
-    .crosshair {
+    .reticle {
       position: fixed;
       left: 50%;
-      top: 47%;
+      top: 48%;
       width: 24px;
       height: 24px;
       margin-left: -12px;
       margin-top: -12px;
-      border: 1.5px solid rgba(254, 240, 138, 0.78);
       border-radius: 50%;
+      border: 1.5px solid rgba(254, 240, 138, 0.75);
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.45);
       pointer-events: none;
       z-index: 15;
-      box-shadow: 0 0 12px rgba(0, 0, 0, 0.55);
-      transition: transform 0.08s ease-out, border-color 0.1s;
+      transition: transform 0.08s ease-out, border-color 0.1s ease-out;
     }
 
-    .crosshair::after {
+    .reticle::before {
       content: "";
       position: absolute;
       left: 50%;
@@ -74,12 +74,12 @@
       margin-left: -2px;
       margin-top: -2px;
       border-radius: 50%;
-      background: #fde047;
+      background: var(--gold);
     }
 
-    .crosshair.grabbing {
+    .reticle.pinch {
       transform: scale(0.72);
-      border-color: #38bdf8;
+      border-color: var(--cyan);
     }
 
     /* 上部HUD */
@@ -89,7 +89,7 @@
       left: 0;
       right: 0;
       padding: calc(env(safe-area-inset-top) + 8px) 12px 8px;
-      background: linear-gradient(180deg, rgba(10, 7, 4, 0.86) 0%, rgba(10, 7, 4, 0) 100%);
+      background: linear-gradient(180deg, rgba(14, 9, 5, 0.85) 0%, rgba(14, 9, 5, 0) 100%);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -98,42 +98,44 @@
       z-index: 20;
     }
 
-    .stat-card {
+    .hud-card {
       background: var(--panel);
-      border: 1px solid var(--border);
+      border: 1px solid var(--panel-border);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border-radius: 11px;
       padding: 5px 10px;
       pointer-events: auto;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     }
 
-    .stat-lbl {
+    .hud-kicker {
       font-size: 8.5px;
       font-weight: 800;
       letter-spacing: 0.12em;
       color: var(--amber);
     }
 
-    .stat-num {
+    .hud-money {
       font-size: 18px;
       font-weight: 900;
       color: var(--gold);
       font-variant-numeric: tabular-nums;
     }
 
-    .remain-box {
+    .sand-meter {
       flex: 1;
-      max-width: 280px;
+      max-width: 285px;
       background: var(--panel);
-      border: 1px solid var(--border);
+      border: 1px solid var(--panel-border);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border-radius: 11px;
       padding: 5px 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     }
 
-    .remain-head {
+    .sand-meter-top {
       display: flex;
       justify-content: space-between;
       font-size: 9.5px;
@@ -143,7 +145,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .remain-track {
+    .sand-track {
       width: 100%;
       height: 6px;
       background: rgba(255, 255, 255, 0.14);
@@ -151,24 +153,24 @@
       overflow: hidden;
     }
 
-    .remain-fill {
+    .sand-fill {
       height: 100%;
       width: 100%;
       background: linear-gradient(90deg, #f59e0b, #fef08a);
       transition: width 0.12s linear;
     }
 
-    .hud-btns {
+    .hud-right-group {
       display: flex;
       gap: 5px;
       pointer-events: auto;
     }
 
-    .h-btn {
+    .hud-btn {
       height: 33px;
       padding: 0 9px;
       border-radius: 9px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--panel-border);
       background: var(--panel);
       color: var(--text);
       font-size: 11px;
@@ -177,20 +179,20 @@
     }
 
     /* 左下移動スティック */
-    .stick-zone {
+    .joy-base {
       position: fixed;
       left: 16px;
       bottom: calc(env(safe-area-inset-bottom) + 98px);
       width: 104px;
       height: 104px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.07);
       border: 1.5px solid rgba(253, 224, 71, 0.36);
       z-index: 25;
       touch-action: none;
     }
 
-    .stick-knob {
+    .joy-stick {
       position: absolute;
       left: 50%;
       top: 50%;
@@ -200,12 +202,12 @@
       margin-top: -21px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #fef08a, #d97706);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
       pointer-events: none;
     }
 
-    /* 右下集めるボタン */
-    .gather-btn {
+    /* 右下「摘む / 集める」ボタン */
+    .pick-action {
       position: fixed;
       right: 16px;
       bottom: calc(env(safe-area-inset-bottom) + 98px);
@@ -224,34 +226,34 @@
       gap: 2px;
       z-index: 25;
       cursor: pointer;
-      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
       touch-action: none;
     }
 
-    .gather-btn:active, .gather-btn.holding {
+    .pick-action:active, .pick-action.active {
       transform: scale(0.93);
       background: radial-gradient(circle at 35% 35%, #38bdf8, #0369a1);
       border-color: #fff;
     }
 
     /* 下部5強化ドック */
-    .upg-dock {
+    .upgrade-bar {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       padding: 7px 8px calc(env(safe-area-inset-bottom) + 8px);
-      background: rgba(12, 8, 5, 0.92);
+      background: rgba(14, 9, 5, 0.9);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--panel-border);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 5px;
       z-index: 30;
     }
 
-    .upg-item {
+    .upg-slot {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 10px;
@@ -263,18 +265,18 @@
       cursor: pointer;
     }
 
-    .upg-item.can {
+    .upg-slot.ready {
       border-color: var(--gold);
       background: rgba(251, 191, 36, 0.18);
     }
 
-    .upg-item.off {
+    .upg-slot.locked {
       opacity: 0.42;
     }
 
-    .u-n { font-size: 9px; font-weight: 800; color: var(--muted); }
-    .u-l { font-size: 10px; font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums; }
-    .u-c {
+    .s-name { font-size: 9px; font-weight: 800; color: var(--muted); }
+    .s-val { font-size: 10px; font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums; }
+    .s-cost {
       font-size: 9px;
       font-weight: 900;
       color: var(--gold);
@@ -284,12 +286,12 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .banner-toast {
+    .toast-banner {
       position: fixed;
       top: calc(env(safe-area-inset-top) + 70px);
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(14, 10, 6, 0.95);
+      background: rgba(16, 11, 6, 0.94);
       border: 1px solid var(--gold);
       color: var(--gold);
       padding: 6px 16px;
@@ -303,12 +305,12 @@
       white-space: nowrap;
     }
 
-    .banner-toast.show { opacity: 1; }
+    .toast-banner.show { opacity: 1; }
 
-    .modal-mask {
+    .dialog-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(6, 4, 2, 0.86);
+      background: rgba(6, 4, 2, 0.85);
       display: none;
       align-items: center;
       justify-content: center;
@@ -316,12 +318,12 @@
       z-index: 60;
     }
 
-    .modal-mask.open { display: flex; }
+    .dialog-backdrop.open { display: flex; }
 
-    .modal-box {
+    .dialog-card {
       width: 100%;
       max-width: 400px;
-      background: #17110b;
+      background: #18110b;
       border: 1px solid var(--gold);
       border-radius: 16px;
       padding: 18px;
@@ -329,9 +331,9 @@
       overflow-y: auto;
     }
 
-    .modal-h { margin: 0 0 10px; font-size: 16px; font-weight: 900; color: var(--gold); }
-    .modal-p { font-size: 12px; line-height: 1.58; color: #fefce8; margin-bottom: 14px; }
-    .log-entry {
+    .dialog-title { margin: 0 0 10px; font-size: 16px; font-weight: 900; color: var(--gold); }
+    .dialog-copy { font-size: 12px; line-height: 1.58; color: #fefce8; margin-bottom: 14px; }
+    .note-row {
       background: rgba(255, 255, 255, 0.04);
       border-radius: 9px;
       padding: 8px 10px;
@@ -339,8 +341,8 @@
       font-size: 11px;
       line-height: 1.45;
     }
-    .modal-row { display: flex; gap: 8px; }
-    .m-btn {
+    .dialog-btns { display: flex; gap: 8px; }
+    .d-btn {
       flex: 1;
       padding: 10px;
       border-radius: 9px;
@@ -351,117 +353,117 @@
       font-weight: 900;
       cursor: pointer;
     }
-    .m-btn.gold { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #fef08a; }
-    .m-btn.danger { color: var(--rose); border-color: rgba(251, 113, 133, 0.45); }
+    .d-btn.gold { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #fef08a; }
+    .d-btn.danger { color: var(--rose); border-color: rgba(251, 113, 133, 0.45); }
   </style>
 </head>
 <body>
   <div id="viewport"></div>
-  <div class="crosshair" id="crosshair"></div>
-  <div class="banner-toast" id="toastEl">通知</div>
+  <div class="reticle" id="reticle"></div>
+  <div class="toast-banner" id="toastBanner">通知</div>
 
   <div class="hud-top">
-    <div class="stat-card">
-      <div class="stat-lbl">FUNDS</div>
-      <div class="stat-num" id="goldVal">¥0</div>
+    <div class="hud-card">
+      <div class="hud-kicker">FUNDS</div>
+      <div class="hud-money" id="moneyText">¥0</div>
     </div>
 
-    <div class="remain-box">
-      <div class="remain-head">
-        <span id="remainText">砂粒残数: 24,000 / 24,000 粒</span>
-        <span id="pctText">0.0%</span>
+    <div class="sand-meter">
+      <div class="sand-meter-top">
+        <span id="sandCountText">砂粒残数: 40,000 / 40,000 粒</span>
+        <span id="sandPctText">0.0%</span>
       </div>
-      <div class="remain-track">
-        <div class="remain-fill" id="remainFill"></div>
+      <div class="sand-track">
+        <div class="sand-fill" id="sandFill"></div>
       </div>
     </div>
 
-    <div class="hud-btns">
-      <button class="h-btn" type="button" id="needleBadge">🪡 0/8</button>
-      <button class="h-btn" type="button" id="logBtn">記録</button>
-      <button class="h-btn" type="button" id="muteBtn">🔊</button>
-      <button class="h-btn" type="button" id="helpBtn">?</button>
+    <div class="hud-right-group">
+      <button class="hud-btn" type="button" id="needleBtn">🪡 0/8</button>
+      <button class="hud-btn" type="button" id="ledgerBtn">記録</button>
+      <button class="hud-btn" type="button" id="audioBtn">🔊</button>
+      <button class="hud-btn" type="button" id="infoBtn">?</button>
     </div>
   </div>
 
   <!-- 左下移動スティック -->
-  <div class="stick-zone" id="stickZone">
-    <div class="stick-knob" id="stickKnob"></div>
+  <div class="joy-base" id="joyBase">
+    <div class="joy-stick" id="joyStick"></div>
   </div>
 
-  <!-- 右下集めるボタン -->
-  <button class="gather-btn" type="button" id="gatherBtn">
+  <!-- 右下「摘む / 集める」ボタン -->
+  <button class="pick-action" type="button" id="pickAction">
     <span style="font-size:20px;">✋</span>
-    <span id="toolLabel">素手で摘む</span>
-    <span id="perGrabLabel" style="font-size:9.5px;opacity:0.92;">1粒ずつ</span>
+    <span id="pickModeText">素手で摘む</span>
+    <span id="pickRateText" style="font-size:9.5px;opacity:0.92;">1粒ずつ</span>
   </button>
 
   <!-- 下部5アップグレード -->
-  <div class="upg-dock">
-    <div class="upg-item" id="uTool">
-      <div class="u-n">手元の道具</div>
-      <div class="u-l" id="lTool">素手</div>
-      <div class="u-c" id="cTool">¥15</div>
+  <div class="upgrade-bar">
+    <div class="upg-slot" id="slotTool">
+      <div class="s-name">手元の道具</div>
+      <div class="s-val" id="valTool">素手</div>
+      <div class="s-cost" id="costTool">¥15</div>
     </div>
-    <div class="upg-item" id="uRadius">
-      <div class="u-n">摘み範囲</div>
-      <div class="u-l" id="lRadius">1.5m</div>
-      <div class="u-c" id="cRadius">¥30</div>
+    <div class="upg-slot" id="slotRange">
+      <div class="s-name">摘み範囲</div>
+      <div class="s-val" id="valRange">1.3m</div>
+      <div class="s-cost" id="costRange">¥30</div>
     </div>
-    <div class="upg-item" id="uSpeed">
-      <div class="u-n">歩行速度</div>
-      <div class="u-l" id="lSpeed">Lv.1</div>
-      <div class="u-c" id="cSpeed">¥25</div>
+    <div class="upg-slot" id="slotPace">
+      <div class="s-name">歩行速度</div>
+      <div class="s-val" id="valPace">Lv.1</div>
+      <div class="s-cost" id="costPace">¥25</div>
     </div>
-    <div class="upg-item" id="uHelper">
-      <div class="u-n">自動回収</div>
-      <div class="u-l" id="lHelper">0人</div>
-      <div class="u-c" id="cHelper">¥60</div>
+    <div class="upg-slot" id="slotCrew">
+      <div class="s-name">自動回収</div>
+      <div class="s-val" id="valCrew">0人</div>
+      <div class="s-cost" id="costCrew">¥60</div>
     </div>
-    <div class="upg-item" id="uValue">
-      <div class="u-n">砂粒単価</div>
-      <div class="u-l" id="lValue">¥1/粒</div>
-      <div class="u-c" id="cValue">¥20</div>
+    <div class="upg-slot" id="slotPrice">
+      <div class="s-name">砂粒単価</div>
+      <div class="s-val" id="valPrice">¥1/粒</div>
+      <div class="s-cost" id="costPrice">¥20</div>
     </div>
   </div>
 
   <!-- 発掘記録モーダル -->
-  <div class="modal-mask" id="logModal">
-    <div class="modal-box">
-      <h3 class="modal-h">📜 砂漠の発掘記録</h3>
-      <div id="logEntries"></div>
-      <div class="modal-row">
-        <button class="m-btn" type="button" id="closeLogBtn">閉じる</button>
+  <div class="dialog-backdrop" id="ledgerDialog">
+    <div class="dialog-card">
+      <h3 class="dialog-title">📜 砂漠の発掘記録</h3>
+      <div id="ledgerList"></div>
+      <div class="dialog-btns">
+        <button class="d-btn" type="button" id="closeLedgerBtn">閉じる</button>
       </div>
     </div>
   </div>
 
   <!-- 完全制覇モーダル -->
-  <div class="modal-mask" id="clearModal">
-    <div class="modal-box">
-      <h3 class="modal-h">🏆 24,000粒の砂漠をすべて集めきった！</h3>
-      <div class="modal-p">
-        広大な砂漠に敷き詰められたすべての砂粒を回収し、古代遺跡の床と8本の「黄金の針」を完全に掘り起こしました！
+  <div class="dialog-backdrop" id="completeDialog">
+    <div class="dialog-card">
+      <h3 class="dialog-title">🏆 40,000粒の砂漠をすべて集めきった！</h3>
+      <div class="dialog-copy">
+        砂漠に敷き詰められたすべての砂粒を回収し、8本の「黄金の針」と古代の石床を完全に露わにしました。
       </div>
-      <div class="modal-row">
-        <button class="m-btn gold" type="button" id="newCycleBtn">報酬倍率UPで次の砂漠へ</button>
+      <div class="dialog-btns">
+        <button class="d-btn gold" type="button" id="nextDesertBtn">単価倍率UPで次の砂漠へ</button>
       </div>
     </div>
   </div>
 
   <!-- 遊び方モーダル -->
-  <div class="modal-mask" id="helpModal">
-    <div class="modal-box">
-      <h3 class="modal-h">GRAIN BY GRAIN 3D 遊び方</h3>
-      <div class="modal-p">
-        ・<strong>画面右側をドラッグ</strong>して視点を動かし、中央の照準を砂粒に合わせます。<br>
-        ・<strong>右下の「✋ 素手で摘む」ボタン（または地面タップ）</strong>で、画面手前の手が伸びて砂粒を1粒ずつ回収します。<br>
-        ・<strong>「手元の道具」</strong>を育てると、素手→木スプーン→鉄スコップ→小型吸引機→大型バキューム→黄金竜巻ノズルへと進化します。<br>
-        ・砂粒の下には<strong>8本の「黄金の針（🪡）」</strong>と古代の遺物が埋まっています。
+  <div class="dialog-backdrop" id="infoDialog">
+    <div class="dialog-card">
+      <h3 class="dialog-title">SAND GRAIN 3D 遊び方</h3>
+      <div class="dialog-copy">
+        ・<strong>画面ドラッグ</strong>で視点を回し、<strong>砂粒の上をタップ</strong>するか<strong>右下の「✋ 摘む」ボタン</strong>で手元の手が伸びて砂粒を回収します。<br>
+        ・<strong>左下スティック（またはWASD/矢印）</strong>で砂漠を歩き回れます。<br>
+        ・<strong>「手元の道具」</strong>を進化させると、素手→木スプーン→鉄スコップ→ハンドバキューム→サイクロン吸引機→黄金抽出ノズルへと変化します。<br>
+        ・砂粒の下には<strong>8本の「黄金の針（🪡）」</strong>が埋まっています。
       </div>
-      <div class="modal-row">
-        <button class="m-btn danger" type="button" id="resetBtn">データ初期化</button>
-        <button class="m-btn" type="button" id="closeHelpBtn">閉じる</button>
+      <div class="dialog-btns">
+        <button class="d-btn danger" type="button" id="wipeBtn">初期化</button>
+        <button class="d-btn" type="button" id="closeInfoBtn">閉じる</button>
       </div>
     </div>
   </div>
@@ -477,64 +479,65 @@
         return;
       }
 
-      const SAVE_KEY = "grain_by_grain_grand_v1";
-      const GRAIN_COUNT = 24000;
-      const FIELD_RADIUS = 56;
-      const NEEDLE_TOTAL = 8;
+      const SAVE_KEY = "sand_grain_3d_authentic_v1";
+      const GRAIN_TOTAL = 40000;
+      const DESERT_RADIUS = 46;
+      const NEEDLE_COUNT = 8;
 
-      const TOOL_TIERS = [
-        { name: "素手", grab: 1, reach: 1.5 },
-        { name: "木スプーン", grab: 5, reach: 2.1 },
-        { name: "鉄スコップ", grab: 18, reach: 2.9 },
-        { name: "小型吸引機", grab: 55, reach: 4.0 },
-        { name: "大型バキューム", grab: 160, reach: 5.5 },
-        { name: "黄金竜巻ノズル", grab: 480, reach: 7.6 }
+      const TOOLS = [
+        { name: "素手", amount: 1, radius: 1.3 },
+        { name: "木スプーン", amount: 5, radius: 1.9 },
+        { name: "鉄スコップ", amount: 20, radius: 2.7 },
+        { name: "ハンドバキューム", amount: 65, radius: 3.8 },
+        { name: "サイクロン吸引機", amount: 190, radius: 5.2 },
+        { name: "黄金抽出ノズル", amount: 550, radius: 7.2 }
       ];
 
-      const RELIC_NOTES = [
-        "第1の針：風紋の奥に眠っていた細身の黄金針。",
-        "第2の針：古びた旅人の水筒の脇から出た針。",
-        "第3の針：崩れた石畳の隙間から光る針。",
-        "第4の針：黄金砂が厚く積もった谷底の針。",
-        "第5の針：遠いアーチ影の砂の下に埋もれた針。",
-        "第6の針：乾いた河床の砂粒に混ざる針。",
-        "第7の針：太陽を反射する鋭い純金の針。",
-        "第8の針：砂漠の最深部に隠された最後の針。"
+      const NEEDLE_LORE = [
+        "針 #1：表層の乾いた風紋の下から指先に触れた最初の黄金針。",
+        "針 #2：古いキャラバン跡の砂粒に埋もれていた細身の針。",
+        "針 #3：石畳の割れ目に引っかかっていた光る針。",
+        "針 #4：黄金砂が厚く積もった窪みから現れた針。",
+        "針 #5：遠い巨石アーチの影に隠れていた針。",
+        "針 #6：乾いた砂脈の奥でわずかにきらめいていた針。",
+        "針 #7：夕陽を弾いて鋭く光っていた純金の針。",
+        "針 #8：砂漠の底深くに眠っていた最後の黄金針。"
       ];
 
-      function numSafe(v, fb, min = 0) {
+      function safeNum(v, fb, min = 0) {
         return typeof v === "number" && Number.isFinite(v) ? Math.max(min, v) : fb;
       }
 
-      function fmtMoney(n) {
-        const x = numSafe(n, 0, 0);
+      function fmtYen(n) {
+        const x = safeNum(n, 0, 0);
         if (x >= 1e6) return "¥" + (x / 1e6).toFixed(2) + "M";
         if (x >= 1e3) return "¥" + (x / 1e3).toFixed(1) + "K";
         return "¥" + Math.floor(x).toLocaleString();
       }
 
-      function initialState(cycle = 1, permMult = 1.0, muted = false) {
+      function makeState(cycle = 1, mult = 1.0, muted = false) {
         return {
           cycle,
-          permMult,
+          mult,
           money: 0,
           toolLv: 0,
-          radiusLv: 1,
-          speedLv: 1,
-          helperCount: 0,
-          valueLv: 1,
+          rangeLv: 1,
+          paceLv: 1,
+          crewCount: 0,
+          priceLv: 1,
           needlesFound: 0,
-          foundIndices: [],
+          foundIds: [],
           muted
         };
       }
 
-      let st = initialState();
+      let st = makeState();
       let toastTimer = null;
 
-      const SFX = (function () {
+      /* Web Audio 繊細な砂粒＆道具サウンド */
+      const AudioSynth = (function () {
         let ctx = null;
-        function ac() {
+        function ensure() {
           if (st.muted) return null;
           const C = window.AudioContext || window.webkitAudioContext;
           if (!C) return null;
@@ -544,35 +547,35 @@
         }
         function tone(f1, f2, dur, type, vol) {
           try {
-            const c = ac();
+            const c = ensure();
             if (!c) return;
-            const t = c.currentTime;
+            const now = c.currentTime;
             const o = c.createOscillator();
             const g = c.createGain();
             o.type = type;
-            o.frequency.setValueAtTime(f1, t);
-            if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
-            g.gain.setValueAtTime(vol, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            o.frequency.setValueAtTime(f1, now);
+            if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
+            g.gain.setValueAtTime(vol, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + dur);
             o.connect(g);
             g.connect(c.destination);
-            o.start(t);
-            o.stop(t + dur);
+            o.start(now);
+            o.stop(now + dur);
           } catch (_) {}
         }
         return {
-          pick() {
-            const j = 0.9 + Math.random() * 0.2;
-            tone(520 * j, 840 * j, 0.04, "sine", 0.048);
+          grain() {
+            const j = 0.88 + Math.random() * 0.24;
+            tone(560 * j, 880 * j, 0.038, "sine", 0.045);
           },
-          goldGrain() {
-            tone(880, 1520, 0.1, "triangle", 0.08);
+          gold() {
+            tone(920, 1560, 0.09, "triangle", 0.075);
           },
           needle() {
             tone(660, 1320, 0.2, "triangle", 0.12);
-            setTimeout(() => tone(990, 1980, 0.25, "sine", 0.11), 80);
+            setTimeout(() => tone(990, 1980, 0.24, "sine", 0.1), 75);
           },
-          buy() {
+          upgrade() {
             tone(440, 660, 0.09, "triangle", 0.075);
           }
         };
@@ -588,52 +591,52 @@
           if (!raw) return;
           const p = JSON.parse(raw);
           if (!p || typeof p !== "object") return;
-          const b = initialState();
-          b.cycle = Math.max(1, Math.floor(numSafe(p.cycle, 1, 1)));
-          b.permMult = numSafe(p.permMult, 1.0, 1.0);
-          b.money = numSafe(p.money, 0, 0);
-          b.toolLv = Math.min(TOOL_TIERS.length - 1, Math.floor(numSafe(p.toolLv, 0, 0)));
-          b.radiusLv = Math.max(1, Math.floor(numSafe(p.radiusLv, 1, 1)));
-          b.speedLv = Math.max(1, Math.floor(numSafe(p.speedLv, 1, 1)));
-          b.helperCount = Math.max(0, Math.floor(numSafe(p.helperCount, 0, 0)));
-          b.valueLv = Math.max(1, Math.floor(numSafe(p.valueLv, 1, 1)));
+          const b = makeState();
+          b.cycle = Math.max(1, Math.floor(safeNum(p.cycle, 1, 1)));
+          b.mult = safeNum(p.mult, 1.0, 1.0);
+          b.money = safeNum(p.money, 0, 0);
+          b.toolLv = Math.min(TOOLS.length - 1, Math.floor(safeNum(p.toolLv, 0, 0)));
+          b.rangeLv = Math.max(1, Math.floor(safeNum(p.rangeLv, 1, 1)));
+          b.paceLv = Math.max(1, Math.floor(safeNum(p.paceLv, 1, 1)));
+          b.crewCount = Math.max(0, Math.floor(safeNum(p.crewCount, 0, 0)));
+          b.priceLv = Math.max(1, Math.floor(safeNum(p.priceLv, 1, 1)));
           b.muted = Boolean(p.muted);
           st = b;
         } catch (_) {
-          st = initialState();
+          st = makeState();
         }
       }
 
-      function toast(msg) {
-        const el = document.getElementById("toastEl");
+      function showToast(msg) {
+        const el = document.getElementById("toastBanner");
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove("show"), 1900);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 1850);
       }
 
-      function currentTool() { return TOOL_TIERS[Math.min(TOOL_TIERS.length - 1, st.toolLv)]; }
-      function grabCount() { return currentTool().grab; }
-      function grabRadius() { return currentTool().reach + (st.radiusLv - 1) * 0.45; }
-      function walkSpeed() { return 9.0 + (st.speedLv - 1) * 1.45; }
-      function grainPrice() {
-        const needleBoost = 1 + st.needlesFound * 0.3;
-        return Math.max(1, Math.floor((1 + (st.valueLv - 1) * 1.2) * st.permMult * needleBoost));
+      function curTool() { return TOOLS[Math.min(TOOLS.length - 1, st.toolLv)]; }
+      function curAmount() { return curTool().amount; }
+      function curRadius() { return curTool().radius + (st.rangeLv - 1) * 0.4; }
+      function curSpeed() { return 8.5 + (st.paceLv - 1) * 1.4; }
+      function curUnitPrice() {
+        const bonus = 1 + st.needlesFound * 0.25;
+        return Math.max(1, Math.floor((1 + (st.priceLv - 1) * 1.2) * st.mult * bonus));
       }
 
-      function costTool() { return st.toolLv >= TOOL_TIERS.length - 1 ? Infinity : Math.floor(15 * Math.pow(3.5, st.toolLv)); }
-      function costRadius() { return Math.floor(30 * Math.pow(1.45, st.radiusLv - 1)); }
-      function costSpeed() { return Math.floor(25 * Math.pow(1.4, st.speedLv - 1)); }
-      function costHelper() { return Math.floor(60 * Math.pow(1.55, st.helperCount)); }
-      function costValue() { return Math.floor(20 * Math.pow(1.42, st.valueLv - 1)); }
+      function costTool() { return st.toolLv >= TOOLS.length - 1 ? Infinity : Math.floor(15 * Math.pow(3.5, st.toolLv)); }
+      function costRange() { return Math.floor(30 * Math.pow(1.45, st.rangeLv - 1)); }
+      function costPace() { return Math.floor(25 * Math.pow(1.4, st.paceLv - 1)); }
+      function costCrew() { return Math.floor(60 * Math.pow(1.55, st.crewCount)); }
+      function costPrice() { return Math.floor(20 * Math.pow(1.42, st.priceLv - 1)); }
 
-      /* Three.js 壮大な砂漠ワールド＋一人称視点手元構築 */
+      /* Three.js ワールド＆一人称右手構築 */
       const container = document.getElementById("viewport");
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0xd99b52);
-      scene.fog = new THREE.FogExp2(0xd99b52, 0.011);
+      scene.fog = new THREE.FogExp2(0xd99b52, 0.012);
 
-      const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.05, 220);
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.05, 200);
       camera.rotation.order = "YXZ";
       scene.add(camera);
 
@@ -643,11 +646,11 @@
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
+      renderer.toneMappingExposure = 1.06;
       container.appendChild(renderer.domElement);
 
-      // 砂漠の空ドーム
-      (function buildSky() {
+      // 砂漠の空グラデーション
+      (function makeSky() {
         const c = document.createElement("canvas");
         c.width = 16;
         c.height = 256;
@@ -662,80 +665,86 @@
         g.fillRect(0, 0, 16, 256);
         const tex = new THREE.CanvasTexture(c);
         tex.colorSpace = THREE.SRGBColorSpace;
-        const sky = new THREE.Mesh(
-          new THREE.SphereGeometry(180, 24, 16),
+        const dome = new THREE.Mesh(
+          new THREE.SphereGeometry(160, 24, 16),
           new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, depthWrite: false, fog: false })
         );
-        scene.add(sky);
+        scene.add(dome);
       })();
 
-      const hemi = new THREE.HemisphereLight(0xfff7ed, 0x78350f, 1.08);
-      scene.add(hemi);
+      const hemiLight = new THREE.HemisphereLight(0xfff7ed, 0x78350f, 1.08);
+      scene.add(hemiLight);
 
-      const sun = new THREE.DirectionalLight(0xfffbeb, 1.9);
-      sun.position.set(36, 54, 28);
-      sun.castShadow = true;
-      sun.shadow.mapSize.width = 1024;
-      sun.shadow.mapSize.height = 1024;
-      sun.shadow.camera.near = 6;
-      sun.shadow.camera.far = 140;
-      const d = 56;
-      sun.shadow.camera.left = -d;
-      sun.shadow.camera.right = d;
-      sun.shadow.camera.top = d;
-      sun.shadow.camera.bottom = -d;
-      scene.add(sun);
+      const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.9);
+      dirLight.position.set(32, 48, 24);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
+      dirLight.shadow.camera.near = 5;
+      dirLight.shadow.camera.far = 125;
+      const sd = 48;
+      dirLight.shadow.camera.left = -sd;
+      dirLight.shadow.camera.right = sd;
+      dirLight.shadow.camera.top = sd;
+      dirLight.shadow.camera.bottom = -sd;
+      scene.add(dirLight);
 
-      // 遠景の古代巨石アーチ・風化柱（広大な砂漠のランドマーク）
+      // 遠景の古代遺跡アーチ
       const ruinMat = new THREE.MeshStandardMaterial({ color: 0x8c6d4f, roughness: 0.88 });
-      const archGroup = new THREE.Group();
-      const leftCol = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.1, 14, 10), ruinMat);
-      leftCol.position.set(-6, 7, -48);
-      leftCol.castShadow = true;
-      const rightCol = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.1, 14, 10), ruinMat);
-      rightCol.position.set(6, 7, -48);
-      rightCol.castShadow = true;
-      const lintel = new THREE.Mesh(new THREE.BoxGeometry(16, 1.8, 3.2), ruinMat);
-      lintel.position.set(0, 14.5, -48);
-      lintel.castShadow = true;
-      archGroup.add(leftCol, rightCol, lintel);
-      scene.add(archGroup);
+      const arch = new THREE.Group();
+      const colL = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.9, 13, 10), ruinMat);
+      colL.position.set(-5.5, 6.5, -40);
+      colL.castShadow = true;
+      const colR = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.9, 13, 10), ruinMat);
+      colR.position.set(5.5, 6.5, -40);
+      colR.castShadow = true;
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(14.5, 1.6, 2.8), ruinMat);
+      beam.position.set(0, 13.5, -40);
+      beam.castShadow = true;
+      arch.add(colL, colR, beam);
+      scene.add(arch);
 
-      // 砂粒の下に広がる古代石床
-      function createBedrockTexture() {
+      // 砂粒の下にある砂漠の岩盤地面
+      function makeGroundTex() {
         const sz = 256;
         const cv = document.createElement("canvas");
         cv.width = sz;
         cv.height = sz;
         const cx = cv.getContext("2d");
-        cx.fillStyle = "#5c432c";
+        cx.fillStyle = "#5a412a";
         cx.fillRect(0, 0, sz, sz);
-        for (let i = 0; i < 3200; i++) {
-          cx.fillStyle = Math.random() > 0.5 ? "rgba(255,240,210,0.08)" : "rgba(25,15,8,0.13)";
+        for (let i = 0; i < 2800; i++) {
+          cx.fillStyle = Math.random() > 0.5 ? "rgba(255,240,210,0.08)" : "rgba(25,15,8,0.12)";
           cx.fillRect(Math.random() * sz, Math.random() * sz, 2, 2);
         }
-        cx.strokeStyle = "rgba(251, 191, 36, 0.24)";
-        cx.lineWidth = 2;
-        cx.strokeRect(16, 16, sz - 32, sz - 32);
         const t = new THREE.CanvasTexture(cv);
         t.wrapS = t.wrapT = THREE.RepeatWrapping;
-        t.repeat.set(18, 18);
+        t.repeat.set(16, 16);
         t.colorSpace = THREE.SRGBColorSpace;
         return t;
       }
 
-      const groundTex = createBedrockTexture();
-      const groundMesh = new THREE.Mesh(
-        new THREE.CircleGeometry(FIELD_RADIUS + 26, 64),
+      const groundTex = makeGroundTex();
+      const ground = new THREE.Mesh(
+        new THREE.CircleGeometry(DESERT_RADIUS + 20, 56),
         new THREE.MeshStandardMaterial({ map: groundTex, bumpMap: groundTex, bumpScale: 0.08, roughness: 0.9 })
       );
-      groundMesh.rotation.x = -Math.PI / 2;
-      groundMesh.receiveShadow = true;
-      scene.add(groundMesh);
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      // ターゲット地点を示す繊細な3Dリングマーカー
+      const targetRing = new THREE.Mesh(
+        new THREE.RingGeometry(0.85, 1.0, 32),
+        new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide, transparent: true, opacity: 0.55 })
+      );
+      targetRing.rotation.x = -Math.PI / 2;
+      targetRing.position.set(0, 0.14, 4);
+      scene.add(targetRing);
 
       // 8本の「黄金の針」
       const needles = [];
-      const needleGeo = new THREE.CylinderGeometry(0.035, 0.005, 1.5, 10);
+      const needleGeo = new THREE.CylinderGeometry(0.032, 0.004, 1.45, 10);
       const needleMat = new THREE.MeshStandardMaterial({
         color: 0xfef08a,
         emissive: 0xf59e0b,
@@ -744,308 +753,292 @@
         roughness: 0.1
       });
 
-      for (let i = 0; i < NEEDLE_TOTAL; i++) {
-        const ang = (i / NEEDLE_TOTAL) * Math.PI * 2 + 0.35;
-        const dist = 8 + (i * 5.4);
+      for (let i = 0; i < NEEDLE_COUNT; i++) {
+        const ang = (i / NEEDLE_COUNT) * Math.PI * 2 + 0.4;
+        const dist = 6.5 + i * 4.5;
         const m = new THREE.Mesh(needleGeo, needleMat);
-        m.position.set(Math.cos(ang) * dist, 0.35, Math.sin(ang) * dist);
-        m.rotation.z = 0.28;
+        m.position.set(Math.cos(ang) * dist, 0.3, Math.sin(ang) * dist);
+        m.rotation.z = 0.25;
         m.rotation.y = ang;
         m.castShadow = true;
         scene.add(m);
-        needles.push({ mesh: m, found: false, note: RELIC_NOTES[i] });
+        needles.push({ mesh: m, found: false, lore: NEEDLE_LORE[i] });
       }
 
-      /* 24,000粒の細やかな粒子状3D砂粒（InstancedMesh） */
-      const grainGeo = new THREE.DodecahedronGeometry(0.16, 0);
+      /* 40,000粒の細やかな粒子状3D砂粒（InstancedMesh） */
+      const grainGeo = new THREE.DodecahedronGeometry(0.14, 0);
       const grainMat = new THREE.MeshStandardMaterial({
         color: 0xffffff,
         roughness: 0.82,
         metalness: 0.08
       });
-      const grainInstanced = new THREE.InstancedMesh(grainGeo, grainMat, GRAIN_COUNT);
-      grainInstanced.receiveShadow = true;
-      scene.add(grainInstanced);
+      const grains = new THREE.InstancedMesh(grainGeo, grainMat, GRAIN_TOTAL);
+      grains.receiveShadow = true;
+      scene.add(grains);
 
-      const grainData = new Array(GRAIN_COUNT);
-      let remainingGrains = GRAIN_COUNT;
+      const grainItems = new Array(GRAIN_TOTAL);
+      let leftGrains = GRAIN_TOTAL;
       const dummy = new THREE.Object3D();
-      const tmpColor = new THREE.Color();
+      const colTmp = new THREE.Color();
 
-      function initGrains() {
-        remainingGrains = GRAIN_COUNT;
-        for (let i = 0; i < GRAIN_COUNT; i++) {
-          const r = Math.sqrt(Math.random()) * FIELD_RADIUS;
+      function setupGrains() {
+        leftGrains = GRAIN_TOTAL;
+        for (let i = 0; i < GRAIN_TOTAL; i++) {
+          const r = Math.sqrt(Math.random()) * DESERT_RADIUS;
           const theta = Math.random() * Math.PI * 2;
           const x = Math.cos(theta) * r;
           const z = Math.sin(theta) * r;
 
-          const moundHeight =
-            Math.max(0, Math.sin(x * 0.11) * Math.cos(z * 0.11)) * 0.65 +
-            Math.random() * 0.24;
-          const y = 0.1 + moundHeight;
+          const mound = Math.max(0, Math.sin(x * 0.12) * Math.cos(z * 0.12)) * 0.58 + Math.random() * 0.22;
+          const y = 0.09 + mound;
+          const isGold = Math.random() < 0.065;
+          const sc = isGold ? 1.15 : (0.7 + Math.random() * 0.55);
 
-          const isGoldGrain = Math.random() < 0.07;
-          const scale = isGoldGrain ? 1.18 : (0.72 + Math.random() * 0.58);
-
-          grainData[i] = {
-            active: true,
+          grainItems[i] = {
+            alive: true,
             x, y, z,
             rx: Math.random() * Math.PI,
             ry: Math.random() * Math.PI,
             rz: Math.random() * Math.PI,
-            scale,
-            isGold: isGoldGrain
+            sc,
+            isGold
           };
 
           dummy.position.set(x, y, z);
-          dummy.rotation.set(grainData[i].rx, grainData[i].ry, grainData[i].rz);
-          dummy.scale.setScalar(scale);
+          dummy.rotation.set(grainItems[i].rx, grainItems[i].ry, grainItems[i].rz);
+          dummy.scale.setScalar(sc);
           dummy.updateMatrix();
-          grainInstanced.setMatrixAt(i, dummy.matrix);
+          grains.setMatrixAt(i, dummy.matrix);
 
-          if (isGoldGrain) {
-            tmpColor.setHex(0xffe047);
+          if (isGold) {
+            colTmp.setHex(0xffe047);
           } else {
-            const shade = 0.85 + Math.random() * 0.24;
-            tmpColor.setRGB(0.89 * shade, 0.62 * shade, 0.30 * shade);
+            const toneVal = 0.85 + Math.random() * 0.24;
+            colTmp.setRGB(0.89 * toneVal, 0.62 * toneVal, 0.30 * toneVal);
           }
-          grainInstanced.setColorAt(i, tmpColor);
+          grains.setColorAt(i, colTmp);
         }
-        grainInstanced.instanceMatrix.needsUpdate = true;
-        if (grainInstanced.instanceColor) grainInstanced.instanceColor.needsUpdate = true;
+        grains.instanceMatrix.needsUpdate = true;
+        if (grains.instanceColor) grains.instanceColor.needsUpdate = true;
       }
 
-      initGrains();
+      setupGrains();
 
-      // 空中に舞う微細な砂塵パーティクル
-      const dustCount = 260;
-      const dustPos = new Float32Array(dustCount * 3);
-      for (let i = 0; i < dustCount; i++) {
-        dustPos[i * 3] = (Math.random() - 0.5) * 90;
-        dustPos[i * 3 + 1] = 0.5 + Math.random() * 14;
-        dustPos[i * 3 + 2] = (Math.random() - 0.5) * 90;
-      }
-      const dustGeo = new THREE.BufferGeometry();
-      dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
-      const dustPoints = new THREE.Points(
-        dustGeo,
-        new THREE.PointsMaterial({ color: 0xfde68a, size: 0.18, transparent: true, opacity: 0.45 })
-      );
-      scene.add(dustPoints);
-
-      /* 一人称視点（FPS）：画面手前の「主人公の右手＆道具＆手元の砂溜まり」 */
-      const handRig = new THREE.Group();
-      handRig.position.set(0.32, -0.28, -0.58);
-      camera.add(handRig);
+      /* 一人称視点（FPS）：画面手前の「主人公の右手＆道具」 */
+      const handGroup = new THREE.Group();
+      handGroup.position.set(0.32, -0.28, -0.58);
+      camera.add(handGroup);
 
       const skinMat = new THREE.MeshStandardMaterial({ color: 0xd99b72, roughness: 0.65 });
       const sleeveMat = new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.9 });
       const woodMat = new THREE.MeshStandardMaterial({ color: 0x854d0e, roughness: 0.75 });
-      const ironMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.82, roughness: 0.26 });
-      const goldToolMat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xd97706, emissiveIntensity: 0.55, metalness: 0.92, roughness: 0.14 });
+      const steelMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.82, roughness: 0.26 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xd97706, emissiveIntensity: 0.55, metalness: 0.92, roughness: 0.14 });
 
-      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.074, 0.44, 12), sleeveMat);
-      forearm.rotation.x = Math.PI * 0.42;
-      forearm.position.set(0.04, -0.08, 0.16);
-      handRig.add(forearm);
+      const armMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.072, 0.44, 12), sleeveMat);
+      armMesh.rotation.x = Math.PI * 0.42;
+      armMesh.position.set(0.04, -0.08, 0.16);
+      handGroup.add(armMesh);
 
-      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.044, 0.125), skinMat);
-      palm.position.set(0, 0, -0.04);
-      handRig.add(palm);
+      const palmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.042, 0.122), skinMat);
+      palmMesh.position.set(0, 0, -0.04);
+      handGroup.add(palmMesh);
 
-      // 手のひら・道具に乗る砂の塊（回収するたびに少し膨らむ）
-      const heldSandMesh = new THREE.Mesh(
+      // 手のひらに乗る砂の量
+      const palmSand = new THREE.Mesh(
         new THREE.SphereGeometry(0.032, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55),
         new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.85 })
       );
-      heldSandMesh.position.set(-0.01, 0.02, -0.08);
-      heldSandMesh.scale.setScalar(0.2);
-      handRig.add(heldSandMesh);
+      palmSand.position.set(-0.01, 0.02, -0.08);
+      palmSand.scale.setScalar(0.2);
+      handGroup.add(palmSand);
 
-      const fingers = [];
+      // 指4本＋親指
+      const fingerMeshes = [];
       for (let f = 0; f < 4; f++) {
-        const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.013, 0.078, 8), skinMat);
-        finger.rotation.x = Math.PI * 0.36;
-        finger.position.set(-0.034 + f * 0.022, -0.012, -0.11);
-        handRig.add(finger);
-        fingers.push(finger);
+        const fg = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.013, 0.076, 8), skinMat);
+        fg.rotation.x = Math.PI * 0.36;
+        fg.position.set(-0.033 + f * 0.022, -0.012, -0.11);
+        handGroup.add(fg);
+        fingerMeshes.push(fg);
       }
-      const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.015, 0.066, 8), skinMat);
-      thumb.rotation.set(Math.PI * 0.3, 0, -0.5);
-      thumb.position.set(-0.053, -0.018, -0.06);
-      handRig.add(thumb);
+      const thumbMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.015, 0.066, 8), skinMat);
+      thumbMesh.rotation.set(Math.PI * 0.3, 0, -0.5);
+      thumbMesh.position.set(-0.052, -0.018, -0.06);
+      handGroup.add(thumbMesh);
 
-      const toolMeshGroup = new THREE.Group();
-      toolMeshGroup.position.set(-0.01, -0.01, -0.14);
-      handRig.add(toolMeshGroup);
+      const toolSlotGroup = new THREE.Group();
+      toolSlotGroup.position.set(-0.01, -0.01, -0.14);
+      handGroup.add(toolSlotGroup);
 
-      function rebuildHandTool() {
-        while (toolMeshGroup.children.length > 0) {
-          toolMeshGroup.remove(toolMeshGroup.children[0]);
+      function buildToolModel() {
+        while (toolSlotGroup.children.length > 0) {
+          toolSlotGroup.remove(toolSlotGroup.children[0]);
         }
-        if (st.toolLv === 0) return;
+        if (st.toolLv === 0) return; // 素手
         if (st.toolLv === 1) {
-          const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.012, 0.25, 8), woodMat);
-          handle.rotation.x = Math.PI / 2;
+          // 木スプーン
+          const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.012, 0.25, 8), woodMat);
+          stick.rotation.x = Math.PI / 2;
           const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), woodMat);
           bowl.position.z = -0.135;
-          toolMeshGroup.add(handle, bowl);
+          toolSlotGroup.add(stick, bowl);
         } else if (st.toolLv === 2) {
-          const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.28, 8), woodMat);
-          handle.rotation.x = Math.PI / 2;
-          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.016, 0.145), ironMat);
+          // 鉄スコップ
+          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.28, 8), woodMat);
+          shaft.rotation.x = Math.PI / 2;
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.016, 0.145), steelMat);
           blade.position.z = -0.165;
-          toolMeshGroup.add(handle, blade);
+          toolSlotGroup.add(shaft, blade);
         } else {
-          const mat = st.toolLv >= 5 ? goldToolMat : ironMat;
-          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.28, 12), mat);
-          body.rotation.x = Math.PI / 2;
-          const mouth = new THREE.Mesh(new THREE.ConeGeometry(0.078, 0.1, 14, 1, true), mat);
-          mouth.rotation.x = -Math.PI / 2;
-          mouth.position.z = -0.18;
-          toolMeshGroup.add(body, mouth);
+          // 吸引ノズル／サイクロン／黄金抽出ノズル
+          const mat = st.toolLv >= 5 ? goldMat : steelMat;
+          const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.28, 12), mat);
+          barrel.rotation.x = Math.PI / 2;
+          const funnel = new THREE.Mesh(new THREE.ConeGeometry(0.078, 0.1, 14, 1, true), mat);
+          funnel.rotation.x = -Math.PI / 2;
+          funnel.position.z = -0.18;
+          toolSlotGroup.add(barrel, funnel);
         }
       }
 
-      rebuildHandTool();
+      buildToolModel();
 
-      const flyingGrains = [];
-      const flyGeo = new THREE.DodecahedronGeometry(0.08, 0);
-      const flyMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+      // 手元へ飛ぶ砂粒エフェクト
+      const travelGrains = [];
+      const tGeo = new THREE.DodecahedronGeometry(0.075, 0);
+      const tMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
 
-      function spawnFlyingGrain(worldStart) {
-        if (flyingGrains.length > 50) return;
-        const m = new THREE.Mesh(flyGeo, flyMat);
-        m.position.copy(worldStart);
+      function spawnTravelGrain(pos) {
+        if (travelGrains.length > 50) return;
+        const m = new THREE.Mesh(tGeo, tMat);
+        m.position.copy(pos);
         scene.add(m);
-        flyingGrains.push({ mesh: m, t: 0 });
+        travelGrains.push({ mesh: m, t: 0 });
       }
 
+      /* 照準・タップによる砂粒摘み取り */
       const raycaster = new THREE.Raycaster();
-      const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.15);
-      const hitPoint = new THREE.Vector3();
-      let handReachAnim = 0;
-      let heldSandScale = 0.2;
+      const sandPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.15);
+      const hitPos = new THREE.Vector3();
+      let reachAnim = 0;
+      let palmAmount = 0.2;
 
-      function harvestAtScreenPoint(ndcX, ndcY) {
-        if (remainingGrains <= 0) return;
+      function pickGrainsAt(ndcX, ndcY) {
+        if (leftGrains <= 0) return;
 
         raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), camera);
-        const hit = raycaster.ray.intersectPlane(groundPlane, hitPoint);
-        if (!hit) return;
+        if (!raycaster.ray.intersectPlane(sandPlane, hitPos)) return;
 
-        const dxPlayer = hitPoint.x - playerPos.x;
-        const dzPlayer = hitPoint.z - playerPos.z;
-        const distFromPlayer = Math.hypot(dxPlayer, dzPlayer);
-        if (distFromPlayer > 16) {
-          hitPoint.x = playerPos.x + (dxPlayer / distFromPlayer) * 11;
-          hitPoint.z = playerPos.z + (dzPlayer / distFromPlayer) * 11;
+        const dxP = hitPos.x - playerPos.x;
+        const dzP = hitPos.z - playerPos.z;
+        const distP = Math.hypot(dxP, dzP);
+        if (distP > 15) {
+          hitPos.x = playerPos.x + (dxP / distP) * 10;
+          hitPos.z = playerPos.z + (dzP / distP) * 10;
         }
 
-        const maxTake = grabCount();
-        const radius = grabRadius();
-        const radiusSq = radius * radius;
+        const r = curRadius();
+        const rSq = r * r;
+        targetRing.position.set(hitPos.x, 0.14, hitPos.z);
+        targetRing.scale.set(r, r, 1);
 
-        const candidates = [];
-        for (let i = 0; i < GRAIN_COUNT; i++) {
-          const g = grainData[i];
-          if (!g.active) continue;
-          const dx = g.x - hitPoint.x;
-          const dz = g.z - hitPoint.z;
+        const hits = [];
+        for (let i = 0; i < GRAIN_TOTAL; i++) {
+          const g = grainItems[i];
+          if (!g.alive) continue;
+          const dx = g.x - hitPos.x;
+          const dz = g.z - hitPos.z;
           const dSq = dx * dx + dz * dz;
-          if (dSq <= radiusSq) {
-            candidates.push({ idx: i, dSq });
-          }
+          if (dSq <= rSq) hits.push({ idx: i, dSq });
         }
 
-        handReachAnim = 1.0;
-        const cross = document.getElementById("crosshair");
-        cross.classList.add("grabbing");
-        setTimeout(() => cross.classList.remove("grabbing"), 90);
+        reachAnim = 1.0;
+        const ret = document.getElementById("reticle");
+        ret.classList.add("pinch");
+        setTimeout(() => ret.classList.remove("pinch"), 90);
 
-        if (candidates.length === 0) return;
+        if (hits.length === 0) return;
 
-        candidates.sort((a, b) => a.dSq - b.dSq);
-        const takeNum = Math.min(maxTake, candidates.length);
-        let earned = 0;
-        let gotGold = false;
+        hits.sort((a, b) => a.dSq - b.dSq);
+        const take = Math.min(curAmount(), hits.length);
+        let gain = 0;
+        let hitGold = false;
 
-        for (let k = 0; k < takeNum; k++) {
-          const idx = candidates[k].idx;
-          const g = grainData[idx];
-          g.active = false;
-          remainingGrains--;
+        for (let k = 0; k < take; k++) {
+          const idx = hits[k].idx;
+          const g = grainItems[idx];
+          g.alive = false;
+          leftGrains--;
 
           dummy.position.set(0, -50, 0);
           dummy.scale.setScalar(0.0001);
           dummy.updateMatrix();
-          grainInstanced.setMatrixAt(idx, dummy.matrix);
+          grains.setMatrixAt(idx, dummy.matrix);
 
-          const unit = grainPrice();
+          const unit = curUnitPrice();
           if (g.isGold) {
-            earned += unit * 6;
-            gotGold = true;
+            gain += unit * 6;
+            hitGold = true;
           } else {
-            earned += unit;
+            gain += unit;
           }
 
-          if (k < 4) {
-            spawnFlyingGrain(new THREE.Vector3(g.x, g.y, g.z));
-          }
+          if (k < 4) spawnTravelGrain(new THREE.Vector3(g.x, g.y, g.z));
         }
 
-        heldSandScale = Math.min(1.45, heldSandScale + 0.08 * Math.min(4, takeNum));
-        grainInstanced.instanceMatrix.needsUpdate = true;
-        st.money += earned;
+        palmAmount = Math.min(1.45, palmAmount + 0.08 * Math.min(4, take));
+        grains.instanceMatrix.needsUpdate = true;
+        st.money += gain;
 
-        if (gotGold) SFX.goldGrain();
-        else SFX.pick();
+        if (hitGold) AudioSynth.gold();
+        else AudioSynth.grain();
 
         needles.forEach((nd, nIdx) => {
           if (nd.found) return;
-          const distN = Math.hypot(nd.mesh.position.x - hitPoint.x, nd.mesh.position.z - hitPoint.z);
-          if (distN <= radius + 0.9) {
+          const dNeedle = Math.hypot(nd.mesh.position.x - hitPos.x, nd.mesh.position.z - hitPos.z);
+          if (dNeedle <= r + 0.85) {
             nd.found = true;
             nd.mesh.visible = false;
             st.needlesFound += 1;
-            if (!st.foundIndices.includes(nIdx)) st.foundIndices.push(nIdx);
-            const bonus = Math.floor(150 * st.needlesFound * st.permMult);
+            if (!st.foundIds.includes(nIdx)) st.foundIds.push(nIdx);
+            const bonus = Math.floor(150 * st.needlesFound * st.mult);
             st.money += bonus;
-            SFX.needle();
-            toast(`🪡 黄金の針を発見！(${st.needlesFound}/${NEEDLE_TOTAL}) +${fmtMoney(bonus)}`);
+            AudioSynth.needle();
+            showToast(`🪡 黄金の針を発見！(${st.needlesFound}/${NEEDLE_COUNT}) +${fmtYen(bonus)}`);
           }
         });
 
-        if (remainingGrains <= 0) {
-          remainingGrains = 0;
-          document.getElementById("clearModal").classList.add("open");
+        if (leftGrains <= 0) {
+          leftGrains = 0;
+          document.getElementById("completeDialog").classList.add("open");
         }
 
-        syncUI();
+        refreshUI();
       }
 
+      /* 移動＆視点操作 */
       const playerPos = new THREE.Vector3(0, 1.65, 10);
       let yaw = 0;
       let pitch = -0.32;
-      let moveVec = { x: 0, y: 0 };
-      const keys = {};
+      let joyVec = { x: 0, y: 0 };
+      const pressedKeys = {};
 
       window.addEventListener("keydown", (e) => {
-        keys[e.code] = true;
-        if (e.code === "Space") harvestAtScreenPoint(0, 0.06);
+        pressedKeys[e.code] = true;
+        if (e.code === "Space") pickGrainsAt(0, 0.04);
       });
-      window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+      window.addEventListener("keyup", (e) => { pressedKeys[e.code] = false; });
 
-      const stickZone = document.getElementById("stickZone");
-      const stickKnob = document.getElementById("stickKnob");
-      let stickId = null;
+      const joyBase = document.getElementById("joyBase");
+      const joyStick = document.getElementById("joyStick");
+      let joyPointerId = null;
 
-      function handleStick(cx, cy) {
-        const r = stickZone.getBoundingClientRect();
-        const midX = r.left + r.width / 2;
-        const midY = r.top + r.height / 2;
-        const maxR = r.width * 0.38;
+      function setJoy(cx, cy) {
+        const rect = joyBase.getBoundingClientRect();
+        const midX = rect.left + rect.width / 2;
+        const midY = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.38;
         let dx = cx - midX;
         let dy = cy - midY;
         const dist = Math.hypot(dx, dy);
@@ -1053,296 +1046,287 @@
           dx = (dx / dist) * maxR;
           dy = (dy / dist) * maxR;
         }
-        stickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-        moveVec.x = dx / maxR;
-        moveVec.y = dy / maxR;
+        joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
+        joyVec.x = dx / maxR;
+        joyVec.y = dy / maxR;
       }
 
-      stickZone.addEventListener("pointerdown", (e) => {
+      joyBase.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        stickId = e.pointerId;
-        stickZone.setPointerCapture(e.pointerId);
-        handleStick(e.clientX, e.clientY);
+        joyPointerId = e.pointerId;
+        joyBase.setPointerCapture(e.pointerId);
+        setJoy(e.clientX, e.clientY);
       });
-      stickZone.addEventListener("pointermove", (e) => {
-        if (e.pointerId === stickId) handleStick(e.clientX, e.clientY);
+      joyBase.addEventListener("pointermove", (e) => {
+        if (e.pointerId === joyPointerId) setJoy(e.clientX, e.clientY);
       });
-      function clearStick(e) {
-        if (e.pointerId !== stickId) return;
-        stickId = null;
-        stickKnob.style.transform = "translate(0px, 0px)";
-        moveVec.x = 0;
-        moveVec.y = 0;
+      function releaseJoy(e) {
+        if (e.pointerId !== joyPointerId) return;
+        joyPointerId = null;
+        joyStick.style.transform = "translate(0px, 0px)";
+        joyVec.x = 0;
+        joyVec.y = 0;
       }
-      stickZone.addEventListener("pointerup", clearStick);
-      stickZone.addEventListener("pointercancel", clearStick);
+      joyBase.addEventListener("pointerup", releaseJoy);
+      joyBase.addEventListener("pointercancel", releaseJoy);
 
-      let lookId = null;
-      let startLookX = 0;
-      let startLookY = 0;
-      let prevLookX = 0;
-      let prevLookY = 0;
-      let movedLook = false;
+      let lookPointerId = null;
+      let downX = 0;
+      let downY = 0;
+      let lastLookX = 0;
+      let lastLookY = 0;
+      let draggedLook = false;
 
       renderer.domElement.addEventListener("pointerdown", (e) => {
-        lookId = e.pointerId;
-        startLookX = prevLookX = e.clientX;
-        startLookY = prevLookY = e.clientY;
-        movedLook = false;
+        lookPointerId = e.pointerId;
+        downX = lastLookX = e.clientX;
+        downY = lastLookY = e.clientY;
+        draggedLook = false;
       });
 
       renderer.domElement.addEventListener("pointermove", (e) => {
-        if (e.pointerId !== lookId) return;
-        const dx = e.clientX - prevLookX;
-        const dy = e.clientY - prevLookY;
-        prevLookX = e.clientX;
-        prevLookY = e.clientY;
-        if (Math.hypot(e.clientX - startLookX, e.clientY - startLookY) > 6) {
-          movedLook = true;
+        if (e.pointerId !== lookPointerId) return;
+        const dx = e.clientX - lastLookX;
+        const dy = e.clientY - lastLookY;
+        lastLookX = e.clientX;
+        lastLookY = e.clientY;
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) {
+          draggedLook = true;
         }
         yaw -= dx * 0.0055;
         pitch = Math.max(-1.25, Math.min(0.45, pitch - dy * 0.0045));
       });
 
       renderer.domElement.addEventListener("pointerup", (e) => {
-        if (e.pointerId !== lookId) return;
-        lookId = null;
-        if (!movedLook) {
+        if (e.pointerId !== lookPointerId) return;
+        lookPointerId = null;
+        if (!draggedLook) {
           const nx = (e.clientX / window.innerWidth) * 2 - 1;
           const ny = -(e.clientY / window.innerHeight) * 2 + 1;
-          harvestAtScreenPoint(nx, ny);
+          pickGrainsAt(nx, ny);
         }
       });
 
-      const gatherBtn = document.getElementById("gatherBtn");
-      let isHoldingGather = false;
-      let holdTimer = 0;
+      const pickAction = document.getElementById("pickAction");
+      let holdingPick = false;
+      let repeatTimer = 0;
 
-      gatherBtn.addEventListener("pointerdown", (e) => {
+      pickAction.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        isHoldingGather = true;
-        holdTimer = 0;
-        gatherBtn.classList.add("holding");
-        harvestAtScreenPoint(0, 0.06);
+        holdingPick = true;
+        repeatTimer = 0;
+        pickAction.classList.add("active");
+        pickGrainsAt(0, 0.04);
       });
 
-      function stopGather() {
-        isHoldingGather = false;
-        gatherBtn.classList.remove("holding");
+      function endPick() {
+        holdingPick = false;
+        pickAction.classList.remove("active");
       }
-      gatherBtn.addEventListener("pointerup", stopGather);
-      gatherBtn.addEventListener("pointercancel", stopGather);
-      gatherBtn.addEventListener("pointerleave", stopGather);
+      pickAction.addEventListener("pointerup", endPick);
+      pickAction.addEventListener("pointercancel", endPick);
+      pickAction.addEventListener("pointerleave", endPick);
 
-      function buy(costFn, applyFn) {
+      /* アップグレード購入 */
+      function purchase(costFn, applyFn) {
         const c = costFn();
         if (!Number.isFinite(c) || st.money < c) return;
         st.money -= c;
         applyFn();
-        SFX.buy();
+        AudioSynth.upgrade();
         save();
-        syncUI();
+        refreshUI();
       }
 
-      document.getElementById("uTool").addEventListener("click", () => buy(costTool, () => {
+      document.getElementById("slotTool").addEventListener("click", () => purchase(costTool, () => {
         st.toolLv += 1;
-        rebuildHandTool();
-        toast(`道具が「${currentTool().name}」に進化！`);
+        buildToolModel();
+        showToast(`道具が「${curTool().name}」に進化！`);
       }));
-      document.getElementById("uRadius").addEventListener("click", () => buy(costRadius, () => { st.radiusLv += 1; }));
-      document.getElementById("uSpeed").addEventListener("click", () => buy(costSpeed, () => { st.speedLv += 1; }));
-      document.getElementById("uHelper").addEventListener("click", () => buy(costHelper, () => { st.helperCount += 1; }));
-      document.getElementById("uValue").addEventListener("click", () => buy(costValue, () => { st.valueLv += 1; }));
+      document.getElementById("slotRange").addEventListener("click", () => purchase(costRange, () => { st.rangeLv += 1; }));
+      document.getElementById("slotPace").addEventListener("click", () => purchase(costPace, () => { st.paceLv += 1; }));
+      document.getElementById("slotCrew").addEventListener("click", () => purchase(costCrew, () => { st.crewCount += 1; }));
+      document.getElementById("slotPrice").addEventListener("click", () => purchase(costPrice, () => { st.priceLv += 1; }));
 
-      document.getElementById("logBtn").addEventListener("click", () => {
-        const box = document.getElementById("logEntries");
-        box.innerHTML = "";
-        for (let i = 0; i < NEEDLE_TOTAL; i++) {
-          const found = st.foundIndices.includes(i);
-          box.innerHTML += `<div class="log-entry"><strong>${found ? "✅ " : "❓ "}針 #${i + 1}</strong><br>${found ? RELIC_NOTES[i] : "まだ砂粒の下に埋もれている。"}</div>`;
+      document.getElementById("ledgerBtn").addEventListener("click", () => {
+        const list = document.getElementById("ledgerList");
+        list.innerHTML = "";
+        for (let i = 0; i < NEEDLE_COUNT; i++) {
+          const got = st.foundIds.includes(i);
+          list.innerHTML += `<div class="note-row"><strong>${got ? "✅ " : "❓ "}黄金の針 #${i + 1}</strong><br>${got ? NEEDLE_LORE[i] : "まだ砂粒の下に埋もれている。"}</div>`;
         }
-        document.getElementById("logModal").classList.add("open");
+        document.getElementById("ledgerDialog").classList.add("open");
       });
-      document.getElementById("closeLogBtn").addEventListener("click", () => {
-        document.getElementById("logModal").classList.remove("open");
+      document.getElementById("closeLedgerBtn").addEventListener("click", () => {
+        document.getElementById("ledgerDialog").classList.remove("open");
       });
 
-      document.getElementById("newCycleBtn").addEventListener("click", () => {
-        st = initialState(st.cycle + 1, +(st.permMult * 1.8).toFixed(2), st.muted);
+      document.getElementById("nextDesertBtn").addEventListener("click", () => {
+        st = makeState(st.cycle + 1, +(st.mult * 1.8).toFixed(2), st.muted);
         needles.forEach((n) => { n.found = false; n.mesh.visible = true; });
-        initGrains();
-        rebuildHandTool();
-        document.getElementById("clearModal").classList.remove("open");
-        toast(`第${st.cycle}砂漠スタート！（永久単価倍率 ×${st.permMult.toFixed(1)}）`);
+        setupGrains();
+        buildToolModel();
+        document.getElementById("completeDialog").classList.remove("open");
+        showToast(`第${st.cycle}砂漠へ！（単価倍率 ×${st.mult.toFixed(1)}）`);
         save();
-        syncUI();
+        refreshUI();
       });
 
-      document.getElementById("muteBtn").addEventListener("click", () => {
-        st.muted = !st.muted; save(); syncUI();
+      document.getElementById("audioBtn").addEventListener("click", () => {
+        st.muted = !st.muted; save(); refreshUI();
       });
-      document.getElementById("helpBtn").addEventListener("click", () => {
-        document.getElementById("helpModal").classList.add("open");
+      document.getElementById("infoBtn").addEventListener("click", () => {
+        document.getElementById("infoDialog").classList.add("open");
       });
-      document.getElementById("closeHelpBtn").addEventListener("click", () => {
-        document.getElementById("helpModal").classList.remove("open");
+      document.getElementById("closeInfoBtn").addEventListener("click", () => {
+        document.getElementById("infoDialog").classList.remove("open");
       });
-      document.getElementById("resetBtn").addEventListener("click", () => {
-        if (!confirm("データを初期化しますか？")) return;
+      document.getElementById("wipeBtn").addEventListener("click", () => {
+        if (!confirm("進行データを初期化しますか？")) return;
         try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
-        st = initialState();
+        st = makeState();
         needles.forEach((n) => { n.found = false; n.mesh.visible = true; });
-        initGrains();
-        rebuildHandTool();
-        document.getElementById("helpModal").classList.remove("open");
-        syncUI();
+        setupGrains();
+        buildToolModel();
+        document.getElementById("infoDialog").classList.remove("open");
+        refreshUI();
       });
 
-      function syncUI() {
-        const collected = GRAIN_COUNT - remainingGrains;
-        const pct = (collected / GRAIN_COUNT) * 100;
+      function refreshUI() {
+        const picked = GRAIN_TOTAL - leftGrains;
+        const pct = (picked / GRAIN_TOTAL) * 100;
 
-        document.getElementById("goldVal").textContent = fmtMoney(st.money);
-        document.getElementById("remainText").textContent =
-          `砂粒残数: ${remainingGrains.toLocaleString()} / ${GRAIN_COUNT.toLocaleString()} 粒`;
-        document.getElementById("pctText").textContent = `${pct.toFixed(1)}%`;
-        document.getElementById("remainFill").style.width = `${100 - pct}%`;
-        document.getElementById("needleBadge").textContent = `🪡 ${st.needlesFound}/${NEEDLE_TOTAL}`;
-        document.getElementById("muteBtn").textContent = st.muted ? "🔇" : "🔊";
+        document.getElementById("moneyText").textContent = fmtYen(st.money);
+        document.getElementById("sandCountText").textContent =
+          `砂粒残数: ${leftGrains.toLocaleString()} / ${GRAIN_TOTAL.toLocaleString()} 粒`;
+        document.getElementById("sandPctText").textContent = `${pct.toFixed(1)}%`;
+        document.getElementById("sandFill").style.width = `${100 - pct}%`;
+        document.getElementById("needleBtn").textContent = `🪡 ${st.needlesFound}/${NEEDLE_COUNT}`;
+        document.getElementById("audioBtn").textContent = st.muted ? "🔇" : "🔊";
 
-        const tool = currentTool();
-        document.getElementById("toolLabel").textContent = st.toolLv === 0 ? "素手で摘む" : tool.name;
-        document.getElementById("perGrabLabel").textContent = `${tool.grab}粒ずつ`;
+        const tl = curTool();
+        document.getElementById("pickModeText").textContent = st.toolLv === 0 ? "素手で摘む" : tl.name;
+        document.getElementById("pickRateText").textContent = `${tl.amount}粒ずつ`;
 
-        const setBox = (id, lId, cId, lTxt, cVal) => {
-          document.getElementById(lId).textContent = lTxt;
-          document.getElementById(cId).textContent = Number.isFinite(cVal) ? fmtMoney(cVal) : "MAX";
+        const bindSlot = (id, vId, cId, vTxt, cVal) => {
+          document.getElementById(vId).textContent = vTxt;
+          document.getElementById(cId).textContent = Number.isFinite(cVal) ? fmtYen(cVal) : "MAX";
           const el = document.getElementById(id);
-          el.classList.toggle("can", Number.isFinite(cVal) && st.money >= cVal);
-          el.classList.toggle("off", !Number.isFinite(cVal) || st.money < cVal);
+          el.classList.toggle("ready", Number.isFinite(cVal) && st.money >= cVal);
+          el.classList.toggle("locked", !Number.isFinite(cVal) || st.money < cVal);
         };
 
-        setBox("uTool", "lTool", "cTool", tool.name, costTool());
-        setBox("uRadius", "lRadius", "cRadius", `${grabRadius().toFixed(1)}m`, costRadius());
-        setBox("uSpeed", "lSpeed", "cSpeed", `Lv.${st.speedLv}`, costSpeed());
-        setBox("uHelper", "lHelper", "cHelper", `${st.helperCount}人`, costHelper());
-        setBox("uValue", "lValue", "cValue", `¥${grainPrice()}/粒`, costValue());
+        bindSlot("slotTool", "valTool", "costTool", tl.name, costTool());
+        bindSlot("slotRange", "valRange", "costRange", `${curRadius().toFixed(1)}m`, costRange());
+        bindSlot("slotPace", "valPace", "costPace", `Lv.${st.paceLv}`, costPace());
+        bindSlot("slotCrew", "valCrew", "costCrew", `${st.crewCount}人`, costCrew());
+        bindSlot("slotPrice", "valPrice", "costPrice", `¥${curUnitPrice()}/粒`, costPrice());
       }
 
-      let prevNow = performance.now();
-      let helperAcc = 0;
+      let prevTime = performance.now();
+      let crewTimer = 0;
 
-      function animate(now) {
-        const dt = Math.min(0.05, (now - prevNow) / 1000);
-        prevNow = now;
+      function stepFrame(now) {
+        const dt = Math.min(0.05, (now - prevTime) / 1000);
+        prevTime = now;
 
-        if (isHoldingGather) {
-          holdTimer += dt;
-          if (holdTimer >= 0.13) {
-            holdTimer = 0;
-            harvestAtScreenPoint(0, 0.06);
+        if (holdingPick) {
+          repeatTimer += dt;
+          if (repeatTimer >= 0.13) {
+            repeatTimer = 0;
+            pickGrainsAt(0, 0.04);
           }
         }
 
-        if (st.helperCount > 0 && remainingGrains > 0) {
-          helperAcc += dt;
-          if (helperAcc >= 0.45) {
-            helperAcc = 0;
-            const autoTake = Math.min(remainingGrains, st.helperCount * Math.max(1, Math.ceil(grabCount() * 0.35)));
-            let taken = 0;
-            for (let i = 0; i < GRAIN_COUNT && taken < autoTake; i++) {
-              const g = grainData[i];
-              if (!g.active) continue;
-              g.active = false;
-              remainingGrains--;
-              taken++;
+        if (st.crewCount > 0 && leftGrains > 0) {
+          crewTimer += dt;
+          if (crewTimer >= 0.45) {
+            crewTimer = 0;
+            const targetTake = Math.min(leftGrains, st.crewCount * Math.max(1, Math.ceil(curAmount() * 0.35)));
+            let done = 0;
+            for (let i = 0; i < GRAIN_TOTAL && done < targetTake; i++) {
+              const g = grainItems[i];
+              if (!g.alive) continue;
+              g.alive = false;
+              leftGrains--;
+              done++;
               dummy.position.set(0, -50, 0);
               dummy.scale.setScalar(0.0001);
               dummy.updateMatrix();
-              grainInstanced.setMatrixAt(i, dummy.matrix);
-              st.money += g.isGold ? grainPrice() * 6 : grainPrice();
+              grains.setMatrixAt(i, dummy.matrix);
+              st.money += g.isGold ? curUnitPrice() * 6 : curUnitPrice();
             }
-            if (taken > 0) {
-              grainInstanced.instanceMatrix.needsUpdate = true;
-              if (remainingGrains <= 0) {
-                remainingGrains = 0;
-                document.getElementById("clearModal").classList.add("open");
+            if (done > 0) {
+              grains.instanceMatrix.needsUpdate = true;
+              if (leftGrains <= 0) {
+                leftGrains = 0;
+                document.getElementById("completeDialog").classList.add("open");
               }
-              syncUI();
+              refreshUI();
             }
           }
         }
 
-        let ix = moveVec.x;
-        let iy = moveVec.y;
-        if (keys["KeyW"] || keys["ArrowUp"]) iy -= 1;
-        if (keys["KeyS"] || keys["ArrowDown"]) iy += 1;
-        if (keys["KeyA"] || keys["ArrowLeft"]) ix -= 1;
-        if (keys["KeyD"] || keys["ArrowRight"]) ix += 1;
+        let ix = joyVec.x;
+        let iy = joyVec.y;
+        if (pressedKeys["KeyW"] || pressedKeys["ArrowUp"]) iy -= 1;
+        if (pressedKeys["KeyS"] || pressedKeys["ArrowDown"]) iy += 1;
+        if (pressedKeys["KeyA"] || pressedKeys["ArrowLeft"]) ix -= 1;
+        if (pressedKeys["KeyD"] || pressedKeys["ArrowRight"]) ix += 1;
 
-        const len = Math.hypot(ix, iy);
-        let walkBob = 0;
-        if (len > 0.05) {
-          const nx = ix / Math.max(1, len);
-          const ny = iy / Math.max(1, len);
-          const forwardX = -Math.sin(yaw);
-          const forwardZ = -Math.cos(yaw);
-          const rightX = Math.cos(yaw);
-          const rightZ = -Math.sin(yaw);
+        const mag = Math.hypot(ix, iy);
+        let bob = 0;
+        if (mag > 0.05) {
+          const nx = ix / Math.max(1, mag);
+          const ny = iy / Math.max(1, mag);
+          const fwdX = -Math.sin(yaw);
+          const fwdZ = -Math.cos(yaw);
+          const rgtX = Math.cos(yaw);
+          const rgtZ = -Math.sin(yaw);
 
-          const vx = (rightX * nx + forwardX * (-ny)) * walkSpeed() * dt;
-          const vz = (rightZ * nx + forwardZ * (-ny)) * walkSpeed() * dt;
+          const vx = (rgtX * nx + fwdX * (-ny)) * curSpeed() * dt;
+          const vz = (rgtZ * nx + fwdZ * (-ny)) * curSpeed() * dt;
 
-          playerPos.x = Math.max(-FIELD_RADIUS, Math.min(FIELD_RADIUS, playerPos.x + vx));
-          playerPos.z = Math.max(-FIELD_RADIUS, Math.min(FIELD_RADIUS, playerPos.z + vz));
-          walkBob = Math.sin(now * 0.012) * 0.045;
+          playerPos.x = Math.max(-DESERT_RADIUS, Math.min(DESERT_RADIUS, playerPos.x + vx));
+          playerPos.z = Math.max(-DESERT_RADIUS, Math.min(DESERT_RADIUS, playerPos.z + vz));
+          bob = Math.sin(now * 0.012) * 0.04;
         }
 
-        camera.position.set(playerPos.x, playerPos.y + walkBob, playerPos.z);
+        camera.position.set(playerPos.x, playerPos.y + bob, playerPos.z);
         camera.rotation.y = yaw;
         camera.rotation.x = pitch;
 
-        // 砂塵を風に流す
-        const dAttr = dustGeo.attributes.position;
-        for (let i = 0; i < dustCount; i++) {
-          let dx = dAttr.getX(i) + dt * 1.6;
-          if (dx > 45) dx = -45;
-          dAttr.setX(i, dx);
+        if (reachAnim > 0) {
+          reachAnim = Math.max(0, reachAnim - dt * 6.5);
         }
-        dAttr.needsUpdate = true;
+        palmAmount = Math.max(0.2, palmAmount - dt * 0.45);
+        palmSand.scale.setScalar(palmAmount);
 
-        // 手元のアニメーション＆持った砂の量
-        if (handReachAnim > 0) {
-          handReachAnim = Math.max(0, handReachAnim - dt * 6.5);
-        }
-        heldSandScale = Math.max(0.2, heldSandScale - dt * 0.45);
-        heldSandMesh.scale.setScalar(heldSandScale);
-
-        const reachCurve = Math.sin(handReachAnim * Math.PI);
-        handRig.position.set(
-          0.32 - reachCurve * 0.15 + Math.cos(now * 0.006) * 0.006,
-          -0.28 - reachCurve * 0.08 + walkBob * 0.5,
-          -0.58 - reachCurve * 0.25
+        const curve = Math.sin(reachAnim * Math.PI);
+        handGroup.position.set(
+          0.32 - curve * 0.14 + Math.cos(now * 0.006) * 0.005,
+          -0.28 - curve * 0.08 + bob * 0.5,
+          -0.58 - curve * 0.24
         );
-        handRig.rotation.x = -reachCurve * 0.38;
+        handGroup.rotation.x = -curve * 0.36;
 
-        fingers.forEach((fg, idx) => {
-          fg.rotation.x = Math.PI * (0.36 + reachCurve * 0.28 + idx * 0.02);
+        fingerMeshes.forEach((fg, idx) => {
+          fg.rotation.x = Math.PI * (0.36 + curve * 0.28 + idx * 0.02);
         });
 
-        const handWorldPos = new THREE.Vector3();
-        handRig.getWorldPosition(handWorldPos);
-        for (let i = flyingGrains.length - 1; i >= 0; i--) {
-          const fg = flyingGrains[i];
-          fg.t += dt * 5.2;
-          if (fg.t >= 1) {
-            scene.remove(fg.mesh);
-            flyingGrains.splice(i, 1);
+        const handWorld = new THREE.Vector3();
+        handGroup.getWorldPosition(handWorld);
+        for (let i = travelGrains.length - 1; i >= 0; i--) {
+          const tg = travelGrains[i];
+          tg.t += dt * 5.2;
+          if (tg.t >= 1) {
+            scene.remove(tg.mesh);
+            travelGrains.splice(i, 1);
             continue;
           }
-          fg.mesh.position.lerp(handWorldPos, fg.t);
+          tg.mesh.position.lerp(handWorld, tg.t);
         }
 
         needles.forEach((nd) => {
@@ -1350,7 +1334,7 @@
         });
 
         renderer.render(scene, camera);
-        requestAnimationFrame(animate);
+        requestAnimationFrame(stepFrame);
       }
 
       window.addEventListener("resize", () => {
@@ -1363,9 +1347,9 @@
       window.addEventListener("pagehide", save);
 
       load();
-      rebuildHandTool();
-      syncUI();
-      requestAnimationFrame(animate);
+      buildToolModel();
+      refreshUI();
+      requestAnimationFrame(stepFrame);
     })();
   </script>
 </body>
