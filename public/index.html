@@ -10,11 +10,11 @@
   <style>
     :root {
       --bg-base: #181008;
-      --panel-bg: rgba(16, 11, 7, 0.84);
-      --panel-surface: rgba(36, 25, 14, 0.78);
+      --panel-bg: rgba(16, 11, 7, 0.85);
+      --panel-surface: rgba(38, 26, 14, 0.8);
       --gold: #fde047;
       --amber: #f59e0b;
-      --brass-dim: rgba(245, 158, 11, 0.38);
+      --brass-dim: rgba(245, 158, 11, 0.4);
       --cyan: #38bdf8;
       --emerald: #34d399;
       --rose: #fb7185;
@@ -52,13 +52,13 @@
       position: fixed;
       left: 50%;
       top: 47%;
-      width: 24px;
-      height: 24px;
-      margin-left: -12px;
-      margin-top: -12px;
+      width: 26px;
+      height: 26px;
+      margin-left: -13px;
+      margin-top: -13px;
       border-radius: 50%;
-      border: 1.5px solid rgba(254, 240, 138, 0.78);
-      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+      border: 1.5px solid rgba(254, 240, 138, 0.8);
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.55);
       pointer-events: none;
       z-index: 16;
       transition: transform 0.07s ease-out, border-color 0.1s ease-out;
@@ -69,16 +69,16 @@
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 3px;
-      height: 3px;
-      margin-left: -1.5px;
-      margin-top: -1.5px;
+      width: 4px;
+      height: 4px;
+      margin-left: -2px;
+      margin-top: -2px;
       border-radius: 50%;
       background: var(--gold);
     }
 
     .reticle.pinch {
-      transform: scale(0.72);
+      transform: scale(0.7);
       border-color: var(--cyan);
     }
 
@@ -88,7 +88,7 @@
       left: 0;
       right: 0;
       padding: calc(env(safe-area-inset-top) + 8px) 10px 8px;
-      background: linear-gradient(180deg, rgba(12, 8, 4, 0.88) 0%, rgba(12, 8, 4, 0) 100%);
+      background: linear-gradient(180deg, rgba(12, 8, 4, 0.9) 0%, rgba(12, 8, 4, 0) 100%);
       display: flex;
       flex-direction: column;
       gap: 5px;
@@ -111,7 +111,7 @@
       border-radius: 10px;
       padding: 4px 10px;
       pointer-events: auto;
-      min-width: 92px;
+      min-width: 94px;
     }
 
     .funds-lbl {
@@ -208,7 +208,7 @@
       top: calc(env(safe-area-inset-top) + 84px);
       left: 50%;
       transform: translateX(-50%);
-      padding: 8px 16px;
+      padding: 9px 18px;
       border-radius: 999px;
       background: linear-gradient(135deg, rgba(146, 64, 14, 0.96), rgba(180, 83, 9, 0.96));
       border: 1.5px solid var(--gold);
@@ -306,7 +306,7 @@
 
     .toast {
       position: fixed;
-      top: calc(env(safe-area-inset-top) + 124px);
+      top: calc(env(safe-area-inset-top) + 126px);
       left: 50%;
       transform: translateX(-50%);
       background: rgba(15, 10, 5, 0.95);
@@ -342,7 +342,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 410px;
+      max-width: 416px;
       background: #1a120a;
       border: 1.5px solid var(--gold);
       border-radius: 16px;
@@ -384,7 +384,21 @@
       font-size: 11px;
       color: var(--text-lo);
       margin-top: 2px;
-      line-height: 1.4;
+      line-height: 1.45;
+    }
+
+    .quest-box {
+      background: rgba(250, 204, 21, 0.08);
+      border: 1px solid rgba(250, 204, 21, 0.32);
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      color: #fef08a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
 
     .sell-banner {
@@ -529,7 +543,7 @@
 
     <div class="sub-pill-row">
       <div class="meta-pill bag">袋の砂: <strong id="bagSandVal">0</strong> 粒</div>
-      <div class="meta-pill">商人露店: <strong>中央のテント前</strong></div>
+      <div class="meta-pill">累計回収: <strong id="totalPickedVal">0</strong> 粒</div>
     </div>
   </header>
 
@@ -551,6 +565,14 @@
           <div class="merchant-name">砂漠の商人 カリーム</div>
           <div class="merchant-line" id="merchantLine">「砂粒を集めてきたか？ ここで換金し、道具を鍛えてやろう」</div>
         </div>
+      </div>
+
+      <div class="quest-box">
+        <div>
+          <div style="font-weight:900;" id="questTitle">商人の依頼: 砂を 250 粒 集める</div>
+          <div style="font-size:10px;color:#d6c5ad;" id="questProg">進捗: 0 / 250 粒 (報酬 ¥120)</div>
+        </div>
+        <span id="questBadge">🔥</span>
       </div>
 
       <div class="sell-banner">
@@ -647,7 +669,7 @@
         return;
       }
 
-      const SAVE_KEY = "sand_volume_merchant_real_v3";
+      const SAVE_KEY = "sand_volume_merchant_v4";
       const TOTAL_VIRTUAL_SAND = 1000000;
       const DESERT_RADIUS = 64;
       const GRID_SEG = 128;
@@ -664,6 +686,15 @@
         { name: "吸引機", emoji: "🌀", grab: 650, radius: 4.5 },
         { name: "サイクロン機", emoji: "🌪️", grab: 2200, radius: 6.0 },
         { name: "黄金ノズル", emoji: "✨", grab: 7500, radius: 8.2 }
+      ];
+
+      const QUEST_GOALS = [
+        { target: 250, reward: 120 },
+        { target: 1500, reward: 500 },
+        { target: 8000, reward: 2200 },
+        { target: 40000, reward: 9500 },
+        { target: 180000, reward: 42000 },
+        { target: 600000, reward: 160000 }
       ];
 
       function safeNum(v, fb, min = 0) {
@@ -686,6 +717,7 @@
           bagSand: 0,
           remainingSand: TOTAL_VIRTUAL_SAND,
           lifetimePicked: 0,
+          questIdx: 0,
           toolLv: 0,
           radiusLv: 1,
           speedLv: 1,
@@ -761,6 +793,7 @@
           b.bagSand = Math.floor(safeNum(p.bagSand, 0, 0));
           b.remainingSand = Math.min(TOTAL_VIRTUAL_SAND, safeNum(p.remainingSand, TOTAL_VIRTUAL_SAND, 0));
           b.lifetimePicked = Math.floor(safeNum(p.lifetimePicked, 0, 0));
+          b.questIdx = Math.min(QUEST_GOALS.length - 1, Math.floor(safeNum(p.questIdx, 0, 0)));
           b.toolLv = Math.min(TOOLS.length - 1, Math.floor(safeNum(p.toolLv, 0, 0)));
           b.radiusLv = Math.max(1, Math.floor(safeNum(p.radiusLv, 1, 1)));
           b.speedLv = Math.max(1, Math.floor(safeNum(p.speedLv, 1, 1)));
@@ -808,6 +841,18 @@
       function costHelper() { return Math.floor(120 * Math.pow(1.65, st.helperCount)); }
       function costValue() { return Math.floor(35 * Math.pow(1.48, st.valueLv - 1)); }
 
+      function checkQuestProgress() {
+        const q = QUEST_GOALS[Math.min(QUEST_GOALS.length - 1, st.questIdx)];
+        if (q && st.lifetimePicked >= q.target && st.questIdx < QUEST_GOALS.length - 1) {
+          const bonus = Math.floor(q.reward * st.permMult);
+          st.money += bonus;
+          st.questIdx++;
+          SFX.sell();
+          toast(`商人の依頼達成！ボーナス +${fmtYen(bonus)}`);
+        }
+      }
+
+      /* 高精細テクスチャ生成 */
       function createFineSandMaps() {
         const sz = 512;
         const colCv = document.createElement("canvas");
@@ -831,17 +876,17 @@
             const idx = (y * sz + x) * 4;
             const nx = x / sz;
             const ny = y / sz;
-            const phase = (ny * 36 + Math.sin(nx * Math.PI * 6) * 0.65 + Math.cos(nx * Math.PI * 14) * 0.18) * Math.PI * 2;
+            const phase = (ny * 38 + Math.sin(nx * Math.PI * 6) * 0.65 + Math.cos(nx * Math.PI * 14) * 0.18) * Math.PI * 2;
             const ripple = Math.sin(phase) * 0.5 + 0.5;
             const grain1 = hash2(x, y);
             const grain2 = hash2(Math.floor(x * 0.5), Math.floor(y * 0.5));
             const micro = grain1 * 0.65 + grain2 * 0.35;
             const heightVal = ripple * 0.55 + micro * 0.45;
-            const shade = 0.84 + heightVal * 0.28;
+            const shade = 0.83 + heightVal * 0.3;
 
-            cImg.data[idx] = Math.min(255, Math.floor(210 * shade));
+            cImg.data[idx] = Math.min(255, Math.floor(212 * shade));
             cImg.data[idx + 1] = Math.min(255, Math.floor(156 * shade));
-            cImg.data[idx + 2] = Math.min(255, Math.floor(86 * shade));
+            cImg.data[idx + 2] = Math.min(255, Math.floor(84 * shade));
             cImg.data[idx + 3] = 255;
 
             const bVal = Math.floor(Math.min(255, Math.max(0, heightVal * 255)));
@@ -856,12 +901,12 @@
 
         const map = new THREE.CanvasTexture(colCv);
         map.wrapS = map.wrapT = THREE.RepeatWrapping;
-        map.repeat.set(36, 36);
+        map.repeat.set(38, 38);
         map.colorSpace = THREE.SRGBColorSpace;
 
         const bumpMap = new THREE.CanvasTexture(bmpCv);
         bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
-        bumpMap.repeat.set(36, 36);
+        bumpMap.repeat.set(38, 38);
 
         return { map, bumpMap };
       }
@@ -873,10 +918,10 @@
         const ctx = cv.getContext("2d");
         ctx.fillStyle = baseHex;
         ctx.fillRect(0, 0, sz, sz);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
-        for (let y = 0; y < sz; y += 4) ctx.fillRect(0, y, sz, 1);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.07)";
-        for (let x = 0; x < sz; x += 4) ctx.fillRect(x, 0, 1, sz);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+        for (let y = 0; y < sz; y += 3) ctx.fillRect(0, y, sz, 1);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+        for (let x = 0; x < sz; x += 3) ctx.fillRect(x, 0, 1, sz);
         if (withPattern) {
           ctx.fillStyle = stripeHex;
           ctx.fillRect(0, sz * 0.72, sz, 14);
@@ -936,10 +981,11 @@
         return tex;
       }
 
+      /* Three.js シーン＆陰影強化 */
       const container = document.getElementById("viewport");
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0xe3b474);
-      scene.fog = new THREE.FogExp2(0xdfb070, 0.0095);
+      scene.fog = new THREE.FogExp2(0xdfb070, 0.0092);
 
       const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.05, 240);
       camera.rotation.order = "YXZ";
@@ -974,8 +1020,8 @@
         ));
       })();
 
-      scene.add(new THREE.HemisphereLight(0xfffbeb, 0x854d0e, 1.05));
-      const sun = new THREE.DirectionalLight(0xfff7ed, 2.1);
+      scene.add(new THREE.HemisphereLight(0xfffbeb, 0x6b3e14, 0.96));
+      const sun = new THREE.DirectionalLight(0xfff7ed, 2.25);
       sun.position.set(36, 52, 30);
       sun.castShadow = true;
       sun.shadow.mapSize.width = 1024;
@@ -991,7 +1037,7 @@
 
       const bedrock = new THREE.Mesh(
         new THREE.CircleGeometry(DESERT_RADIUS + 40, 64),
-        new THREE.MeshStandardMaterial({ color: 0x5c432b, roughness: 0.92 })
+        new THREE.MeshStandardMaterial({ color: 0x543c24, roughness: 0.92 })
       );
       bedrock.rotation.x = -Math.PI / 2;
       bedrock.position.y = -0.15;
@@ -1027,7 +1073,7 @@
         new THREE.MeshStandardMaterial({
           map: sandMaps.map,
           bumpMap: sandMaps.bumpMap,
-          bumpScale: 0.14,
+          bumpScale: 0.15,
           roughness: 0.9
         })
       );
@@ -1129,7 +1175,7 @@
           scene.add(colGroup);
         } else {
           const cluster = new THREE.Group();
-          const mainRock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4 + (i % 3) * 0.45, 1), rockOutcropMat);
+          const mainRock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4 + (i % 3) * 0.45, 2), rockOutcropMat);
           mainRock.scale.set(1.45, 0.52, 1.05);
           mainRock.position.y = 0.28;
           mainRock.castShadow = true;
@@ -1145,6 +1191,7 @@
         }
       }
 
+      /* 商人カリームと露店 */
       const merchantGroup = new THREE.Group();
       merchantGroup.position.set(MERCHANT_POS.x, duneHeightAt(MERCHANT_POS.x, MERCHANT_POS.z), MERCHANT_POS.z - 2.2);
       scene.add(merchantGroup);
@@ -1251,14 +1298,19 @@
       );
       sash.position.y = 1.0;
 
+      const npcArms = [];
       [-1, 1].forEach((side) => {
-        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.58, 12), robeMat);
-        arm.position.set(side * 0.44, 1.3, 0.14);
-        arm.rotation.z = side * 0.32;
-        arm.rotation.x = -0.55;
-        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), skinToneMat);
-        hand.position.set(side * 0.38, 1.08, 0.34);
-        npcGroup.add(arm, hand);
+        const armPivot = new THREE.Group();
+        armPivot.position.set(side * 0.42, 1.48, 0.06);
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.125, 0.54, 14), robeMat);
+        arm.position.set(0, -0.22, 0.12);
+        arm.rotation.x = -0.45;
+        arm.castShadow = true;
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), skinToneMat);
+        hand.position.set(0, -0.44, 0.26);
+        armPivot.add(arm, hand);
+        npcGroup.add(armPivot);
+        npcArms.push({ pivot: armPivot, side });
       });
 
       const headGroup = new THREE.Group();
@@ -1335,6 +1387,7 @@
       counterGroup.add(topBoard, frontApron, clothDrape, amphoraBody, amphoraNeck, hL, hR, treasureChest, chestBand);
       merchantGroup.add(counterGroup);
 
+      /* 12本の黄金の針 */
       const needles = [];
       const needleGeo = new THREE.CylinderGeometry(0.02, 0.004, 1.05, 8);
       const needleMat = new THREE.MeshStandardMaterial({
@@ -1352,6 +1405,7 @@
         needles.push({ mesh: m, id: i });
       }
 
+      /* 一人称右手モデル＋道具モデル */
       const handPivot = new THREE.Group();
       handPivot.position.set(0.31, -0.27, -0.56);
       camera.add(handPivot);
@@ -1390,6 +1444,41 @@
         handPivot.add(fg);
         fingers.push(fg);
       }
+
+      const toolSlot = new THREE.Group();
+      toolSlot.position.set(-0.01, -0.01, -0.13);
+      handPivot.add(toolSlot);
+
+      function rebuildToolMesh() {
+        while (toolSlot.children.length > 0) toolSlot.remove(toolSlot.children[0]);
+        if (st.toolLv === 0) return;
+        const woodM = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78 });
+        const metalM = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.28 });
+        const goldM = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xd97706, emissiveIntensity: 0.5, metalness: 0.9, roughness: 0.15 });
+
+        if (st.toolLv === 1) {
+          const h = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.012, 0.24, 10), woodM);
+          h.rotation.x = Math.PI / 2;
+          const b = new THREE.Mesh(new THREE.SphereGeometry(0.046, 14, 10, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), woodM);
+          b.position.z = -0.13;
+          toolSlot.add(h, b);
+        } else if (st.toolLv === 2) {
+          const h = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.26, 10), woodM);
+          h.rotation.x = Math.PI / 2;
+          const bl = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.015, 0.14), metalM);
+          bl.position.set(0, -0.01, -0.16);
+          toolSlot.add(h, bl);
+        } else {
+          const m = st.toolLv >= 5 ? goldM : metalM;
+          const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.046, 0.26, 14), m);
+          pipe.rotation.x = Math.PI / 2;
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.1, 14, 1, true), m);
+          cone.rotation.x = -Math.PI / 2;
+          cone.position.z = -0.17;
+          toolSlot.add(pipe, cone);
+        }
+      }
+      rebuildToolMesh();
 
       function deformSandVolume(centerX, centerZ, radius, removedCount) {
         const depthDelta = Math.min(0.18, Math.max(0.0012, (removedCount / TOTAL_VIRTUAL_SAND) * 35));
@@ -1436,6 +1525,7 @@
         reachAnim = 1.0;
 
         deformSandVolume(hitPt.x, hitPt.z, grabRadius(), take);
+        checkQuestProgress();
         SFX.pick();
         floatPop(`袋に +${take.toLocaleString()} 粒`);
 
@@ -1525,7 +1615,7 @@
       function openMerchant() {
         document.getElementById("merchantLine").textContent =
           st.bagSand > 0
-            ? `「おお、${st.bagSand.toLocaleString()}粒の砂を持ってきたな！ いい値で買おう」`
+            ? `「おお、${st.bagSand.toLocaleString()}粒の砂を持ってきたな！ ここで換金し、道具を鍛えてやろう」`
             : "「砂漠の砂を袋に詰めておいで。道具の強化もここで引き受けるぞ」";
         document.getElementById("merchantModal").classList.add("open");
         syncUI();
@@ -1555,6 +1645,7 @@
         }
         st.money -= c;
         fn();
+        rebuildToolMesh();
         SFX.buy();
         save();
         syncUI();
@@ -1586,6 +1677,7 @@
         st = makeState(st.cycle + 1, +(st.permMult * 2.0).toFixed(1), st.muted);
         resetSandHeights();
         needles.forEach((n) => n.mesh.visible = true);
+        rebuildToolMesh();
         document.getElementById("clearModal").classList.remove("open");
         save(); syncUI();
       });
@@ -1594,6 +1686,7 @@
         try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
         st = makeState(); resetSandHeights();
         needles.forEach((n) => n.mesh.visible = true);
+        rebuildToolMesh();
         document.getElementById("helpModal").classList.remove("open");
         syncUI();
       });
@@ -1610,6 +1703,7 @@
         document.getElementById("progFill").style.width = `${100 - pct}%`;
         document.getElementById("needleNum").textContent = `${st.foundIds.length}/${NEEDLE_TOTAL}`;
         document.getElementById("bagSandVal").textContent = st.bagSand.toLocaleString();
+        document.getElementById("totalPickedVal").textContent = st.lifetimePicked.toLocaleString();
         document.getElementById("muteBtn").textContent = st.muted ? "🔇" : "🔊";
 
         const tl = curTool();
@@ -1618,6 +1712,11 @@
         document.getElementById("pickRate").textContent = `${tl.grab.toLocaleString()}粒ずつ`;
 
         document.getElementById("talkPrompt").classList.toggle("visible", isNearMerchant());
+
+        const q = QUEST_GOALS[Math.min(QUEST_GOALS.length - 1, st.questIdx)];
+        document.getElementById("questTitle").textContent = `商人の依頼: 累計 ${q.target.toLocaleString()} 粒 集める`;
+        document.getElementById("questProg").textContent =
+          `進捗: ${Math.min(st.lifetimePicked, q.target).toLocaleString()} / ${q.target.toLocaleString()} 粒 (報酬 ${fmtYen(Math.floor(q.reward * st.permMult))})`;
 
         document.getElementById("sellDetailText").textContent = `袋の砂: ${st.bagSand.toLocaleString()} 粒 (単価 ¥${up}/粒)`;
         document.getElementById("sellEstimateVal").textContent = `換金額: ${fmtYen(est)}`;
@@ -1659,6 +1758,7 @@
             st.lifetimePicked += auto;
             st.bagSand += auto;
             deformSandVolume(playerPos.x, playerPos.z - 4, grabRadius(), auto);
+            checkQuestProgress();
             if (st.remainingSand <= 0) {
               st.remainingSand = 0;
               document.getElementById("clearModal").classList.add("open");
@@ -1687,6 +1787,10 @@
         camera.rotation.y = yaw; camera.rotation.x = pitch;
 
         npcGroup.lookAt(playerPos.x, npcGroup.position.y + 1.6, playerPos.z);
+        npcArms.forEach((a) => {
+          a.pivot.rotation.z = a.side * (0.15 + Math.sin(now * 0.003 + a.side) * 0.06);
+        });
+        lanternLight.intensity = 2.0 + Math.sin(now * 0.007) * 0.25;
 
         if (reachAnim > 0) reachAnim = Math.max(0, reachAnim - dt * 6.5);
         const arc = Math.sin(reachAnim * Math.PI);
@@ -1709,6 +1813,7 @@
       window.addEventListener("pagehide", save);
 
       load();
+      rebuildToolMesh();
       syncUI();
       requestAnimationFrame(loop);
     })();
