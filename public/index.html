@@ -48,7 +48,6 @@
       touch-action: none;
     }
 
-    /* 中央照準 */
     .reticle {
       position: fixed;
       left: 50%;
@@ -83,7 +82,6 @@
       border-color: var(--cyan);
     }
 
-    /* 上部HUD */
     .top-hud {
       position: fixed;
       top: 0;
@@ -205,7 +203,6 @@
     .meta-pill strong { color: var(--gold); }
     .meta-pill.bag strong { color: var(--emerald); }
 
-    /* 商人接近プロンプト */
     .talk-prompt {
       position: fixed;
       top: calc(env(safe-area-inset-top) + 84px);
@@ -251,7 +248,6 @@
       100% { opacity: 0; transform: translate(-50%, -42px); }
     }
 
-    /* 左下移動スティック */
     .joy-base {
       position: fixed;
       left: 16px;
@@ -279,7 +275,6 @@
       pointer-events: none;
     }
 
-    /* 右下「摘む / 集める」ボタン */
     .pick-btn {
       position: fixed;
       right: 16px;
@@ -652,7 +647,7 @@
         return;
       }
 
-      const SAVE_KEY = "sand_volume_merchant_self_contained_v3";
+      const SAVE_KEY = "sand_volume_merchant_real_v3";
       const TOTAL_VIRTUAL_SAND = 1000000;
       const DESERT_RADIUS = 64;
       const GRID_SEG = 128;
@@ -1042,49 +1037,106 @@
 
       const woodTex = createWoodGrainTex("#5e3c20");
       const stoneColumnMat = new THREE.MeshStandardMaterial({
-        map: createWoodGrainTex("#8f7152"),
+        map: createWoodGrainTex("#a88965"),
         bumpMap: sandMaps.bumpMap,
-        bumpScale: 0.06,
-        roughness: 0.85
+        bumpScale: 0.09,
+        roughness: 0.86
       });
-      const rockOutcropMat = new THREE.MeshStandardMaterial({
-        map: createWoodGrainTex("#704e32"),
+      const darkStoneMat = new THREE.MeshStandardMaterial({
+        map: createWoodGrainTex("#7c6246"),
         bumpMap: sandMaps.bumpMap,
-        bumpScale: 0.08,
+        bumpScale: 0.1,
         roughness: 0.9
       });
+      const rockOutcropMat = new THREE.MeshStandardMaterial({
+        map: createWoodGrainTex("#7a583a"),
+        bumpMap: sandMaps.bumpMap,
+        bumpScale: 0.1,
+        roughness: 0.92
+      });
 
-      for (let i = 0; i < 16; i++) {
-        const ang = (i / 16) * Math.PI * 2 + 0.22;
-        const dist = 17 + (i % 3) * 13;
+      function buildStepPyramid(px, pz, scale) {
+        const pyr = new THREE.Group();
+        const py = duneHeightAt(px, pz) - 0.6;
+        const tiers = 5;
+        for (let t = 0; t < tiers; t++) {
+          const size = (16 - t * 2.7) * scale;
+          const h = 2.4 * scale;
+          const block = new THREE.Mesh(new THREE.BoxGeometry(size, h, size), t % 2 === 0 ? stoneColumnMat : darkStoneMat);
+          block.position.y = t * h + h * 0.5;
+          block.castShadow = true;
+          block.receiveShadow = true;
+          pyr.add(block);
+        }
+        pyr.position.set(px, py, pz);
+        pyr.rotation.y = 0.25;
+        scene.add(pyr);
+      }
+      buildStepPyramid(-28, -42, 1.0);
+      buildStepPyramid(34, -46, 0.72);
+
+      function buildTempleGate(gx, gz, rotY) {
+        const gate = new THREE.Group();
+        const gy = duneHeightAt(gx, gz) - 0.4;
+        const towerGeo = new THREE.BoxGeometry(3.4, 9.5, 2.8);
+        const leftT = new THREE.Mesh(towerGeo, stoneColumnMat);
+        leftT.position.set(-4.2, 4.75, 0);
+        leftT.rotation.z = -0.04;
+        leftT.castShadow = true;
+        leftT.receiveShadow = true;
+        const rightT = new THREE.Mesh(towerGeo, stoneColumnMat);
+        rightT.position.set(4.2, 4.75, 0);
+        rightT.rotation.z = 0.04;
+        rightT.castShadow = true;
+        rightT.receiveShadow = true;
+        const lintel = new THREE.Mesh(new THREE.BoxGeometry(12.2, 1.8, 3.2), darkStoneMat);
+        lintel.position.set(0, 9.8, 0);
+        lintel.castShadow = true;
+        const cornice = new THREE.Mesh(new THREE.BoxGeometry(13.0, 0.7, 3.8), stoneColumnMat);
+        cornice.position.set(0, 10.9, 0);
+        cornice.castShadow = true;
+        gate.add(leftT, rightT, lintel, cornice);
+        gate.position.set(gx, gy, gz);
+        gate.rotation.y = rotY;
+        scene.add(gate);
+      }
+      buildTempleGate(0, -34, 0.05);
+
+      for (let i = 0; i < 14; i++) {
+        const ang = (i / 14) * Math.PI * 2 + 0.25;
+        const dist = 18 + (i % 3) * 12;
         const rx = Math.cos(ang) * dist;
         const rz = Math.sin(ang) * dist;
         const ry = duneHeightAt(rx, rz);
 
         if (i % 3 === 0) {
           const colGroup = new THREE.Group();
-          const base = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.55, 1.9), stoneColumnMat);
-          base.position.y = 0.27;
-          base.castShadow = true;
-          base.receiveShadow = true;
-          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.72, 5.2 + (i % 2) * 1.8, 14), stoneColumnMat);
-          shaft.position.y = 3.1;
+          const plinth = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.55, 2.1), darkStoneMat);
+          plinth.position.y = 0.27;
+          plinth.castShadow = true;
+          const baseRing = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.95, 0.35, 16), stoneColumnMat);
+          baseRing.position.y = 0.72;
+          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 5.2 + (i % 2) * 1.4, 16), stoneColumnMat);
+          shaft.position.y = 3.45;
           shaft.castShadow = true;
           shaft.receiveShadow = true;
-          colGroup.add(base, shaft);
-          colGroup.position.set(rx, ry - 0.15, rz);
+          const capital = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.52, 0.85, 16), darkStoneMat);
+          capital.position.y = 6.2 + (i % 2) * 1.4;
+          capital.castShadow = true;
+          colGroup.add(plinth, baseRing, shaft, capital);
+          colGroup.position.set(rx, ry - 0.25, rz);
           colGroup.rotation.z = (i % 2 === 0 ? 1 : -1) * 0.04;
           scene.add(colGroup);
         } else {
           const cluster = new THREE.Group();
-          const mainRock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.5 + (i % 3) * 0.55, 2), rockOutcropMat);
-          mainRock.scale.set(1.35, 0.65, 1.1);
-          mainRock.position.y = 0.35;
+          const mainRock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4 + (i % 3) * 0.45, 1), rockOutcropMat);
+          mainRock.scale.set(1.45, 0.52, 1.05);
+          mainRock.position.y = 0.28;
           mainRock.castShadow = true;
           mainRock.receiveShadow = true;
-          const subRock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85, 1), rockOutcropMat);
-          subRock.scale.set(1.2, 0.55, 1.0);
-          subRock.position.set(1.1, 0.15, 0.6);
+          const subRock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75, 1), darkStoneMat);
+          subRock.scale.set(1.3, 0.48, 0.95);
+          subRock.position.set(1.15, 0.12, 0.55);
           subRock.castShadow = true;
           cluster.add(mainRock, subRock);
           cluster.position.set(rx, ry - 0.1, rz);
@@ -1097,116 +1149,190 @@
       merchantGroup.position.set(MERCHANT_POS.x, duneHeightAt(MERCHANT_POS.x, MERCHANT_POS.z), MERCHANT_POS.z - 2.2);
       scene.add(merchantGroup);
 
-      const tentCanopyTex = createWovenClothTex("#b45309", "#0369a1", true);
+      const tentCanopyTex = createWovenClothTex("#9a3412", "#d97706", true);
       const tentClothMat = new THREE.MeshStandardMaterial({
         map: tentCanopyTex,
         bumpMap: tentCanopyTex,
-        bumpScale: 0.03,
-        roughness: 0.78,
+        bumpScale: 0.04,
+        roughness: 0.82,
         side: THREE.DoubleSide
       });
+      const carpetTex = createWovenClothTex("#7f1d1d", "#eab308", true);
+      const carpetMat = new THREE.MeshStandardMaterial({ map: carpetTex, roughness: 0.9 });
       const poleMat = new THREE.MeshStandardMaterial({
         map: woodTex,
         bumpMap: woodTex,
-        bumpScale: 0.04,
-        roughness: 0.78
+        bumpScale: 0.05,
+        roughness: 0.8
       });
 
-      const poleCoords = [[-2.2, -1.5], [2.2, -1.5], [-2.2, 1.5], [2.2, 1.5]];
+      const carpet = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 4.0), carpetMat);
+      carpet.rotation.x = -Math.PI / 2;
+      carpet.position.set(0, 0.03, 0.25);
+      carpet.receiveShadow = true;
+      merchantGroup.add(carpet);
+
+      const poleCoords = [[-2.3, -1.6], [2.3, -1.6], [-2.3, 1.6], [2.3, 1.6]];
       poleCoords.forEach(([px, pz]) => {
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 3.25, 12), poleMat);
-        pole.position.set(px, 1.62, pz);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, 3.4, 12), poleMat);
+        pole.position.set(px, 1.7, pz);
         pole.castShadow = true;
         merchantGroup.add(pole);
+        const brace = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.9, 8), poleMat);
+        brace.position.set(px * 0.86, 2.95, pz);
+        brace.rotation.z = px < 0 ? -0.78 : 0.78;
+        merchantGroup.add(brace);
       });
 
-      const roofGeo = new THREE.PlaneGeometry(4.8, 3.5, 16, 12);
+      const roofGeo = new THREE.PlaneGeometry(5.2, 3.8, 18, 14);
       roofGeo.rotateX(Math.PI / 2);
       const rPos = roofGeo.attributes.position;
       for (let i = 0; i < rPos.count; i++) {
         const rx = rPos.getX(i);
         const rz = rPos.getZ(i);
-        const sag = -Math.sin((rx / 2.4) * Math.PI) * 0.14 - Math.sin((rz / 1.75) * Math.PI) * 0.08;
+        const sag = -Math.sin((rx / 2.6) * Math.PI) * 0.16 - Math.sin((rz / 1.9) * Math.PI) * 0.09;
         rPos.setY(i, sag);
       }
       roofGeo.computeVertexNormals();
       const roofMesh = new THREE.Mesh(roofGeo, tentClothMat);
-      roofMesh.position.set(0, 3.25, 0);
+      roofMesh.position.set(0, 3.35, 0);
       roofMesh.castShadow = true;
       merchantGroup.add(roofMesh);
 
+      const fringe = new THREE.Mesh(
+        new THREE.BoxGeometry(5.22, 0.24, 0.05),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.75 })
+      );
+      fringe.position.set(0, 3.12, 1.88);
+      merchantGroup.add(fringe);
+
+      const lanternGroup = new THREE.Group();
+      lanternGroup.position.set(1.35, 2.65, 1.15);
+      const lanternBody = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.08, 0.28, 6),
+        new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 1.4 })
+      );
+      const lanternCap = new THREE.Mesh(
+        new THREE.ConeGeometry(0.15, 0.12, 6),
+        new THREE.MeshStandardMaterial({ color: 0x3b2615, metalness: 0.7 })
+      );
+      lanternCap.position.y = 0.19;
+      const lanternLight = new THREE.PointLight(0xffb703, 2.2, 8);
+      lanternGroup.add(lanternBody, lanternCap, lanternLight);
+      merchantGroup.add(lanternGroup);
+
       const npcGroup = new THREE.Group();
       npcGroup.position.set(0, 0, -0.45);
-      const robeTex = createWovenClothTex("#f5ead6", "#d97706", true);
-      const robeMat = new THREE.MeshStandardMaterial({
-        map: robeTex,
-        bumpMap: robeTex,
-        bumpScale: 0.03,
-        roughness: 0.82
-      });
-      const lowerRobe = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.56, 1.05, 18), robeMat);
-      lowerRobe.position.y = 0.52;
-      lowerRobe.castShadow = true;
-      const upperTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 0.62, 18), robeMat);
-      upperTorso.position.y = 1.32;
-      upperTorso.castShadow = true;
-      const sash = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.39, 0.4, 0.14, 18),
-        new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.7 })
-      );
-      sash.position.y = 1.02;
 
-      const skinToneMat = new THREE.MeshStandardMaterial({ color: 0x9a5b34, roughness: 0.68 });
+      const robeTex = createWovenClothTex("#f3e8d2", "#b45309", true);
+      const robeMat = new THREE.MeshStandardMaterial({ map: robeTex, bumpMap: robeTex, bumpScale: 0.03, roughness: 0.84 });
+      const collarMat = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.72, roughness: 0.28 });
+      const skinToneMat = new THREE.MeshStandardMaterial({ color: 0x9c5e38, roughness: 0.68 });
+      const beardMat = new THREE.MeshStandardMaterial({ color: 0x1c140e, roughness: 0.92 });
+
+      const lowerRobe = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.5, 1.0, 20), robeMat);
+      lowerRobe.position.y = 0.5;
+      lowerRobe.castShadow = true;
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.31, 0.66, 20), robeMat);
+      torso.position.y = 1.3;
+      torso.castShadow = true;
+      const shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.37, 16, 12), robeMat);
+      shoulders.scale.set(1.25, 0.45, 0.75);
+      shoulders.position.y = 1.56;
+
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.065, 10, 20), collarMat);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.set(0, 1.6, 0.03);
+
+      const sash = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.34, 0.35, 0.16, 20),
+        new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.75 })
+      );
+      sash.position.y = 1.0;
+
+      [-1, 1].forEach((side) => {
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.58, 12), robeMat);
+        arm.position.set(side * 0.44, 1.3, 0.14);
+        arm.rotation.z = side * 0.32;
+        arm.rotation.x = -0.55;
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), skinToneMat);
+        hand.position.set(side * 0.38, 1.08, 0.34);
+        npcGroup.add(arm, hand);
+      });
+
       const headGroup = new THREE.Group();
-      headGroup.position.set(0, 1.84, 0);
-      const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 16), skinToneMat);
+      headGroup.position.set(0, 1.88, 0);
+      const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 18), skinToneMat);
       cranium.scale.set(0.92, 1.06, 0.96);
       cranium.castShadow = true;
-      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.08, 8), skinToneMat);
-      nose.rotation.x = Math.PI * 0.42;
-      nose.position.set(0, -0.01, 0.24);
-      const nemesMat = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.45, roughness: 0.35 });
-      const crownCap = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.22, 0.48), nemesMat);
-      crownCap.position.set(0, 0.14, -0.02);
-      const flapL = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.42, 0.14), nemesMat);
-      flapL.position.set(-0.24, -0.1, 0.06);
-      flapL.rotation.z = 0.08;
-      const flapR = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.42, 0.14), nemesMat);
-      flapR.position.set(0.24, -0.1, 0.06);
-      flapR.rotation.z = -0.08;
-      headGroup.add(cranium, nose, crownCap, flapL, flapR);
-      npcGroup.add(lowerRobe, upperTorso, sash, headGroup);
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.075, 8), skinToneMat);
+      nose.rotation.x = Math.PI * 0.45;
+      nose.position.set(0, 0, 0.22);
+      const eyeGeo = new THREE.SphereGeometry(0.022, 8, 8);
+      const eyeL = new THREE.Mesh(eyeGeo, beardMat);
+      eyeL.position.set(-0.075, 0.05, 0.19);
+      const eyeR = new THREE.Mesh(eyeGeo, beardMat);
+      eyeR.position.set(0.075, 0.05, 0.19);
+      const beard = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.18, 10), beardMat);
+      beard.rotation.x = Math.PI;
+      beard.position.set(0, -0.18, 0.14);
+
+      const turbanMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.72 });
+      const turbanBase = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.085, 12, 24), turbanMat);
+      turbanBase.rotation.x = Math.PI / 2;
+      turbanBase.position.y = 0.14;
+      const turbanTop = new THREE.Mesh(new THREE.SphereGeometry(0.21, 16, 12), turbanMat);
+      turbanTop.scale.set(1.0, 0.7, 1.0);
+      turbanTop.position.y = 0.18;
+      const jewel = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.045, 0),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.7 })
+      );
+      jewel.position.set(0, 0.18, 0.26);
+
+      headGroup.add(cranium, nose, eyeL, eyeR, beard, turbanBase, turbanTop, jewel);
+      npcGroup.add(lowerRobe, torso, shoulders, collar, sash, headGroup);
       merchantGroup.add(npcGroup);
 
       const counterGroup = new THREE.Group();
       counterGroup.position.set(0, 0, 0.85);
-      const topBoard = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, 0.92), poleMat);
+      const topBoard = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.14, 0.96), poleMat);
       topBoard.position.y = 0.84;
       topBoard.castShadow = true;
       topBoard.receiveShadow = true;
-      const frontApron = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.72, 0.76), poleMat);
+      const frontApron = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.74, 0.78), poleMat);
       frontApron.position.y = 0.4;
       frontApron.castShadow = true;
-      frontApron.receiveShadow = true;
+      const clothDrape = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.65, 0.82), carpetMat);
+      clothDrape.position.set(0, 0.56, 0.02);
+
       const potteryMat = new THREE.MeshStandardMaterial({
         map: createPotteryTex(),
         bumpMap: sandMaps.bumpMap,
         bumpScale: 0.03,
-        roughness: 0.45
+        roughness: 0.42
       });
-      const amphora = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 0.62, 18), potteryMat);
-      amphora.position.set(-1.05, 1.22, 0.02);
-      amphora.castShadow = true;
-      const amphoraRim = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.03, 10, 20), potteryMat);
-      amphoraRim.rotation.x = Math.PI / 2;
-      amphoraRim.position.set(-1.05, 1.53, 0.02);
-      const chestMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.65, roughness: 0.28 });
+      const amphoraBody = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 14), potteryMat);
+      amphoraBody.scale.set(1.0, 1.35, 1.0);
+      amphoraBody.position.set(-1.18, 1.2, 0.02);
+      amphoraBody.castShadow = true;
+      const amphoraNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.26, 16), potteryMat);
+      amphoraNeck.position.set(-1.18, 1.56, 0.02);
+      const handleGeo = new THREE.TorusGeometry(0.11, 0.022, 8, 14);
+      const hL = new THREE.Mesh(handleGeo, potteryMat);
+      hL.position.set(-1.37, 1.36, 0.02);
+      const hR = new THREE.Mesh(handleGeo, potteryMat);
+      hR.position.set(-0.99, 1.36, 0.02);
+
+      const chestMat = new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.35, roughness: 0.48 });
       const treasureChest = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.36, 0.46), chestMat);
-      treasureChest.position.set(0.95, 1.09, 0.04);
+      treasureChest.position.set(1.08, 1.09, 0.04);
       treasureChest.castShadow = true;
-      const chestTrim = new THREE.Mesh(new THREE.BoxGeometry(0.71, 0.05, 0.49), chestMat);
-      chestTrim.position.set(0.95, 1.22, 0.04);
-      counterGroup.add(topBoard, frontApron, amphora, amphoraRim, treasureChest, chestTrim);
+      const chestBand = new THREE.Mesh(new THREE.BoxGeometry(0.71, 0.06, 0.49), collarMat);
+      chestBand.position.set(1.08, 1.22, 0.04);
+
+      counterGroup.add(topBoard, frontApron, clothDrape, amphoraBody, amphoraNeck, hL, hR, treasureChest, chestBand);
       merchantGroup.add(counterGroup);
 
       const needles = [];
@@ -1227,7 +1353,7 @@
       }
 
       const handPivot = new THREE.Group();
-      handPivot.position.set(0.32, -0.28, -0.58);
+      handPivot.position.set(0.31, -0.27, -0.56);
       camera.add(handPivot);
 
       const skinMat = new THREE.MeshStandardMaterial({ color: 0xc98963, roughness: 0.66 });
@@ -1235,19 +1361,32 @@
         map: createWovenClothTex("#3f2e21", "#b45309", true),
         roughness: 0.88
       });
-      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.072, 0.42, 14), cuffMat);
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.072, 0.44, 14), cuffMat);
       arm.rotation.x = Math.PI * 0.42;
       arm.position.set(0.04, -0.08, 0.16);
       handPivot.add(arm);
-      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.04, 0.12), skinMat);
+
+      const palm = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 12), skinMat);
+      palm.scale.set(0.95, 0.42, 1.15);
       palm.position.set(0, 0, -0.04);
       handPivot.add(palm);
 
+      const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.014, 0.062, 10), skinMat);
+      thumb.position.set(-0.052, -0.008, -0.065);
+      thumb.rotation.set(Math.PI * 0.32, 0, -0.55);
+      handPivot.add(thumb);
+
       const fingers = [];
       for (let f = 0; f < 4; f++) {
-        const fg = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.012, 0.074, 10), skinMat);
-        fg.rotation.x = Math.PI * 0.36;
-        fg.position.set(-0.033 + f * 0.022, -0.012, -0.105);
+        const fg = new THREE.Group();
+        fg.position.set(-0.032 + f * 0.021, -0.005, -0.095);
+        const seg1 = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.0115, 0.042, 10), skinMat);
+        seg1.rotation.x = Math.PI * 0.36;
+        seg1.position.set(0, -0.008, -0.018);
+        const seg2 = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.01, 0.036, 10), skinMat);
+        seg2.rotation.x = Math.PI * 0.52;
+        seg2.position.set(0, -0.022, -0.042);
+        fg.add(seg1, seg2);
         handPivot.add(fg);
         fingers.push(fg);
       }
@@ -1551,7 +1690,7 @@
 
         if (reachAnim > 0) reachAnim = Math.max(0, reachAnim - dt * 6.5);
         const arc = Math.sin(reachAnim * Math.PI);
-        handPivot.position.set(0.32 - arc * 0.14, -0.28 - arc * 0.08 + bob * 0.5, -0.58 - arc * 0.24);
+        handPivot.position.set(0.31 - arc * 0.14, -0.27 - arc * 0.08 + bob * 0.5, -0.56 - arc * 0.24);
         handPivot.rotation.x = -arc * 0.36;
         fingers.forEach((f, idx) => { f.rotation.x = Math.PI * (0.36 + arc * 0.26 + idx * 0.02); });
 
