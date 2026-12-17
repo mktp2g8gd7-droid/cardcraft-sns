@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#1e150c" />
-  <title>SAND GRAIN 3D — 100万粒の砂漠</title>
+  <meta name="theme-color" content="#1b120a" />
+  <title>SAND VOLUME 3D — 砂の体積を減らし続ける</title>
   <style>
     :root {
-      --bg-base: #1b120a;
-      --panel-bg: rgba(18, 12, 7, 0.82);
-      --panel-surface: rgba(36, 25, 14, 0.72);
+      --bg-base: #191109;
+      --panel-bg: rgba(18, 12, 7, 0.84);
+      --panel-surface: rgba(36, 25, 14, 0.74);
       --gold: #fde047;
       --amber: #f59e0b;
       --brass-dim: rgba(245, 158, 11, 0.36);
@@ -87,7 +87,7 @@
       left: 0;
       right: 0;
       padding: calc(env(safe-area-inset-top) + 8px) 10px 8px;
-      background: linear-gradient(180deg, rgba(12, 8, 4, 0.85) 0%, rgba(12, 8, 4, 0) 100%);
+      background: linear-gradient(180deg, rgba(12, 8, 4, 0.86) 0%, rgba(12, 8, 4, 0) 100%);
       display: flex;
       flex-direction: column;
       gap: 5px;
@@ -473,33 +473,30 @@
     </div>
   </nav>
 
-  <!-- 12本の黄金の針モーダル -->
   <div class="modal-bg" id="needleModal">
     <div class="modal-card">
       <h3 class="modal-h">🪡 砂漠に埋もれた12本の黄金の針</h3>
-      <div class="modal-p">砂を削るほど露出します。1本回収ごとに砂粒単価が永続 +25%。</div>
+      <div class="modal-p">砂の体積を削って薄くするほど露出します。1本回収ごとに砂粒単価が永続 +25%。</div>
       <div id="needleList"></div>
       <div class="m-row"><button class="m-btn" type="button" id="closeNeedleBtn">閉じる</button></div>
     </div>
   </div>
 
-  <!-- クリアモーダル -->
   <div class="modal-bg" id="clearModal">
     <div class="modal-card">
-      <h3 class="modal-h">🏆 100万粒の砂漠をすべて集めきった！</h3>
-      <div class="modal-p">長い苦しい作業を乗り越え、砂漠の砂をすべて回収して12本の黄金の針を掘り起こしました。</div>
+      <h3 class="modal-h">🏆 100万粒の砂の体積を削りきった！</h3>
+      <div class="modal-p">砂漠の厚みが消え、古代の石床と12本の黄金の針が完全に露わになりました。</div>
       <div class="m-row"><button class="m-btn gold" type="button" id="nextCycleBtn">倍率UPで次の砂漠へ</button></div>
     </div>
   </div>
 
-  <!-- ヘルプモーダル -->
   <div class="modal-bg" id="helpModal">
     <div class="modal-card">
-      <h3 class="modal-h">SAND GRAIN 3D 遊び方</h3>
+      <h3 class="modal-h">SAND VOLUME 3D 遊び方</h3>
       <div class="modal-p">
-        ・<strong>画面ドラッグ</strong>で視点回転、<strong>地面タップ</strong>または<strong>右下の「✋ 摘む」ボタン（長押し可）</strong>で細かな砂粒を回収します。<br>
-        ・序盤は素手で1粒ずつ集める重みがありますが、<strong>手元の道具（素手→木スプーン→鉄スコップ→篩→吸引機→黄金ノズル）</strong>を育てることで劇的に加速します。<br>
-        ・<strong>12本の黄金の針</strong>を見つけて100万粒の砂漠を空にしましょう。
+        ・<strong>画面ドラッグ</strong>で視点回転、<strong>砂面タップ</strong>または<strong>右下の「✋ 摘む」ボタン（長押し可）</strong>で砂を削り取ります。<br>
+        ・拾った粒数に応じて<strong>砂漠全体の体積・厚みが微量ずつ凹み</strong>、下にある12本の黄金の針が顔を出します。<br>
+        ・<strong>手元の道具（素手→木スプーン→鉄スコップ→篩→吸引機→サイクロン機→黄金ノズル）</strong>を進化させて一気に削りましょう。
       </div>
       <div class="m-row">
         <button class="m-btn danger" type="button" id="resetBtn">初期化</button>
@@ -519,10 +516,10 @@
         return;
       }
 
-      const SAVE_KEY = "sand_grain_fine_1m_v1";
+      const SAVE_KEY = "sand_volume_3d_v1";
       const TOTAL_VIRTUAL_SAND = 1000000;
-      const VISUAL_GRAINS = 60000;
-      const DESERT_RADIUS = 54;
+      const DESERT_RADIUS = 56;
+      const GRID_SEG = 96;
       const NEEDLE_TOTAL = 12;
 
       const TOOLS = [
@@ -598,7 +595,7 @@
         return {
           pick() {
             const j = 0.9 + Math.random() * 0.2;
-            tone(580 * j, 920 * j, 0.036, "sine", 0.042);
+            tone(560 * j, 880 * j, 0.036, "sine", 0.042);
           },
           needle() {
             tone(660, 1320, 0.2, "triangle", 0.11);
@@ -671,11 +668,11 @@
       function costHelper() { return Math.floor(120 * Math.pow(1.65, st.helperCount)); }
       function costValue() { return Math.floor(35 * Math.pow(1.48, st.valueLv - 1)); }
 
-      /* Three.js 砂漠シーン構築 */
+      /* Three.js 砂の体積メッシュ＆シーン構築 */
       const container = document.getElementById("viewport");
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0xe6b97a);
-      scene.fog = new THREE.FogExp2(0xe2b06f, 0.012);
+      scene.fog = new THREE.FogExp2(0xe2b06f, 0.0115);
 
       const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.05, 220);
       camera.rotation.order = "YXZ";
@@ -688,7 +685,6 @@
       renderer.toneMappingExposure = 1.06;
       container.appendChild(renderer.domElement);
 
-      // 晴天〜黄金地平線の空ドーム
       (function buildSky() {
         const c = document.createElement("canvas");
         c.width = 16; c.height = 256;
@@ -714,104 +710,78 @@
       sun.position.set(38, 56, 28);
       scene.add(sun);
 
-      // 細かい風紋と砂粒ノイズの砂漠テクスチャ
-      function createFineSandTex() {
-        const sz = 512;
-        const cCv = document.createElement("canvas");
-        cCv.width = sz; cCv.height = sz;
-        const cx = cCv.getContext("2d");
-        const bCv = document.createElement("canvas");
-        bCv.width = sz; bCv.height = sz;
-        const bx = bCv.getContext("2d");
+      // 砂の下の古代石床
+      const bedrock = new THREE.Mesh(
+        new THREE.CircleGeometry(DESERT_RADIUS + 40, 64),
+        new THREE.MeshStandardMaterial({ color: 0x5c432b, roughness: 0.92 })
+      );
+      bedrock.rotation.x = -Math.PI / 2;
+      bedrock.position.y = -0.15;
+      scene.add(bedrock);
 
-        const cImg = cx.createImageData(sz, sz);
-        const bImg = bx.createImageData(sz, sz);
+      // 砂漠全体の「砂の体積」を表す変形可能ハイトマップメッシュ
+      // PlaneGeometryの頂点Z（回転後Y）を、拾った粒数に応じて微量ずつ凹ませる
+      const sandGeo = new THREE.PlaneGeometry(DESERT_RADIUS * 2, DESERT_RADIUS * 2, GRID_SEG, GRID_SEG);
+      const posAttr = sandGeo.attributes.position;
+      const baseHeights = new Float32Array(posAttr.count);
+
+      function resetSandHeights() {
+        for (let i = 0; i < posAttr.count; i++) {
+          const x = posAttr.getX(i);
+          const y = posAttr.getY(i);
+          const wave = Math.sin(x * 0.11) * Math.cos(y * 0.11) * 0.55 + Math.cos(x * 0.23 - y * 0.19) * 0.18;
+          const h = Math.max(0.05, 0.65 + wave);
+          baseHeights[i] = h;
+          posAttr.setZ(i, h);
+        }
+        posAttr.needsUpdate = true;
+        sandGeo.computeVertexNormals();
+      }
+      resetSandHeights();
+
+      // 細かい砂粒質感のバンプ＆カラーテクスチャ
+      function createSandGrainTex() {
+        const sz = 256;
+        const cv = document.createElement("canvas");
+        cv.width = sz; cv.height = sz;
+        const cx = cv.getContext("2d");
+        const img = cx.createImageData(sz, sz);
         for (let y = 0; y < sz; y++) {
           for (let x = 0; x < sz; x++) {
             const idx = (y * sz + x) * 4;
-            const ripple = Math.sin((y / sz * 28 + Math.sin(x / sz * Math.PI * 4) * 0.7) * Math.PI * 2) * 0.5 + 0.5;
-            const micro = Math.abs((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1);
-            const v = ripple * 0.65 + micro * 0.35;
-            cImg.data[idx] = Math.min(255, Math.floor(204 + v * 42));
-            cImg.data[idx + 1] = Math.min(255, Math.floor(148 + v * 40));
-            cImg.data[idx + 2] = Math.min(255, Math.floor(78 + v * 28));
-            cImg.data[idx + 3] = 255;
-            const h = Math.floor(v * 255);
-            bImg.data[idx] = bImg.data[idx + 1] = bImg.data[idx + 2] = h;
-            bImg.data[idx + 3] = 255;
+            const n = Math.abs((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1);
+            const rip = Math.sin((y / sz * 24 + Math.sin(x / sz * Math.PI * 3) * 0.5) * Math.PI * 2) * 0.5 + 0.5;
+            const t = rip * 0.6 + n * 0.4;
+            img.data[idx] = Math.min(255, Math.floor(204 + t * 40));
+            img.data[idx + 1] = Math.min(255, Math.floor(148 + t * 38));
+            img.data[idx + 2] = Math.min(255, Math.floor(78 + t * 28));
+            img.data[idx + 3] = 255;
           }
         }
-        cx.putImageData(cImg, 0, 0);
-        bx.putImageData(bImg, 0, 0);
-
-        const map = new THREE.CanvasTexture(cCv);
-        map.wrapS = map.wrapT = THREE.RepeatWrapping;
-        map.repeat.set(22, 22);
-        map.colorSpace = THREE.SRGBColorSpace;
-        const bumpMap = new THREE.CanvasTexture(bCv);
-        bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
-        bumpMap.repeat.set(22, 22);
-        return { map, bumpMap };
+        cx.putImageData(img, 0, 0);
+        const tex = new THREE.CanvasTexture(cv);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(28, 28);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
       }
 
-      const sandTex = createFineSandTex();
-      const sandGround = new THREE.Mesh(
-        new THREE.CircleGeometry(DESERT_RADIUS + 40, 64),
+      const sandTex = createSandGrainTex();
+      const sandMesh = new THREE.Mesh(
+        sandGeo,
         new THREE.MeshStandardMaterial({
-          map: sandTex.map,
-          bumpMap: sandTex.bumpMap,
-          bumpScale: 0.14,
+          map: sandTex,
+          bumpMap: sandTex,
+          bumpScale: 0.1,
           roughness: 0.9
         })
       );
-      sandGround.rotation.x = -Math.PI / 2;
-      scene.add(sandGround);
+      sandMesh.rotation.x = -Math.PI / 2;
+      scene.add(sandMesh);
 
-      // 60,000粒の極小・細やかな粒子状3D砂粒（Points）
-      const pPos = new Float32Array(VISUAL_GRAINS * 3);
-      const pCol = new Float32Array(VISUAL_GRAINS * 3);
-      const grainActive = new Uint8Array(VISUAL_GRAINS);
-
-      function initFineParticles() {
-        for (let i = 0; i < VISUAL_GRAINS; i++) {
-          const r = Math.sqrt(Math.random()) * DESERT_RADIUS;
-          const th = Math.random() * Math.PI * 2;
-          const x = Math.cos(th) * r;
-          const z = Math.sin(th) * r;
-          const y = 0.02 + Math.max(0, Math.sin(x * 0.12) * Math.cos(z * 0.12)) * 0.16 + Math.random() * 0.06;
-
-          pPos[i * 3] = x;
-          pPos[i * 3 + 1] = y;
-          pPos[i * 3 + 2] = z;
-          grainActive[i] = 1;
-
-          const isGold = Math.random() < 0.04;
-          if (isGold) {
-            pCol[i * 3] = 1.0; pCol[i * 3 + 1] = 0.88; pCol[i * 3 + 2] = 0.25;
-          } else {
-            const sh = 0.82 + Math.random() * 0.26;
-            pCol[i * 3] = 0.93 * sh; pCol[i * 3 + 1] = 0.68 * sh; pCol[i * 3 + 2] = 0.36 * sh;
-          }
-        }
-      }
-      initFineParticles();
-
-      const pGeo = new THREE.BufferGeometry();
-      pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
-      pGeo.setAttribute("color", new THREE.BufferAttribute(pCol, 3));
-      const pMat = new THREE.PointsMaterial({
-        size: 0.075,
-        vertexColors: true,
-        sizeAttenuation: true,
-        transparent: true,
-        opacity: 0.95
-      });
-      const fineSandPoints = new THREE.Points(pGeo, pMat);
-      scene.add(fineSandPoints);
-
-      // 埋もれている12本の黄金の針
+      // 12本の「黄金の針」（砂の体積が薄くなるにつれて露出）
       const needles = [];
-      const needleGeo = new THREE.CylinderGeometry(0.018, 0.003, 0.95, 8);
+      const needleGeo = new THREE.CylinderGeometry(0.02, 0.004, 1.05, 8);
       const needleMat = new THREE.MeshStandardMaterial({
         color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.95, metalness: 0.95, roughness: 0.1
       });
@@ -819,8 +789,8 @@
         const ang = (i / NEEDLE_TOTAL) * Math.PI * 2 + 0.3;
         const dist = 6 + i * 3.8;
         const m = new THREE.Mesh(needleGeo, needleMat);
-        m.position.set(Math.cos(ang) * dist, 0.22, Math.sin(ang) * dist);
-        m.rotation.z = 0.32;
+        m.position.set(Math.cos(ang) * dist, 0.25, Math.sin(ang) * dist);
+        m.rotation.z = 0.28;
         m.rotation.y = ang;
         m.visible = !st.foundIds.includes(i);
         scene.add(m);
@@ -850,8 +820,39 @@
         fingers.push(fg);
       }
 
+      /* 拾った粒数に応じて砂の体積（頂点高さ）を微量ずつ凹ませる */
+      function deformSandVolume(centerX, centerZ, radius, removedCount) {
+        // 拾った粒数に応じたごくわずかな凹み量（体積減少の表現）
+        const depthDelta = Math.min(0.18, Math.max(0.0012, (removedCount / TOTAL_VIRTUAL_SAND) * 35));
+        const rOuter = radius + 1.2;
+        const rSq = rOuter * rOuter;
+        let touched = false;
+
+        for (let i = 0; i < posAttr.count; i++) {
+          // PlaneGeometryは rotation.x = -Math.PI/2 なので、ワールドZは -posAttr.getY(i)
+          const vx = posAttr.getX(i);
+          const vz = -posAttr.getY(i);
+          const dx = vx - centerX;
+          const dz = vz - centerZ;
+          const dSq = dx * dx + dz * dz;
+          if (dSq <= rSq) {
+            const falloff = 1 - Math.sqrt(dSq) / rOuter;
+            const curZ = posAttr.getZ(i);
+            const nextZ = Math.max(-0.14, curZ - depthDelta * falloff * falloff);
+            if (nextZ !== curZ) {
+              posAttr.setZ(i, nextZ);
+              touched = true;
+            }
+          }
+        }
+        if (touched) {
+          posAttr.needsUpdate = true;
+          sandGeo.computeVertexNormals();
+        }
+      }
+
       const raycaster = new THREE.Raycaster();
-      const sandPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+      const sandPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.35);
       const hitPt = new THREE.Vector3();
       let reachAnim = 0;
 
@@ -867,30 +868,16 @@
         st.money += earned;
         reachAnim = 1.0;
 
-        // 照準付近の極小パーティクルを一部消す
-        const visualRemove = Math.min(28, Math.max(1, Math.ceil(take / 15)));
-        const r = grabRadius();
-        let removed = 0;
-        for (let i = 0; i < 600 && removed < visualRemove; i++) {
-          const idx = Math.floor(Math.random() * VISUAL_GRAINS);
-          if (!grainActive[idx]) continue;
-          const dx = pPos[idx * 3] - hitPt.x;
-          const dz = pPos[idx * 3 + 2] - hitPt.z;
-          if (dx * dx + dz * dz <= r * r + 1.2) {
-            grainActive[idx] = 0;
-            pPos[idx * 3 + 1] = -99;
-            removed++;
-          }
-        }
-        if (removed > 0) pGeo.attributes.position.needsUpdate = true;
+        deformSandVolume(hitPt.x, hitPt.z, grabRadius(), take);
 
         SFX.pick();
-        floatPop(`+${fmtYen(earned)} (${take}粒)`);
+        floatPop(`+${fmtYen(earned)} (${take.toLocaleString()}粒)`);
 
+        const r = grabRadius();
         needles.forEach((nd) => {
           if (st.foundIds.includes(nd.id)) return;
           const dist = Math.hypot(nd.mesh.position.x - hitPt.x, nd.mesh.position.z - hitPt.z);
-          if (dist <= r + 0.9) {
+          if (dist <= r + 1.0) {
             st.foundIds.push(nd.id);
             nd.mesh.visible = false;
             const bonus = Math.floor(300 * st.foundIds.length * st.permMult);
@@ -907,8 +894,7 @@
         syncUI();
       }
 
-      /* 移動＆視点操作 */
-      const playerPos = new THREE.Vector3(0, 1.65, 10);
+      const playerPos = new THREE.Vector3(0, 1.85, 10);
       let yaw = 0; let pitch = -0.34;
       let joy = { x: 0, y: 0 };
       const keys = {};
@@ -987,7 +973,7 @@
       document.getElementById("closeHelpBtn").addEventListener("click", () => document.getElementById("helpModal").classList.remove("open"));
       document.getElementById("nextCycleBtn").addEventListener("click", () => {
         st = makeState(st.cycle + 1, +(st.permMult * 2.0).toFixed(1), st.muted);
-        initFineParticles(); pGeo.attributes.position.needsUpdate = true;
+        resetSandHeights();
         needles.forEach((n) => n.mesh.visible = true);
         document.getElementById("clearModal").classList.remove("open");
         save(); syncUI();
@@ -995,7 +981,7 @@
       document.getElementById("resetBtn").addEventListener("click", () => {
         if (!confirm("進行データを初期化しますか？")) return;
         try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
-        st = makeState(); initFineParticles(); pGeo.attributes.position.needsUpdate = true;
+        st = makeState(); resetSandHeights();
         needles.forEach((n) => n.mesh.visible = true);
         document.getElementById("helpModal").classList.remove("open");
         syncUI();
@@ -1050,6 +1036,7 @@
             st.remainingSand -= auto;
             st.lifetimePicked += auto;
             st.money += auto * unitPrice();
+            deformSandVolume(playerPos.x, playerPos.z - 4, grabRadius(), auto);
             if (st.remainingSand <= 0) {
               st.remainingSand = 0;
               document.getElementById("clearModal").classList.add("open");
