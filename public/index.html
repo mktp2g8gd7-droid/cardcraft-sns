@@ -669,10 +669,10 @@
         return;
       }
 
-      const SAVE_KEY = "sand_volume_merchant_v4";
+      const SAVE_KEY = "sand_volume_merchant_sculpt_v5";
       const TOTAL_VIRTUAL_SAND = 1000000;
-      const DESERT_RADIUS = 64;
-      const GRID_SEG = 128;
+      const DESERT_RADIUS = 68;
+      const GRID_SEG = 136;
       const NEEDLE_TOTAL = 12;
 
       const MERCHANT_POS = { x: 0, z: 0 };
@@ -852,7 +852,7 @@
         }
       }
 
-      /* 高精細テクスチャ生成 */
+      /* 高精細プロシージャルテクスチャ */
       function createFineSandMaps() {
         const sz = 512;
         const colCv = document.createElement("canvas");
@@ -968,7 +968,7 @@
         grad.addColorStop(1, "#5c1d0a");
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, sz, sz);
-        ctx.fillStyle = "rgba(250, 204, 21, 0.35)";
+        ctx.fillStyle = "rgba(250, 204, 21, 0.38)";
         ctx.fillRect(0, 54, sz, 8);
         ctx.fillRect(0, 192, sz, 8);
         for (let i = 0; i < 1200; i++) {
@@ -981,13 +981,13 @@
         return tex;
       }
 
-      /* Three.js シーン＆陰影強化 */
+      /* Three.js シーン＆影・照明設定 */
       const container = document.getElementById("viewport");
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0xe3b474);
-      scene.fog = new THREE.FogExp2(0xdfb070, 0.0092);
+      scene.fog = new THREE.FogExp2(0xdfb070, 0.0088);
 
-      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.05, 240);
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.05, 250);
       camera.rotation.order = "YXZ";
       scene.add(camera);
 
@@ -1015,20 +1015,20 @@
         const tex = new THREE.CanvasTexture(c);
         tex.colorSpace = THREE.SRGBColorSpace;
         scene.add(new THREE.Mesh(
-          new THREE.SphereGeometry(190, 24, 16),
+          new THREE.SphereGeometry(200, 24, 16),
           new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, depthWrite: false, fog: false })
         ));
       })();
 
-      scene.add(new THREE.HemisphereLight(0xfffbeb, 0x6b3e14, 0.96));
-      const sun = new THREE.DirectionalLight(0xfff7ed, 2.25);
-      sun.position.set(36, 52, 30);
+      scene.add(new THREE.HemisphereLight(0xfffbeb, 0x5c3410, 0.92));
+      const sun = new THREE.DirectionalLight(0xfff7ed, 2.35);
+      sun.position.set(34, 48, 28);
       sun.castShadow = true;
       sun.shadow.mapSize.width = 1024;
       sun.shadow.mapSize.height = 1024;
       sun.shadow.camera.near = 6;
-      sun.shadow.camera.far = 140;
-      const sb = 46;
+      sun.shadow.camera.far = 145;
+      const sb = 48;
       sun.shadow.camera.left = -sb;
       sun.shadow.camera.right = sb;
       sun.shadow.camera.top = sb;
@@ -1037,7 +1037,7 @@
 
       const bedrock = new THREE.Mesh(
         new THREE.CircleGeometry(DESERT_RADIUS + 40, 64),
-        new THREE.MeshStandardMaterial({ color: 0x543c24, roughness: 0.92 })
+        new THREE.MeshStandardMaterial({ color: 0x4f3820, roughness: 0.92 })
       );
       bedrock.rotation.x = -Math.PI / 2;
       bedrock.position.y = -0.15;
@@ -1073,7 +1073,7 @@
         new THREE.MeshStandardMaterial({
           map: sandMaps.map,
           bumpMap: sandMaps.bumpMap,
-          bumpScale: 0.15,
+          bumpScale: 0.16,
           roughness: 0.9
         })
       );
@@ -1081,73 +1081,99 @@
       sandMesh.receiveShadow = true;
       scene.add(sandMesh);
 
+      /* === 遠景の古代建造物・石柱・岩場の立体造形 === */
       const woodTex = createWoodGrainTex("#5e3c20");
       const stoneColumnMat = new THREE.MeshStandardMaterial({
-        map: createWoodGrainTex("#a88965"),
-        bumpMap: sandMaps.bumpMap,
-        bumpScale: 0.09,
-        roughness: 0.86
-      });
-      const darkStoneMat = new THREE.MeshStandardMaterial({
-        map: createWoodGrainTex("#7c6246"),
+        map: createWoodGrainTex("#b0906a"),
         bumpMap: sandMaps.bumpMap,
         bumpScale: 0.1,
+        roughness: 0.85
+      });
+      const darkStoneMat = new THREE.MeshStandardMaterial({
+        map: createWoodGrainTex("#785c3e"),
+        bumpMap: sandMaps.bumpMap,
+        bumpScale: 0.11,
         roughness: 0.9
       });
       const rockOutcropMat = new THREE.MeshStandardMaterial({
-        map: createWoodGrainTex("#7a583a"),
+        map: createWoodGrainTex("#6e4c30"),
         bumpMap: sandMaps.bumpMap,
-        bumpScale: 0.1,
+        bumpScale: 0.12,
         roughness: 0.92
       });
 
-      function buildStepPyramid(px, pz, scale) {
+      // 段差と縁取りを備えた階段ピラミッド
+      function buildSculptedPyramid(px, pz, scale, rotY) {
         const pyr = new THREE.Group();
-        const py = duneHeightAt(px, pz) - 0.6;
-        const tiers = 5;
+        const py = duneHeightAt(px, pz) - 0.65;
+        const tiers = 6;
         for (let t = 0; t < tiers; t++) {
-          const size = (16 - t * 2.7) * scale;
-          const h = 2.4 * scale;
-          const block = new THREE.Mesh(new THREE.BoxGeometry(size, h, size), t % 2 === 0 ? stoneColumnMat : darkStoneMat);
-          block.position.y = t * h + h * 0.5;
-          block.castShadow = true;
-          block.receiveShadow = true;
-          pyr.add(block);
+          const w = (17 - t * 2.4) * scale;
+          const h = 2.1 * scale;
+          const mat = t % 2 === 0 ? stoneColumnMat : darkStoneMat;
+          const stepMesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), mat);
+          stepMesh.position.y = t * h + h * 0.5;
+          stepMesh.castShadow = true;
+          stepMesh.receiveShadow = true;
+          pyr.add(stepMesh);
+
+          // 各段の上端に細い笠石の段差をつける
+          const lip = new THREE.Mesh(new THREE.BoxGeometry(w + 0.25 * scale, 0.22 * scale, w + 0.25 * scale), stoneColumnMat);
+          lip.position.y = (t + 1) * h;
+          lip.castShadow = true;
+          pyr.add(lip);
         }
         pyr.position.set(px, py, pz);
-        pyr.rotation.y = 0.25;
+        pyr.rotation.y = rotY;
         scene.add(pyr);
       }
-      buildStepPyramid(-28, -42, 1.0);
-      buildStepPyramid(34, -46, 0.72);
+      buildSculptedPyramid(-28, -42, 1.0, 0.22);
+      buildSculptedPyramid(34, -46, 0.75, -0.35);
 
-      function buildTempleGate(gx, gz, rotY) {
+      // 柱頭・台座・梁の段差を持つ神殿ゲート
+      function buildSculptedTempleGate(gx, gz, rotY) {
         const gate = new THREE.Group();
-        const gy = duneHeightAt(gx, gz) - 0.4;
-        const towerGeo = new THREE.BoxGeometry(3.4, 9.5, 2.8);
-        const leftT = new THREE.Mesh(towerGeo, stoneColumnMat);
-        leftT.position.set(-4.2, 4.75, 0);
-        leftT.rotation.z = -0.04;
-        leftT.castShadow = true;
-        leftT.receiveShadow = true;
-        const rightT = new THREE.Mesh(towerGeo, stoneColumnMat);
-        rightT.position.set(4.2, 4.75, 0);
-        rightT.rotation.z = 0.04;
-        rightT.castShadow = true;
-        rightT.receiveShadow = true;
-        const lintel = new THREE.Mesh(new THREE.BoxGeometry(12.2, 1.8, 3.2), darkStoneMat);
-        lintel.position.set(0, 9.8, 0);
+        const gy = duneHeightAt(gx, gz) - 0.45;
+
+        [-4.4, 4.4].forEach((tx, idx) => {
+          const pylonGroup = new THREE.Group();
+          const base = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.9, 3.4), darkStoneMat);
+          base.position.y = 0.45;
+          base.castShadow = true;
+          base.receiveShadow = true;
+
+          const body = new THREE.Mesh(new THREE.BoxGeometry(3.4, 9.2, 2.8), stoneColumnMat);
+          body.position.y = 5.4;
+          body.rotation.z = idx === 0 ? -0.04 : 0.04;
+          body.castShadow = true;
+          body.receiveShadow = true;
+
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.65, 3.2), darkStoneMat);
+          cap.position.y = 10.1;
+          cap.castShadow = true;
+
+          pylonGroup.add(base, body, cap);
+          pylonGroup.position.set(tx, 0, 0);
+          gate.add(pylonGroup);
+        });
+
+        const lintel = new THREE.Mesh(new THREE.BoxGeometry(13.0, 1.7, 3.2), darkStoneMat);
+        lintel.position.set(0, 11.1, 0);
         lintel.castShadow = true;
-        const cornice = new THREE.Mesh(new THREE.BoxGeometry(13.0, 0.7, 3.8), stoneColumnMat);
-        cornice.position.set(0, 10.9, 0);
+        lintel.receiveShadow = true;
+
+        const cornice = new THREE.Mesh(new THREE.BoxGeometry(13.8, 0.65, 3.7), stoneColumnMat);
+        cornice.position.set(0, 12.2, 0);
         cornice.castShadow = true;
-        gate.add(leftT, rightT, lintel, cornice);
+
+        gate.add(lintel, cornice);
         gate.position.set(gx, gy, gz);
         gate.rotation.y = rotY;
         scene.add(gate);
       }
-      buildTempleGate(0, -34, 0.05);
+      buildSculptedTempleGate(0, -35, 0.04);
 
+      // 蓮の柱頭（ロータス）付き石柱と多段の岩場
       for (let i = 0; i < 14; i++) {
         const ang = (i / 14) * Math.PI * 2 + 0.25;
         const dist = 18 + (i % 3) * 12;
@@ -1157,41 +1183,61 @@
 
         if (i % 3 === 0) {
           const colGroup = new THREE.Group();
-          const plinth = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.55, 2.1), darkStoneMat);
-          plinth.position.y = 0.27;
+          const hShaft = 5.0 + (i % 2) * 1.5;
+
+          const plinth = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.6, 2.2), darkStoneMat);
+          plinth.position.y = 0.3;
           plinth.castShadow = true;
-          const baseRing = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.95, 0.35, 16), stoneColumnMat);
-          baseRing.position.y = 0.72;
-          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 5.2 + (i % 2) * 1.4, 16), stoneColumnMat);
-          shaft.position.y = 3.45;
+          plinth.receiveShadow = true;
+
+          const baseRing = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 1.0, 0.4, 18), stoneColumnMat);
+          baseRing.position.y = 0.8;
+          baseRing.castShadow = true;
+
+          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.72, hShaft, 18), stoneColumnMat);
+          shaft.position.y = 1.0 + hShaft * 0.5;
           shaft.castShadow = true;
           shaft.receiveShadow = true;
-          const capital = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.52, 0.85, 16), darkStoneMat);
-          capital.position.y = 6.2 + (i % 2) * 1.4;
-          capital.castShadow = true;
-          colGroup.add(plinth, baseRing, shaft, capital);
+
+          const neck = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.08, 10, 20), darkStoneMat);
+          neck.rotation.x = Math.PI / 2;
+          neck.position.y = 1.0 + hShaft;
+
+          const lotusCap = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 0.5, 0.95, 18), darkStoneMat);
+          lotusCap.position.y = 1.5 + hShaft;
+          lotusCap.castShadow = true;
+
+          colGroup.add(plinth, baseRing, shaft, neck, lotusCap);
           colGroup.position.set(rx, ry - 0.25, rz);
-          colGroup.rotation.z = (i % 2 === 0 ? 1 : -1) * 0.04;
+          colGroup.rotation.z = (i % 2 === 0 ? 1 : -1) * 0.035;
           scene.add(colGroup);
         } else {
           const cluster = new THREE.Group();
-          const mainRock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4 + (i % 3) * 0.45, 2), rockOutcropMat);
-          mainRock.scale.set(1.45, 0.52, 1.05);
-          mainRock.position.y = 0.28;
-          mainRock.castShadow = true;
-          mainRock.receiveShadow = true;
-          const subRock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75, 1), darkStoneMat);
-          subRock.scale.set(1.3, 0.48, 0.95);
-          subRock.position.set(1.15, 0.12, 0.55);
-          subRock.castShadow = true;
-          cluster.add(mainRock, subRock);
+          const r1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.45 + (i % 3) * 0.45, 2), rockOutcropMat);
+          r1.scale.set(1.4, 0.55, 1.05);
+          r1.position.y = 0.3;
+          r1.castShadow = true;
+          r1.receiveShadow = true;
+
+          const r2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.82, 2), darkStoneMat);
+          r2.scale.set(1.25, 0.5, 0.95);
+          r2.position.set(1.1, 0.14, 0.5);
+          r2.castShadow = true;
+          r2.receiveShadow = true;
+
+          const r3 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55, 1), rockOutcropMat);
+          r3.scale.set(1.1, 0.45, 0.9);
+          r3.position.set(-0.95, 0.1, 0.65);
+          r3.castShadow = true;
+
+          cluster.add(r1, r2, r3);
           cluster.position.set(rx, ry - 0.1, rz);
           cluster.rotation.y = ang;
           scene.add(cluster);
         }
       }
 
-      /* 商人カリームと露店 */
+      /* === 商人カリームとバザール露店の立体造形 === */
       const merchantGroup = new THREE.Group();
       merchantGroup.position.set(MERCHANT_POS.x, duneHeightAt(MERCHANT_POS.x, MERCHANT_POS.z), MERCHANT_POS.z - 2.2);
       scene.add(merchantGroup);
@@ -1213,151 +1259,203 @@
         roughness: 0.8
       });
 
-      const carpet = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 4.0), carpetMat);
+      const carpet = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 4.2), carpetMat);
       carpet.rotation.x = -Math.PI / 2;
       carpet.position.set(0, 0.03, 0.25);
       carpet.receiveShadow = true;
       merchantGroup.add(carpet);
 
-      const poleCoords = [[-2.3, -1.6], [2.3, -1.6], [-2.3, 1.6], [2.3, 1.6]];
+      const poleCoords = [[-2.35, -1.6], [2.35, -1.6], [-2.35, 1.6], [2.35, 1.6]];
       poleCoords.forEach(([px, pz]) => {
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, 3.4, 12), poleMat);
-        pole.position.set(px, 1.7, pz);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, 3.45, 14), poleMat);
+        pole.position.set(px, 1.72, pz);
         pole.castShadow = true;
+        pole.receiveShadow = true;
         merchantGroup.add(pole);
-        const brace = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.9, 8), poleMat);
-        brace.position.set(px * 0.86, 2.95, pz);
+
+        const brace = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.95, 10), poleMat);
+        brace.position.set(px * 0.86, 2.98, pz);
         brace.rotation.z = px < 0 ? -0.78 : 0.78;
+        brace.castShadow = true;
         merchantGroup.add(brace);
       });
 
-      const roofGeo = new THREE.PlaneGeometry(5.2, 3.8, 18, 14);
+      const roofGeo = new THREE.PlaneGeometry(5.3, 3.85, 20, 14);
       roofGeo.rotateX(Math.PI / 2);
       const rPos = roofGeo.attributes.position;
       for (let i = 0; i < rPos.count; i++) {
         const rx = rPos.getX(i);
         const rz = rPos.getZ(i);
-        const sag = -Math.sin((rx / 2.6) * Math.PI) * 0.16 - Math.sin((rz / 1.9) * Math.PI) * 0.09;
+        const sag = -Math.sin((rx / 2.65) * Math.PI) * 0.17 - Math.sin((rz / 1.92) * Math.PI) * 0.09;
         rPos.setY(i, sag);
       }
       roofGeo.computeVertexNormals();
       const roofMesh = new THREE.Mesh(roofGeo, tentClothMat);
-      roofMesh.position.set(0, 3.35, 0);
+      roofMesh.position.set(0, 3.38, 0);
       roofMesh.castShadow = true;
       merchantGroup.add(roofMesh);
 
       const fringe = new THREE.Mesh(
-        new THREE.BoxGeometry(5.22, 0.24, 0.05),
-        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.75 })
+        new THREE.BoxGeometry(5.32, 0.24, 0.05),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.72 })
       );
-      fringe.position.set(0, 3.12, 1.88);
+      fringe.position.set(0, 3.14, 1.9);
+      fringe.castShadow = true;
       merchantGroup.add(fringe);
 
       const lanternGroup = new THREE.Group();
-      lanternGroup.position.set(1.35, 2.65, 1.15);
+      lanternGroup.position.set(1.4, 2.65, 1.15);
       const lanternBody = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.11, 0.08, 0.28, 6),
-        new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 1.4 })
+        new THREE.CylinderGeometry(0.12, 0.085, 0.3, 8),
+        new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 1.5 })
       );
       const lanternCap = new THREE.Mesh(
-        new THREE.ConeGeometry(0.15, 0.12, 6),
-        new THREE.MeshStandardMaterial({ color: 0x3b2615, metalness: 0.7 })
+        new THREE.ConeGeometry(0.16, 0.13, 8),
+        new THREE.MeshStandardMaterial({ color: 0x3b2615, metalness: 0.75 })
       );
-      lanternCap.position.y = 0.19;
-      const lanternLight = new THREE.PointLight(0xffb703, 2.2, 8);
+      lanternCap.position.y = 0.2;
+      const lanternLight = new THREE.PointLight(0xffb703, 2.3, 9);
       lanternGroup.add(lanternBody, lanternCap, lanternLight);
       merchantGroup.add(lanternGroup);
 
+      // 商人カリーム本体（立体的なローブ・肩・襟・顔・頭巾・腕）
       const npcGroup = new THREE.Group();
       npcGroup.position.set(0, 0, -0.45);
 
       const robeTex = createWovenClothTex("#f3e8d2", "#b45309", true);
       const robeMat = new THREE.MeshStandardMaterial({ map: robeTex, bumpMap: robeTex, bumpScale: 0.03, roughness: 0.84 });
-      const collarMat = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.72, roughness: 0.28 });
+      const collarMat = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.75, roughness: 0.26 });
       const skinToneMat = new THREE.MeshStandardMaterial({ color: 0x9c5e38, roughness: 0.68 });
       const beardMat = new THREE.MeshStandardMaterial({ color: 0x1c140e, roughness: 0.92 });
 
-      const lowerRobe = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.5, 1.0, 20), robeMat);
-      lowerRobe.position.y = 0.5;
+      const lowerRobe = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.52, 1.02, 22), robeMat);
+      lowerRobe.position.y = 0.51;
       lowerRobe.castShadow = true;
+      lowerRobe.receiveShadow = true;
 
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.31, 0.66, 20), robeMat);
-      torso.position.y = 1.3;
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.31, 0.68, 22), robeMat);
+      torso.position.y = 1.32;
       torso.castShadow = true;
-      const shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.37, 16, 12), robeMat);
-      shoulders.scale.set(1.25, 0.45, 0.75);
-      shoulders.position.y = 1.56;
+      torso.receiveShadow = true;
 
-      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.065, 10, 20), collarMat);
+      const shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.38, 18, 14), robeMat);
+      shoulders.scale.set(1.28, 0.46, 0.78);
+      shoulders.position.y = 1.58;
+      shoulders.castShadow = true;
+
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.068, 12, 22), collarMat);
       collar.rotation.x = Math.PI / 2;
-      collar.position.set(0, 1.6, 0.03);
+      collar.position.set(0, 1.62, 0.03);
+      collar.castShadow = true;
 
       const sash = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.34, 0.35, 0.16, 20),
+        new THREE.CylinderGeometry(0.34, 0.35, 0.16, 22),
         new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.75 })
       );
-      sash.position.y = 1.0;
+      sash.position.y = 1.02;
+      sash.castShadow = true;
 
       const npcArms = [];
       [-1, 1].forEach((side) => {
         const armPivot = new THREE.Group();
-        armPivot.position.set(side * 0.42, 1.48, 0.06);
-        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.125, 0.54, 14), robeMat);
-        arm.position.set(0, -0.22, 0.12);
-        arm.rotation.x = -0.45;
-        arm.castShadow = true;
-        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), skinToneMat);
-        hand.position.set(0, -0.44, 0.26);
-        armPivot.add(arm, hand);
+        armPivot.position.set(side * 0.44, 1.5, 0.05);
+
+        const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.12, 0.3, 14), robeMat);
+        upperArm.position.set(0, -0.14, 0.04);
+        upperArm.rotation.x = -0.25;
+        upperArm.castShadow = true;
+
+        const foreArm = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.11, 0.32, 14), robeMat);
+        foreArm.position.set(0, -0.32, 0.18);
+        foreArm.rotation.x = -0.85;
+        foreArm.castShadow = true;
+
+        const cuffBand = new THREE.Mesh(new THREE.TorusGeometry(0.102, 0.02, 8, 16), collarMat);
+        cuffBand.rotation.x = Math.PI / 2 - 0.85;
+        cuffBand.position.set(0, -0.44, 0.28);
+
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.088, 12, 12), skinToneMat);
+        hand.scale.set(1.0, 0.85, 1.15);
+        hand.position.set(0, -0.48, 0.34);
+        hand.castShadow = true;
+
+        armPivot.add(upperArm, foreArm, cuffBand, hand);
         npcGroup.add(armPivot);
         npcArms.push({ pivot: armPivot, side });
       });
 
       const headGroup = new THREE.Group();
-      headGroup.position.set(0, 1.88, 0);
-      const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 18), skinToneMat);
+      headGroup.position.set(0, 1.9, 0);
+
+      const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.22, 22, 18), skinToneMat);
       cranium.scale.set(0.92, 1.06, 0.96);
       cranium.castShadow = true;
-      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.075, 8), skinToneMat);
+
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.078, 10), skinToneMat);
       nose.rotation.x = Math.PI * 0.45;
       nose.position.set(0, 0, 0.22);
-      const eyeGeo = new THREE.SphereGeometry(0.022, 8, 8);
+      nose.castShadow = true;
+
+      const browGeo = new THREE.BoxGeometry(0.07, 0.018, 0.025);
+      const browL = new THREE.Mesh(browGeo, beardMat);
+      browL.position.set(-0.075, 0.085, 0.2);
+      browL.rotation.z = -0.08;
+      const browR = new THREE.Mesh(browGeo, beardMat);
+      browR.position.set(0.075, 0.085, 0.2);
+      browR.rotation.z = 0.08;
+
+      const eyeGeo = new THREE.SphereGeometry(0.022, 10, 10);
       const eyeL = new THREE.Mesh(eyeGeo, beardMat);
-      eyeL.position.set(-0.075, 0.05, 0.19);
+      eyeL.position.set(-0.075, 0.05, 0.195);
       const eyeR = new THREE.Mesh(eyeGeo, beardMat);
-      eyeR.position.set(0.075, 0.05, 0.19);
-      const beard = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.18, 10), beardMat);
+      eyeR.position.set(0.075, 0.05, 0.195);
+
+      const mustache = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.028, 0.04), beardMat);
+      mustache.position.set(0, -0.065, 0.21);
+
+      const beard = new THREE.Mesh(new THREE.ConeGeometry(0.115, 0.19, 12), beardMat);
       beard.rotation.x = Math.PI;
-      beard.position.set(0, -0.18, 0.14);
+      beard.position.set(0, -0.19, 0.14);
+      beard.castShadow = true;
 
-      const turbanMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.72 });
-      const turbanBase = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.085, 12, 24), turbanMat);
-      turbanBase.rotation.x = Math.PI / 2;
-      turbanBase.position.y = 0.14;
-      const turbanTop = new THREE.Mesh(new THREE.SphereGeometry(0.21, 16, 12), turbanMat);
-      turbanTop.scale.set(1.0, 0.7, 1.0);
-      turbanTop.position.y = 0.18;
+      const turbanMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.7 });
+      const turbanRoll1 = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.075, 12, 24), turbanMat);
+      turbanRoll1.rotation.x = Math.PI / 2;
+      turbanRoll1.position.y = 0.13;
+      turbanRoll1.castShadow = true;
+
+      const turbanRoll2 = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.068, 12, 22), turbanMat);
+      turbanRoll2.rotation.x = Math.PI / 2 - 0.18;
+      turbanRoll2.position.set(0, 0.2, -0.02);
+      turbanRoll2.castShadow = true;
+
       const jewel = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.045, 0),
-        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.7 })
+        new THREE.OctahedronGeometry(0.048, 0),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.75 })
       );
-      jewel.position.set(0, 0.18, 0.26);
+      jewel.position.set(0, 0.17, 0.26);
 
-      headGroup.add(cranium, nose, eyeL, eyeR, beard, turbanBase, turbanTop, jewel);
+      headGroup.add(cranium, nose, browL, browR, eyeL, eyeR, mustache, beard, turbanRoll1, turbanRoll2, jewel);
       npcGroup.add(lowerRobe, torso, shoulders, collar, sash, headGroup);
       merchantGroup.add(npcGroup);
 
+      // 露店カウンター＆小物（カーブ壺・装飾木箱・香辛料の山・天秤）
       const counterGroup = new THREE.Group();
       counterGroup.position.set(0, 0, 0.85);
-      const topBoard = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.14, 0.96), poleMat);
+
+      const topBoard = new THREE.Mesh(new THREE.BoxGeometry(3.7, 0.15, 1.02), poleMat);
       topBoard.position.y = 0.84;
       topBoard.castShadow = true;
       topBoard.receiveShadow = true;
-      const frontApron = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.74, 0.78), poleMat);
+
+      const frontApron = new THREE.Mesh(new THREE.BoxGeometry(3.46, 0.74, 0.8), poleMat);
       frontApron.position.y = 0.4;
       frontApron.castShadow = true;
-      const clothDrape = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.65, 0.82), carpetMat);
+      frontApron.receiveShadow = true;
+
+      const clothDrape = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.68, 0.84), carpetMat);
       clothDrape.position.set(0, 0.56, 0.02);
+      clothDrape.castShadow = true;
 
       const potteryMat = new THREE.MeshStandardMaterial({
         map: createPotteryTex(),
@@ -1365,26 +1463,53 @@
         bumpScale: 0.03,
         roughness: 0.42
       });
-      const amphoraBody = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 14), potteryMat);
-      amphoraBody.scale.set(1.0, 1.35, 1.0);
-      amphoraBody.position.set(-1.18, 1.2, 0.02);
+      const amphoraBody = new THREE.Mesh(new THREE.SphereGeometry(0.25, 20, 16), potteryMat);
+      amphoraBody.scale.set(1.0, 1.38, 1.0);
+      amphoraBody.position.set(-1.22, 1.22, 0.02);
       amphoraBody.castShadow = true;
-      const amphoraNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.26, 16), potteryMat);
-      amphoraNeck.position.set(-1.18, 1.56, 0.02);
-      const handleGeo = new THREE.TorusGeometry(0.11, 0.022, 8, 14);
+
+      const amphoraNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.135, 0.26, 16), potteryMat);
+      amphoraNeck.position.set(-1.22, 1.58, 0.02);
+      amphoraNeck.castShadow = true;
+
+      const handleGeo = new THREE.TorusGeometry(0.115, 0.022, 8, 14);
       const hL = new THREE.Mesh(handleGeo, potteryMat);
-      hL.position.set(-1.37, 1.36, 0.02);
+      hL.position.set(-1.42, 1.38, 0.02);
       const hR = new THREE.Mesh(handleGeo, potteryMat);
-      hR.position.set(-0.99, 1.36, 0.02);
+      hR.position.set(-1.02, 1.38, 0.02);
 
+      // 香辛料の山
+      const spiceMound = new THREE.Mesh(
+        new THREE.ConeGeometry(0.26, 0.24, 16),
+        new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.88 })
+      );
+      spiceMound.position.set(-0.42, 1.03, 0.12);
+      spiceMound.castShadow = true;
+
+      // 天秤
+      const scaleMat = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.78, roughness: 0.25 });
+      const scalePost = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.42, 10), scaleMat);
+      scalePost.position.set(0.32, 1.12, 0.06);
+      scalePost.castShadow = true;
+      const scaleBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.46, 8), scaleMat);
+      scaleBeam.rotation.z = Math.PI / 2;
+      scaleBeam.position.set(0.32, 1.32, 0.06);
+
+      // 装飾木箱
       const chestMat = new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.35, roughness: 0.48 });
-      const treasureChest = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.36, 0.46), chestMat);
-      treasureChest.position.set(1.08, 1.09, 0.04);
+      const treasureChest = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.38, 0.48), chestMat);
+      treasureChest.position.set(1.15, 1.1, 0.04);
       treasureChest.castShadow = true;
-      const chestBand = new THREE.Mesh(new THREE.BoxGeometry(0.71, 0.06, 0.49), collarMat);
-      chestBand.position.set(1.08, 1.22, 0.04);
 
-      counterGroup.add(topBoard, frontApron, clothDrape, amphoraBody, amphoraNeck, hL, hR, treasureChest, chestBand);
+      const chestBand = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.06, 0.51), collarMat);
+      chestBand.position.set(1.15, 1.24, 0.04);
+
+      counterGroup.add(
+        topBoard, frontApron, clothDrape,
+        amphoraBody, amphoraNeck, hL, hR,
+        spiceMound, scalePost, scaleBeam,
+        treasureChest, chestBand
+      );
       merchantGroup.add(counterGroup);
 
       /* 12本の黄金の針 */
@@ -1615,7 +1740,7 @@
       function openMerchant() {
         document.getElementById("merchantLine").textContent =
           st.bagSand > 0
-            ? `「おお、${st.bagSand.toLocaleString()}粒の砂を持ってきたな！ ここで換金し、道具を鍛えてやろう」`
+            ? `「おお、${st.bagSand.toLocaleString()}粒の砂を持ってきたな！ いい値で買おう」`
             : "「砂漠の砂を袋に詰めておいで。道具の強化もここで引き受けるぞ」";
         document.getElementById("merchantModal").classList.add("open");
         syncUI();
@@ -1790,7 +1915,7 @@
         npcArms.forEach((a) => {
           a.pivot.rotation.z = a.side * (0.15 + Math.sin(now * 0.003 + a.side) * 0.06);
         });
-        lanternLight.intensity = 2.0 + Math.sin(now * 0.007) * 0.25;
+        lanternLight.intensity = 2.1 + Math.sin(now * 0.007) * 0.25;
 
         if (reachAnim > 0) reachAnim = Math.max(0, reachAnim - dt * 6.5);
         const arc = Math.sin(reachAnim * Math.PI);
