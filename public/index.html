@@ -6,16 +6,17 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#1b120a" />
-  <title>SAND VOLUME 3D — 砂の体積を減らし続ける</title>
+  <title>SAND VOLUME 3D — 砂漠の商人と100万粒の砂</title>
   <style>
     :root {
       --bg-base: #191109;
-      --panel-bg: rgba(18, 12, 7, 0.84);
-      --panel-surface: rgba(36, 25, 14, 0.74);
+      --panel-bg: rgba(18, 12, 7, 0.86);
+      --panel-surface: rgba(38, 26, 14, 0.78);
       --gold: #fde047;
       --amber: #f59e0b;
-      --brass-dim: rgba(245, 158, 11, 0.36);
+      --brass-dim: rgba(245, 158, 11, 0.38);
       --cyan: #38bdf8;
+      --emerald: #34d399;
       --rose: #fb7185;
       --text-hi: #fffbeb;
       --text-lo: #d6c5ad;
@@ -87,7 +88,7 @@
       left: 0;
       right: 0;
       padding: calc(env(safe-area-inset-top) + 8px) 10px 8px;
-      background: linear-gradient(180deg, rgba(12, 8, 4, 0.86) 0%, rgba(12, 8, 4, 0) 100%);
+      background: linear-gradient(180deg, rgba(12, 8, 4, 0.88) 0%, rgba(12, 8, 4, 0) 100%);
       display: flex;
       flex-direction: column;
       gap: 5px;
@@ -110,7 +111,7 @@
       border-radius: 10px;
       padding: 4px 10px;
       pointer-events: auto;
-      min-width: 88px;
+      min-width: 92px;
     }
 
     .funds-lbl {
@@ -184,21 +185,47 @@
     .sub-pill-row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 6px;
     }
 
     .meta-pill {
       background: var(--panel-bg);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 7px;
-      padding: 2px 8px;
-      font-size: 9px;
+      padding: 3px 8px;
+      font-size: 9.5px;
       font-weight: 800;
       color: var(--text-lo);
       font-variant-numeric: tabular-nums;
     }
 
     .meta-pill strong { color: var(--gold); }
+    .meta-pill.bag strong { color: var(--emerald); }
+
+    /* 商人接近プロンプト（中央上部） */
+    .talk-prompt {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 84px);
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(146, 64, 14, 0.95), rgba(180, 83, 9, 0.95));
+      border: 1.5px solid var(--gold);
+      color: #fffbeb;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+      display: none;
+      z-index: 28;
+      white-space: nowrap;
+    }
+
+    .talk-prompt.visible {
+      display: block;
+    }
 
     .float-layer {
       position: fixed;
@@ -224,12 +251,13 @@
       100% { opacity: 0; transform: translate(-50%, -42px); }
     }
 
+    /* 左下移動スティック */
     .joy-base {
       position: fixed;
       left: 16px;
-      bottom: calc(env(safe-area-inset-bottom) + 98px);
-      width: 104px;
-      height: 104px;
+      bottom: calc(env(safe-area-inset-bottom) + 24px);
+      width: 108px;
+      height: 108px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.06);
       border: 1.5px solid rgba(250, 204, 21, 0.36);
@@ -241,27 +269,28 @@
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 42px;
-      height: 42px;
-      margin-left: -21px;
-      margin-top: -21px;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      margin-top: -22px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #fef08a, #d97706);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
       pointer-events: none;
     }
 
+    /* 右下「摘む / 集める」ボタン */
     .pick-btn {
       position: fixed;
       right: 16px;
-      bottom: calc(env(safe-area-inset-bottom) + 98px);
-      width: 98px;
-      height: 98px;
+      bottom: calc(env(safe-area-inset-bottom) + 24px);
+      width: 102px;
+      height: 102px;
       border-radius: 50%;
       border: 2px solid #fef08a;
       background: radial-gradient(circle at 35% 30%, #f59e0b, #92400e);
       color: #fff;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 900;
       display: flex;
       flex-direction: column;
@@ -280,55 +309,9 @@
       border-color: #fff;
     }
 
-    .dock {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 7px 8px calc(env(safe-area-inset-bottom) + 8px);
-      background: rgba(13, 9, 5, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid var(--brass-dim);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
-      z-index: 30;
-    }
-
-    .slot {
-      background: var(--panel-surface);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      border-radius: 10px;
-      padding: 6px 2px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      cursor: pointer;
-    }
-
-    .slot.can {
-      border-color: var(--gold);
-      background: rgba(250, 204, 21, 0.16);
-    }
-
-    .slot.off { opacity: 0.44; }
-    .s-t { font-size: 9px; font-weight: 800; color: var(--text-lo); }
-    .s-v { font-size: 10px; font-weight: 900; color: var(--text-hi); font-variant-numeric: tabular-nums; }
-    .s-c {
-      font-size: 9px;
-      font-weight: 900;
-      color: var(--gold);
-      background: rgba(0, 0, 0, 0.55);
-      padding: 1px 6px;
-      border-radius: 999px;
-      font-variant-numeric: tabular-nums;
-    }
-
     .toast {
       position: fixed;
-      top: calc(env(safe-area-inset-top) + 84px);
+      top: calc(env(safe-area-inset-top) + 124px);
       left: 50%;
       transform: translateX(-50%);
       background: rgba(15, 10, 5, 0.95);
@@ -347,14 +330,17 @@
 
     .toast.show { opacity: 1; }
 
+    /* エジプト商人モーダル */
     .modal-bg {
       position: fixed;
       inset: 0;
       background: rgba(5, 3, 2, 0.86);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
       z-index: 60;
     }
 
@@ -362,13 +348,134 @@
 
     .modal-card {
       width: 100%;
-      max-width: 400px;
-      background: #19110a;
-      border: 1px solid var(--gold);
+      max-width: 410px;
+      background: #1a120a;
+      border: 1.5px solid var(--gold);
       border-radius: 16px;
-      padding: 18px;
-      max-height: 85dvh;
+      padding: 16px;
+      max-height: 86dvh;
       overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+
+    .merchant-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(250, 204, 21, 0.22);
+    }
+
+    .merchant-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #f59e0b);
+      border: 1.5px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .merchant-name {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .merchant-line {
+      font-size: 11px;
+      color: var(--text-lo);
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+
+    .sell-banner {
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .sell-info-t {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #a7f3d0;
+    }
+
+    .sell-info-v {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sell-btn {
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid #fef08a;
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sell-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .shop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .shop-row {
+      background: var(--panel-surface);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .shop-row.can {
+      border-color: var(--gold);
+      background: rgba(250, 204, 21, 0.14);
+    }
+
+    .shop-row.off {
+      opacity: 0.45;
+    }
+
+    .shop-left-t { font-size: 12px; font-weight: 900; color: var(--text-hi); }
+    .shop-left-s { font-size: 10px; color: var(--text-lo); margin-top: 1px; }
+
+    .shop-cost-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      font-size: 10.5px;
+      font-weight: 900;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .modal-h { margin: 0 0 10px; font-size: 15.5px; font-weight: 900; color: var(--gold); }
@@ -380,7 +487,6 @@
       padding: 8px 10px;
       margin-bottom: 7px;
       font-size: 11px;
-      line-height: 1.45;
     }
     .note-box.got { border-color: rgba(250, 204, 21, 0.45); background: rgba(250, 204, 21, 0.08); }
     .m-row { display: flex; gap: 8px; }
@@ -403,6 +509,7 @@
   <div id="viewport"></div>
   <div class="reticle" id="reticle"></div>
   <div class="float-layer" id="floatLayer"></div>
+  <button class="talk-prompt" type="button" id="talkPrompt">🏺 砂漠の商人「カリーム」に話しかける</button>
   <div class="toast" id="toast">通知</div>
 
   <header class="top-hud">
@@ -430,8 +537,8 @@
     </div>
 
     <div class="sub-pill-row">
-      <div class="meta-pill">第<strong id="cycleNum">1</strong>砂漠 (単価倍率 <strong id="multNum">×1.0</strong>)</div>
-      <div class="meta-pill">累計回収: <strong id="totalPicked">0</strong> 粒</div>
+      <div class="meta-pill bag">袋の砂: <strong id="bagSandVal">0</strong> 粒</div>
+      <div class="meta-pill">商人露店: <strong>中央のテント前</strong></div>
     </div>
   </header>
 
@@ -445,43 +552,80 @@
     <span id="pickRate" style="font-size:9px;opacity:0.92;">1粒ずつ</span>
   </button>
 
-  <nav class="dock">
-    <div class="slot" id="sTool">
-      <div class="s-t">手元の道具</div>
-      <div class="s-v" id="vTool">素手</div>
-      <div class="s-c" id="cTool">¥30</div>
-    </div>
-    <div class="slot" id="sRadius">
-      <div class="s-t">摘み範囲</div>
-      <div class="s-v" id="vRadius">1.1m</div>
-      <div class="s-c" id="cRadius">¥50</div>
-    </div>
-    <div class="slot" id="sSpeed">
-      <div class="s-t">歩行速度</div>
-      <div class="s-v" id="vSpeed">Lv.1</div>
-      <div class="s-c" id="cSpeed">¥40</div>
-    </div>
-    <div class="slot" id="sHelper">
-      <div class="s-t">自動回収</div>
-      <div class="s-v" id="vHelper">0人</div>
-      <div class="s-c" id="cHelper">¥120</div>
-    </div>
-    <div class="slot" id="sValue">
-      <div class="s-t">砂粒単価</div>
-      <div class="s-v" id="vValue">¥1/粒</div>
-      <div class="s-c" id="cValue">¥35</div>
-    </div>
-  </nav>
+  <!-- エジプト商人との取引・強化モーダル -->
+  <div class="modal-bg" id="merchantModal">
+    <div class="modal-card">
+      <div class="merchant-head">
+        <div class="merchant-avatar">👳🏽‍♂️</div>
+        <div>
+          <div class="merchant-name">砂漠の商人 カリーム</div>
+          <div class="merchant-line" id="merchantLine">「砂粒を集めてきたか？ ここで換金し、道具を鍛えてやろう」</div>
+        </div>
+      </div>
 
+      <div class="sell-banner">
+        <div>
+          <div class="sell-info-t" id="sellDetailText">袋の砂: 0 粒 (単価 ¥1/粒)</div>
+          <div class="sell-info-v" id="sellEstimateVal">換金額: ¥0</div>
+        </div>
+        <button class="sell-btn" type="button" id="sellSandBtn">砂を売る</button>
+      </div>
+
+      <div class="shop-list">
+        <div class="shop-row" id="rowTool">
+          <div>
+            <div class="shop-left-t" id="tTitle">手元の道具: 素手</div>
+            <div class="shop-left-s" id="tSub">1回に 1 粒ずつ回収</div>
+          </div>
+          <div class="shop-cost-pill" id="tCost">¥30</div>
+        </div>
+        <div class="shop-row" id="rowRadius">
+          <div>
+            <div class="shop-left-t" id="rTitle">摘み範囲: 1.1m</div>
+            <div class="shop-left-s">一度に砂の体積を削る広さ</div>
+          </div>
+          <div class="shop-cost-pill" id="rCost">¥50</div>
+        </div>
+        <div class="shop-row" id="rowSpeed">
+          <div>
+            <div class="shop-left-t" id="sTitle">歩行速度: Lv.1</div>
+            <div class="shop-left-s">砂丘や岩場を移動する速さ</div>
+          </div>
+          <div class="shop-cost-pill" id="sCost">¥40</div>
+        </div>
+        <div class="shop-row" id="rowHelper">
+          <div>
+            <div class="shop-left-t" id="hTitle">自動回収: 0人</div>
+            <div class="shop-left-s">周囲の砂を自動で袋に集める</div>
+          </div>
+          <div class="shop-cost-pill" id="hCost">¥120</div>
+        </div>
+        <div class="shop-row" id="rowValue">
+          <div>
+            <div class="shop-left-t" id="vTitle">砂粒単価: ¥1/粒</div>
+            <div class="shop-left-s">商人が買い取る砂粒の価値</div>
+          </div>
+          <div class="shop-cost-pill" id="vCost">¥35</div>
+        </div>
+      </div>
+
+      <div class="m-row">
+        <button class="m-btn" type="button" id="closeMerchantBtn">露店を離れる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12本の黄金の針モーダル -->
   <div class="modal-bg" id="needleModal">
     <div class="modal-card">
       <h3 class="modal-h">🪡 砂漠に埋もれた12本の黄金の針</h3>
-      <div class="modal-p">砂の体積を削って薄くするほど露出します。1本回収ごとに砂粒単価が永続 +25%。</div>
+      <div class="modal-p">砂丘の体積を削って薄くするほど露出します。1本回収ごとに砂粒単価が永続 +25%。</div>
       <div id="needleList"></div>
       <div class="m-row"><button class="m-btn" type="button" id="closeNeedleBtn">閉じる</button></div>
     </div>
   </div>
 
+  <!-- クリアモーダル -->
   <div class="modal-bg" id="clearModal">
     <div class="modal-card">
       <h3 class="modal-h">🏆 100万粒の砂の体積を削りきった！</h3>
@@ -490,13 +634,13 @@
     </div>
   </div>
 
+  <!-- ヘルプモーダル -->
   <div class="modal-bg" id="helpModal">
     <div class="modal-card">
-      <h3 class="modal-h">SAND VOLUME 3D 遊び方</h3>
+      <h3 class="modal-h">遊び方</h3>
       <div class="modal-p">
-        ・<strong>画面ドラッグ</strong>で視点回転、<strong>砂面タップ</strong>または<strong>右下の「✋ 摘む」ボタン（長押し可）</strong>で砂を削り取ります。<br>
-        ・拾った粒数に応じて<strong>砂漠全体の体積・厚みが微量ずつ凹み</strong>、下にある12本の黄金の針が顔を出します。<br>
-        ・<strong>手元の道具（素手→木スプーン→鉄スコップ→篩→吸引機→サイクロン機→黄金ノズル）</strong>を進化させて一気に削りましょう。
+        ・<strong>画面ドラッグ</strong>で視点回転、<strong>砂面タップ</strong>または<strong>右下の「✋ 摘む」ボタン（長押し可）</strong>で砂を削り、袋に集めます。<br>
+        ・集めた砂の売却や道具の強化は、中央テント前にいる<strong>エジプト商人「カリーム」</strong>に近づいて話しかけると行えます。
       </div>
       <div class="m-row">
         <button class="m-btn danger" type="button" id="resetBtn">初期化</button>
@@ -516,11 +660,14 @@
         return;
       }
 
-      const SAVE_KEY = "sand_volume_3d_v1";
+      const SAVE_KEY = "sand_volume_merchant_3d_v1";
       const TOTAL_VIRTUAL_SAND = 1000000;
-      const DESERT_RADIUS = 56;
-      const GRID_SEG = 96;
+      const DESERT_RADIUS = 58;
+      const GRID_SEG = 104;
       const NEEDLE_TOTAL = 12;
+
+      const MERCHANT_POS = { x: 0, z: 0 };
+      const TALK_DISTANCE = 6.2;
 
       const TOOLS = [
         { name: "素手", emoji: "✋", grab: 1, radius: 1.1 },
@@ -549,6 +696,7 @@
           cycle,
           permMult,
           money: 0,
+          bagSand: 0,
           remainingSand: TOTAL_VIRTUAL_SAND,
           lifetimePicked: 0,
           toolLv: 0,
@@ -597,6 +745,10 @@
             const j = 0.9 + Math.random() * 0.2;
             tone(560 * j, 880 * j, 0.036, "sine", 0.042);
           },
+          sell() {
+            tone(523.25, 783.99, 0.1, "triangle", 0.09);
+            setTimeout(() => tone(783.99, 1046.5, 0.14, "sine", 0.08), 65);
+          },
           needle() {
             tone(660, 1320, 0.2, "triangle", 0.11);
             setTimeout(() => tone(990, 1980, 0.24, "sine", 0.1), 80);
@@ -619,6 +771,7 @@
           b.cycle = Math.max(1, Math.floor(safeNum(p.cycle, 1, 1)));
           b.permMult = safeNum(p.permMult, 1.0, 1.0);
           b.money = safeNum(p.money, 0, 0);
+          b.bagSand = Math.floor(safeNum(p.bagSand, 0, 0));
           b.remainingSand = Math.min(TOTAL_VIRTUAL_SAND, safeNum(p.remainingSand, TOTAL_VIRTUAL_SAND, 0));
           b.lifetimePicked = Math.floor(safeNum(p.lifetimePicked, 0, 0));
           b.toolLv = Math.min(TOOLS.length - 1, Math.floor(safeNum(p.toolLv, 0, 0)));
@@ -656,10 +809,10 @@
       function curTool() { return TOOLS[Math.min(TOOLS.length - 1, st.toolLv)]; }
       function grabAmount() { return curTool().grab; }
       function grabRadius() { return curTool().radius + (st.radiusLv - 1) * 0.35; }
-      function walkSpeed() { return 8.2 + (st.speedLv - 1) * 1.3; }
+      function walkSpeed() { return 8.4 + (st.speedLv - 1) * 1.3; }
       function unitPrice() {
         const needleBoost = 1 + st.foundIds.length * 0.25;
-        return Math.max(1, Math.floor((1 + (st.valueLv - 1) * 1.1) * st.permMult * needleBoost));
+        return Math.max(1, Math.floor((1 + (st.valueLv - 1) * 1.15) * st.permMult * needleBoost));
       }
 
       function costTool() { return st.toolLv >= TOOLS.length - 1 ? Infinity : Math.floor(30 * Math.pow(4.2, st.toolLv)); }
@@ -668,11 +821,11 @@
       function costHelper() { return Math.floor(120 * Math.pow(1.65, st.helperCount)); }
       function costValue() { return Math.floor(35 * Math.pow(1.48, st.valueLv - 1)); }
 
-      /* Three.js 砂の体積メッシュ＆シーン構築 */
+      /* Three.js 砂漠地形＆エジプト商人NPC構築 */
       const container = document.getElementById("viewport");
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0xe6b97a);
-      scene.fog = new THREE.FogExp2(0xe2b06f, 0.0115);
+      scene.fog = new THREE.FogExp2(0xe2b06f, 0.011);
 
       const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.05, 220);
       camera.rotation.order = "YXZ";
@@ -719,28 +872,34 @@
       bedrock.position.y = -0.15;
       scene.add(bedrock);
 
-      // 砂漠全体の「砂の体積」を表す変形可能ハイトマップメッシュ
-      // PlaneGeometryの頂点Z（回転後Y）を、拾った粒数に応じて微量ずつ凹ませる
+      // 砂丘の稜線＆起伏を持つ砂漠ハイトマップ
       const sandGeo = new THREE.PlaneGeometry(DESERT_RADIUS * 2, DESERT_RADIUS * 2, GRID_SEG, GRID_SEG);
       const posAttr = sandGeo.attributes.position;
-      const baseHeights = new Float32Array(posAttr.count);
+
+      function duneHeightAt(wx, wz) {
+        // 商人露店付近（中心）は平らな交易広場にする
+        const distCenter = Math.hypot(wx - MERCHANT_POS.x, wz - MERCHANT_POS.z);
+        const flatFactor = Math.min(1, Math.max(0, (distCenter - 5.5) / 8.0));
+
+        // 風紋と砂丘の尾根（非対称な波形で砂丘らしい稜線を作る）
+        const ridge1 = Math.sin(wx * 0.085 + wz * 0.045) * 1.15;
+        const ridge2 = Math.cos(wx * 0.04 - wz * 0.095) * 0.85;
+        const ripple = Math.sin(wx * 0.24 + ridge1 * 1.6) * 0.14;
+        return Math.max(0.06, (0.75 + ridge1 + ridge2 + ripple) * flatFactor + 0.18 * (1 - flatFactor));
+      }
 
       function resetSandHeights() {
         for (let i = 0; i < posAttr.count; i++) {
-          const x = posAttr.getX(i);
-          const y = posAttr.getY(i);
-          const wave = Math.sin(x * 0.11) * Math.cos(y * 0.11) * 0.55 + Math.cos(x * 0.23 - y * 0.19) * 0.18;
-          const h = Math.max(0.05, 0.65 + wave);
-          baseHeights[i] = h;
-          posAttr.setZ(i, h);
+          const vx = posAttr.getX(i);
+          const vz = -posAttr.getY(i);
+          posAttr.setZ(i, duneHeightAt(vx, vz));
         }
         posAttr.needsUpdate = true;
         sandGeo.computeVertexNormals();
       }
       resetSandHeights();
 
-      // 細かい砂粒質感のバンプ＆カラーテクスチャ
-      function createSandGrainTex() {
+      function createSandTex() {
         const sz = 256;
         const cv = document.createElement("canvas");
         cv.width = sz; cv.height = sz;
@@ -750,9 +909,9 @@
           for (let x = 0; x < sz; x++) {
             const idx = (y * sz + x) * 4;
             const n = Math.abs((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1);
-            const rip = Math.sin((y / sz * 24 + Math.sin(x / sz * Math.PI * 3) * 0.5) * Math.PI * 2) * 0.5 + 0.5;
-            const t = rip * 0.6 + n * 0.4;
-            img.data[idx] = Math.min(255, Math.floor(204 + t * 40));
+            const rip = Math.sin((y / sz * 26 + Math.sin(x / sz * Math.PI * 3) * 0.5) * Math.PI * 2) * 0.5 + 0.5;
+            const t = rip * 0.65 + n * 0.35;
+            img.data[idx] = Math.min(255, Math.floor(204 + t * 42));
             img.data[idx + 1] = Math.min(255, Math.floor(148 + t * 38));
             img.data[idx + 2] = Math.min(255, Math.floor(78 + t * 28));
             img.data[idx + 3] = 255;
@@ -761,25 +920,115 @@
         cx.putImageData(img, 0, 0);
         const tex = new THREE.CanvasTexture(cv);
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(28, 28);
+        tex.repeat.set(30, 30);
         tex.colorSpace = THREE.SRGBColorSpace;
         return tex;
       }
 
-      const sandTex = createSandGrainTex();
+      const sandTex = createSandTex();
       const sandMesh = new THREE.Mesh(
         sandGeo,
         new THREE.MeshStandardMaterial({
           map: sandTex,
           bumpMap: sandTex,
-          bumpScale: 0.1,
+          bumpScale: 0.11,
           roughness: 0.9
         })
       );
       sandMesh.rotation.x = -Math.PI / 2;
       scene.add(sandMesh);
 
-      // 12本の「黄金の針」（砂の体積が薄くなるにつれて露出）
+      // 砂漠の地形特徴：風化した岩場＆古代の石柱群
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0x7c5838, roughness: 0.88 });
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0x9c7a54, roughness: 0.82 });
+
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2 + 0.2;
+        const dist = 16 + (i % 3) * 12;
+        const rx = Math.cos(ang) * dist;
+        const rz = Math.sin(ang) * dist;
+        const ry = duneHeightAt(rx, rz);
+
+        if (i % 3 === 0) {
+          // 風化した古代石柱
+          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 5.5 + (i % 2) * 2, 10), pillarMat);
+          col.position.set(rx, ry + 2.2, rz);
+          col.rotation.z = (i % 2 === 0 ? 1 : -1) * 0.06;
+          scene.add(col);
+        } else {
+          // 砂丘に突き出た砂岩の岩塊
+          const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4 + (i % 3) * 0.7, 1), rockMat);
+          boulder.scale.set(1.3, 0.72, 1.1);
+          boulder.position.set(rx, ry + 0.3, rz);
+          boulder.rotation.y = ang;
+          scene.add(boulder);
+        }
+      }
+
+      /* エジプト商人NPC「カリーム」と日除け露店（中央付近） */
+      const merchantGroup = new THREE.Group();
+      merchantGroup.position.set(MERCHANT_POS.x, duneHeightAt(MERCHANT_POS.x, MERCHANT_POS.z), MERCHANT_POS.z - 2.2);
+      scene.add(merchantGroup);
+
+      // 4本の柱と縞模様の日除けキャノピー
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0x5c3a1e, roughness: 0.8 });
+      const canopyMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.7, side: THREE.DoubleSide });
+      const stripeMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.7, side: THREE.DoubleSide });
+
+      const poleCoords = [[-2.1, -1.5], [2.1, -1.5], [-2.1, 1.5], [2.1, 1.5]];
+      poleCoords.forEach(([px, pz]) => {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.2, 8), poleMat);
+        pole.position.set(px, 1.6, pz);
+        merchantGroup.add(pole);
+      });
+
+      const roofBase = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.14, 3.4), canopyMat);
+      roofBase.position.set(0, 3.22, 0);
+      merchantGroup.add(roofBase);
+
+      for (let s = -1; s <= 1; s++) {
+        const band = new THREE.Mesh(new THREE.BoxGeometry(4.64, 0.16, 0.55), stripeMat);
+        band.position.set(0, 3.22, s * 1.05);
+        merchantGroup.add(band);
+      }
+
+      // 商人キャラクター本体（ローブ・ネメス風頭飾り・顔）
+      const npcGroup = new THREE.Group();
+      npcGroup.position.set(0, 0, -0.5);
+      const robe = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.42, 0.62, 1.55, 14),
+        new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.8 })
+      );
+      robe.position.y = 0.78;
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 14, 12),
+        new THREE.MeshStandardMaterial({ color: 0x9a5b34, roughness: 0.7 })
+      );
+      head.position.y = 1.78;
+      const headdress = new THREE.Mesh(
+        new THREE.BoxGeometry(0.62, 0.34, 0.42),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.5, roughness: 0.35 })
+      );
+      headdress.position.set(0, 1.88, -0.04);
+      npcGroup.add(robe, head, headdress);
+      merchantGroup.add(npcGroup);
+
+      // 露店前の商品台（壺と金貨箱）
+      const counter = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.85, 0.8), poleMat);
+      counter.position.set(0, 0.42, 0.85);
+      const jar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.22, 0.28, 0.55, 12),
+        new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.6 })
+      );
+      jar.position.set(-0.9, 1.12, 0.85);
+      const chest = new THREE.Mesh(
+        new THREE.BoxGeometry(0.65, 0.4, 0.45),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8, roughness: 0.2 })
+      );
+      chest.position.set(0.85, 1.05, 0.85);
+      merchantGroup.add(counter, jar, chest);
+
+      // 12本の黄金の針
       const needles = [];
       const needleGeo = new THREE.CylinderGeometry(0.02, 0.004, 1.05, 8);
       const needleMat = new THREE.MeshStandardMaterial({
@@ -787,7 +1036,7 @@
       });
       for (let i = 0; i < NEEDLE_TOTAL; i++) {
         const ang = (i / NEEDLE_TOTAL) * Math.PI * 2 + 0.3;
-        const dist = 6 + i * 3.8;
+        const dist = 9 + i * 3.8;
         const m = new THREE.Mesh(needleGeo, needleMat);
         m.position.set(Math.cos(ang) * dist, 0.25, Math.sin(ang) * dist);
         m.rotation.z = 0.28;
@@ -820,16 +1069,13 @@
         fingers.push(fg);
       }
 
-      /* 拾った粒数に応じて砂の体積（頂点高さ）を微量ずつ凹ませる */
       function deformSandVolume(centerX, centerZ, radius, removedCount) {
-        // 拾った粒数に応じたごくわずかな凹み量（体積減少の表現）
         const depthDelta = Math.min(0.18, Math.max(0.0012, (removedCount / TOTAL_VIRTUAL_SAND) * 35));
         const rOuter = radius + 1.2;
         const rSq = rOuter * rOuter;
         let touched = false;
 
         for (let i = 0; i < posAttr.count; i++) {
-          // PlaneGeometryは rotation.x = -Math.PI/2 なので、ワールドZは -posAttr.getY(i)
           const vx = posAttr.getX(i);
           const vz = -posAttr.getY(i);
           const dx = vx - centerX;
@@ -864,14 +1110,12 @@
         const take = Math.min(st.remainingSand, grabAmount());
         st.remainingSand -= take;
         st.lifetimePicked += take;
-        const earned = take * unitPrice();
-        st.money += earned;
+        st.bagSand += take;
         reachAnim = 1.0;
 
         deformSandVolume(hitPt.x, hitPt.z, grabRadius(), take);
-
         SFX.pick();
-        floatPop(`+${fmtYen(earned)} (${take.toLocaleString()}粒)`);
+        floatPop(`袋に +${take.toLocaleString()} 粒`);
 
         const r = grabRadius();
         needles.forEach((nd) => {
@@ -883,7 +1127,7 @@
             const bonus = Math.floor(300 * st.foundIds.length * st.permMult);
             st.money += bonus;
             SFX.needle();
-            toast(`🪡 黄金の針 #${nd.id + 1} 発見！ +${fmtYen(bonus)}`);
+            toast(`🪡 黄金の針 #${nd.id + 1} 発見！直換金 +${fmtYen(bonus)}`);
           }
         });
 
@@ -894,11 +1138,15 @@
         syncUI();
       }
 
-      const playerPos = new THREE.Vector3(0, 1.85, 10);
-      let yaw = 0; let pitch = -0.34;
+      const playerPos = new THREE.Vector3(0, 2.2, 5.5);
+      let yaw = 0; let pitch = -0.22;
       let joy = { x: 0, y: 0 };
       const keys = {};
-      window.addEventListener("keydown", (e) => { keys[e.code] = true; if (e.code === "Space") harvest(0, 0.05); });
+      window.addEventListener("keydown", (e) => {
+        keys[e.code] = true;
+        if (e.code === "Space") harvest(0, 0.05);
+        if (e.code === "KeyE" && isNearMerchant()) openMerchant();
+      });
       window.addEventListener("keyup", (e) => { keys[e.code] = false; });
 
       const joyBase = document.getElementById("joyBase");
@@ -947,16 +1195,57 @@
       pickBtn.addEventListener("pointercancel", stopHold);
       pickBtn.addEventListener("pointerleave", stopHold);
 
-      function buy(costFn, fn) {
-        const c = costFn();
-        if (!Number.isFinite(c) || st.money < c) return;
-        st.money -= c; fn(); SFX.buy(); save(); syncUI();
+      function isNearMerchant() {
+        const d = Math.hypot(playerPos.x - merchantGroup.position.x, playerPos.z - merchantGroup.position.z);
+        return d <= TALK_DISTANCE;
       }
-      document.getElementById("sTool").addEventListener("click", () => buy(costTool, () => { st.toolLv++; toast(`道具が「${curTool().name}」に進化！`); }));
-      document.getElementById("sRadius").addEventListener("click", () => buy(costRadius, () => { st.radiusLv++; }));
-      document.getElementById("sSpeed").addEventListener("click", () => buy(costSpeed, () => { st.speedLv++; }));
-      document.getElementById("sHelper").addEventListener("click", () => buy(costHelper, () => { st.helperCount++; }));
-      document.getElementById("sValue").addEventListener("click", () => buy(costValue, () => { st.valueLv++; }));
+
+      function openMerchant() {
+        document.getElementById("merchantLine").textContent =
+          st.bagSand > 0
+            ? `「おお、${st.bagSand.toLocaleString()}粒の砂を持ってきたな！ いい値で買おう」`
+            : "「砂漠の砂を袋に詰めておいで。道具の強化もここで引き受けるぞ」";
+        document.getElementById("merchantModal").classList.add("open");
+        syncUI();
+      }
+
+      document.getElementById("talkPrompt").addEventListener("click", openMerchant);
+      document.getElementById("closeMerchantBtn").addEventListener("click", () => {
+        document.getElementById("merchantModal").classList.remove("open");
+      });
+
+      document.getElementById("sellSandBtn").addEventListener("click", () => {
+        if (st.bagSand <= 0) return;
+        const payout = st.bagSand * unitPrice();
+        st.money += payout;
+        st.bagSand = 0;
+        SFX.sell();
+        toast(`砂を売却して ${fmtYen(payout)} 獲得！`);
+        save();
+        syncUI();
+      });
+
+      function buyMerchant(costFn, fn) {
+        const c = costFn();
+        if (!Number.isFinite(c) || st.money < c) {
+          toast("資金が足りません。砂を拾って商人に売りましょう");
+          return;
+        }
+        st.money -= c;
+        fn();
+        SFX.buy();
+        save();
+        syncUI();
+      }
+
+      document.getElementById("rowTool").addEventListener("click", () => buyMerchant(costTool, () => {
+        st.toolLv++;
+        toast(`道具が「${curTool().name}」に進化！`);
+      }));
+      document.getElementById("rowRadius").addEventListener("click", () => buyMerchant(costRadius, () => { st.radiusLv++; }));
+      document.getElementById("rowSpeed").addEventListener("click", () => buyMerchant(costSpeed, () => { st.speedLv++; }));
+      document.getElementById("rowHelper").addEventListener("click", () => buyMerchant(costHelper, () => { st.helperCount++; }));
+      document.getElementById("rowValue").addEventListener("click", () => buyMerchant(costValue, () => { st.valueLv++; }));
 
       document.getElementById("needleOpenBtn").addEventListener("click", () => {
         const list = document.getElementById("needleList");
@@ -990,14 +1279,15 @@
       function syncUI() {
         const picked = TOTAL_VIRTUAL_SAND - st.remainingSand;
         const pct = (picked / TOTAL_VIRTUAL_SAND) * 100;
+        const up = unitPrice();
+        const est = st.bagSand * up;
+
         document.getElementById("fundsVal").textContent = fmtYen(st.money);
         document.getElementById("remainText").textContent = `残量: ${st.remainingSand.toLocaleString()} 粒`;
         document.getElementById("pctText").textContent = `${pct.toFixed(3)}%`;
         document.getElementById("progFill").style.width = `${100 - pct}%`;
         document.getElementById("needleNum").textContent = `${st.foundIds.length}/${NEEDLE_TOTAL}`;
-        document.getElementById("cycleNum").textContent = st.cycle;
-        document.getElementById("multNum").textContent = `×${st.permMult.toFixed(1)}`;
-        document.getElementById("totalPicked").textContent = st.lifetimePicked.toLocaleString();
+        document.getElementById("bagSandVal").textContent = st.bagSand.toLocaleString();
         document.getElementById("muteBtn").textContent = st.muted ? "🔇" : "🔊";
 
         const tl = curTool();
@@ -1005,18 +1295,28 @@
         document.getElementById("pickTitle").textContent = st.toolLv === 0 ? "素手で摘む" : tl.name;
         document.getElementById("pickRate").textContent = `${tl.grab.toLocaleString()}粒ずつ`;
 
-        const bind = (id, vid, cid, v, c) => {
-          document.getElementById(vid).textContent = v;
-          document.getElementById(cid).textContent = Number.isFinite(c) ? fmtYen(c) : "MAX";
-          const el = document.getElementById(id);
-          el.classList.toggle("can", Number.isFinite(c) && st.money >= c);
-          el.classList.toggle("off", !Number.isFinite(c) || st.money < c);
+        document.getElementById("talkPrompt").classList.toggle("visible", isNearMerchant());
+
+        document.getElementById("sellDetailText").textContent = `袋の砂: ${st.bagSand.toLocaleString()} 粒 (単価 ¥${up}/粒)`;
+        document.getElementById("sellEstimateVal").textContent = `換金額: ${fmtYen(est)}`;
+        document.getElementById("sellSandBtn").disabled = st.bagSand <= 0;
+
+        const bindRow = (rowId, titleId, costId, titleTxt, costVal) => {
+          document.getElementById(titleId).textContent = titleTxt;
+          const isMax = !Number.isFinite(costVal);
+          document.getElementById(costId).textContent = isMax ? "MAX" : fmtYen(costVal);
+          const el = document.getElementById(rowId);
+          el.classList.toggle("can", !isMax && st.money >= costVal);
+          el.classList.toggle("off", isMax || st.money < costVal);
         };
-        bind("sTool", "vTool", "cTool", tl.name, costTool());
-        bind("sRadius", "vRadius", "cRadius", `${grabRadius().toFixed(1)}m`, costRadius());
-        bind("sSpeed", "vSpeed", "cSpeed", `Lv.${st.speedLv}`, costSpeed());
-        bind("sHelper", "vHelper", "cHelper", `${st.helperCount}人`, costHelper());
-        bind("sValue", "vValue", "cValue", `¥${unitPrice()}/粒`, costValue());
+
+        const ct = costTool();
+        document.getElementById("tSub").textContent = Number.isFinite(ct) ? `1回に ${TOOLS[Math.min(TOOLS.length - 1, st.toolLv + 1)].grab.toLocaleString()} 粒ずつ回収` : "最高段階の道具";
+        bindRow("rowTool", "tTitle", "tCost", `手元の道具: ${tl.name}`, ct);
+        bindRow("rowRadius", "rTitle", "rCost", `摘み範囲: ${grabRadius().toFixed(1)}m`, costRadius());
+        bindRow("rowSpeed", "sTitle", "sCost", `歩行速度: Lv.${st.speedLv}`, costSpeed());
+        bindRow("rowHelper", "hTitle", "hCost", `自動回収: ${st.helperCount}人`, costHelper());
+        bindRow("rowValue", "vTitle", "vCost", `砂粒単価: ¥${up}/粒`, costValue());
       }
 
       let prev = performance.now(); let helpAcc = 0;
@@ -1035,7 +1335,7 @@
             const auto = Math.min(st.remainingSand, st.helperCount * Math.max(1, Math.ceil(grabAmount() * 0.25)));
             st.remainingSand -= auto;
             st.lifetimePicked += auto;
-            st.money += auto * unitPrice();
+            st.bagSand += auto;
             deformSandVolume(playerPos.x, playerPos.z - 4, grabRadius(), auto);
             if (st.remainingSand <= 0) {
               st.remainingSand = 0;
@@ -1054,12 +1354,18 @@
         let bob = 0;
         if (m > 0.05) {
           const nx = ix / Math.max(1, m); const ny = iy / Math.max(1, m);
-          playerPos.x = Math.max(-DESERT_RADIUS, Math.min(DESERT_RADIUS, playerPos.x + (Math.cos(yaw) * nx - Math.sin(yaw) * -ny) * walkSpeed() * dt));
-          playerPos.z = Math.max(-DESERT_RADIUS, Math.min(DESERT_RADIUS, playerPos.z + (-Math.sin(yaw) * nx - Math.cos(yaw) * -ny) * walkSpeed() * dt));
+          playerPos.x = Math.max(-DESERT_RADIUS + 3, Math.min(DESERT_RADIUS - 3, playerPos.x + (Math.cos(yaw) * nx - Math.sin(yaw) * -ny) * walkSpeed() * dt));
+          playerPos.z = Math.max(-DESERT_RADIUS + 3, Math.min(DESERT_RADIUS - 3, playerPos.z + (-Math.sin(yaw) * nx - Math.cos(yaw) * -ny) * walkSpeed() * dt));
           bob = Math.sin(now * 0.012) * 0.035;
+          syncUI();
         }
-        camera.position.set(playerPos.x, playerPos.y + bob, playerPos.z);
+
+        const surfaceY = duneHeightAt(playerPos.x, playerPos.z);
+        camera.position.set(playerPos.x, Math.max(1.2, surfaceY + 1.55) + bob, playerPos.z);
         camera.rotation.y = yaw; camera.rotation.x = pitch;
+
+        // 商人がプレイヤーの方を向く
+        npcGroup.lookAt(playerPos.x, npcGroup.position.y + 1.6, playerPos.z);
 
         if (reachAnim > 0) reachAnim = Math.max(0, reachAnim - dt * 6.5);
         const arc = Math.sin(reachAnim * Math.PI);
